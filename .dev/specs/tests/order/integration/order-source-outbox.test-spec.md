@@ -7,11 +7,13 @@
 - `.dev/specs/reconstruction/message-contracts.json`
 - `tests/SaleOrders.Tests/OrderIntegrationOutboxRelayTests.cs`
 - `tests/SaleOrders.Tests/OrderIntegrationEventSerializationTests.cs`
+- `tests/SaleOrders.Tests/OrderEventSourcingRepositoryTests.cs`
 
 ## Implementation Status
 
 - Status: `implemented-partial`
-- Relay retry identity, original occurrence time, payload preservation and successful-row deletion have unit-level test anchors. All four integration-event types have stored-JSON round-trip and existing producer-constructor tests. Real PostgreSQL atomicity and owner-token deletion checks remain integration-test gaps; a test double does not establish database rollback.
+- Relay retry identity, original occurrence time, payload preservation and successful-row deletion have unit-level test anchors. All four integration-event types have stored-JSON round-trip and existing producer-constructor tests.
+- The opt-in PostgreSQL repository test loads a stored placement event, commits one shipment and its outbox row, and rejects a second writer holding the old version. It checks the committed stream, the stale writer's pending event and the event passed to the test dispatcher. Transaction rollback after a partial write and relay deletion with a matching owner token still need PostgreSQL coverage.
 
 ## Scenario Set
 

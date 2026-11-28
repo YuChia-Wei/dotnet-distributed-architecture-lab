@@ -24,6 +24,8 @@ See [Task.WhenAll / two external-event handlers](.dev/operations/consumer-parall
 
 Inventory uses **EF Core**, while Products, Orders, and Procurement use **Dapper** as contrasting persistence examples. Existing Inventory tables, reservation idempotency and source-outbox transactions remain compatible. See the [Inventory EF Core guide](.dev/operations/inventory-efcore.md).
 
+Orders restores its ArchPrecept contract packages from nuget.org at the pinned version `0.1.0-preview.1`. The `Order` aggregate uses the package's event-sourcing base to replay history. The repository confirms the version after the PostgreSQL transaction commits. To check command methods for direct state assignments outside `When`, run `dotnet build src/Order/DomainCore/SaleOrders.Domains/SaleOrders.Domains.csproj -p:EnableArchPreceptAnalyzers=true` to enable `DBA1009`. [Orders database test](tests/README.md)
+
 The [EF Core + Wolverine transaction sample](samples/EfCoreWolverine/README.md) demonstrates an aggregate repository, use case, native inbox/outbox, and shared transaction, with dedicated PostgreSQL/Kafka setup and run commands.
 
 ## Technology Stack

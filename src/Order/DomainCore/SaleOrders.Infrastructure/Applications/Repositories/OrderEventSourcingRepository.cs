@@ -1,5 +1,6 @@
 ﻿using System.Data;
 using System.Text.Json;
+using ArchPrecept.Contracts.Domain.EventSourcing;
 using Dapper;
 using Lab.BuildingBlocks.Application;
 using Lab.BuildingBlocks.Domains;
@@ -87,7 +88,9 @@ public class OrderEventSourcingRepository : IOrderDomainRepository, IOrderEventC
         IReadOnlyCollection<IIntegrationEvent> integrationEvents,
         CancellationToken cancellationToken)
     {
-        var events = order.DomainEvents.ToList();
+        IESAggregateRoot<Guid> stream = order;
+        // Snapshot the concrete Order events for the lab dispatcher before opening a transaction.
+        var events = stream.DomainEvents.Cast<IDomainEvent>().ToList();
         if (!events.Any())
         {
             return;
@@ -108,15 +111,15 @@ public class OrderEventSourcingRepository : IOrderDomainRepository, IOrderEventC
         });
         var currentDbVersion = dbVersion ?? 0;
 
-        if (order.Version != currentDbVersion)
+        if (stream.Version != currentDbVersion)
         {
             throw new DBConcurrencyException(
-                $"Concurrency conflict for Order {order.Id}. Expected version {order.Version}, but database version is {currentDbVersion}.");
+                $"Concurrency conflict for Order {order.Id}. Expected version {stream.Version}, but database version is {currentDbVersion}.");
         }
 
         using var transaction = this._dbConnection.BeginTransaction();
 
-        var nextVersion = order.Version;
+        var nextVersion = stream.Version;
         try
         {
             foreach (var @event in events)
@@ -186,7 +189,7 @@ public class OrderEventSourcingRepository : IOrderDomainRepository, IOrderEventC
             throw;
         }
 
-        order.MarkChangesAsCommitted(nextVersion);
+        stream.MarkChangesAsCommitted(nextVersion);
         await this._dispatcher.DispatchAsync(events, cancellationToken);
     }
 }

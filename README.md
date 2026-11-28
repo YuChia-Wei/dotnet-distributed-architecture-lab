@@ -24,6 +24,8 @@ Procurement 透過固定 HTTP profile 呼叫外部供應商；收貨提交後才
 
 Inventory 正式路徑使用 **EF Core**；Products、Orders 與 Procurement 使用 **Dapper**，可對照兩種資料存取實作。Inventory 的既有資料表、庫存預留防重與 source outbox 交易保持相容。學習入口見 [Inventory EF Core 指南](.dev/operations/inventory-efcore.md)。
 
+Orders 從 nuget.org 還原固定版本 `0.1.0-preview.1` 的 ArchPrecept 契約套件。`Order` 使用套件的事件溯源基底重播歷史，儲存端在 PostgreSQL 交易提交後才確認版本。若要檢查命令方法是否繞過 `When` 直接改寫狀態，可執行 `dotnet build src/Order/DomainCore/SaleOrders.Domains/SaleOrders.Domains.csproj -p:EnableArchPreceptAnalyzers=true` 啟用 `DBA1009`。[Orders 資料庫測試](tests/README.md)
+
 [EF Core + Wolverine 交易範例](samples/EfCoreWolverine/README.md) 示範 Aggregate Repository、Use Case、原生 inbox／outbox 與共同交易，附獨立 PostgreSQL／Kafka 環境及操作指令。
 
 ## 技術棧
