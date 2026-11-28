@@ -8,6 +8,18 @@ public class OrderTests
     private const string Reason = "operator confirmed the lifecycle change";
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Given_an_empty_order_when_read_then_identity_version_and_events_are_empty(bool replayEmptyHistory)
+    {
+        var order = replayEmptyHistory ? new Order([]) : new Order();
+
+        order.Id.ShouldBe(Guid.Empty);
+        order.Version.ShouldBe(0);
+        order.DomainEvents.ShouldBeEmpty();
+    }
+
+    [Theory]
     [InlineData(OrderStatus.Cancelled)]
     [InlineData(OrderStatus.Shipped)]
     [InlineData(OrderStatus.Delivered)]
@@ -84,6 +96,21 @@ public class OrderTests
     }
 
     [Fact]
+    public void Given_an_unknown_event_when_replaying_order_history_then_reconstruction_fails()
+    {
+        var history = new Lab.BuildingBlocks.Domains.IDomainEvent[] { new UnknownOrderEvent() };
+
+        Should.Throw<InvalidOperationException>(() => new Order(history))
+            .Message.ShouldContain(nameof(UnknownOrderEvent));
+    }
+
+    private sealed record UnknownOrderEvent : Lab.BuildingBlocks.Domains.IDomainEvent, ArchPrecept.Contracts.Domain.IDomainEvent
+    {
+        public Guid EventId { get; } = Guid.NewGuid();
+        public DateTime OccurredOn { get; } = DateTime.UtcNow;
+    }
+
+    [Fact]
     public void Given_pending_events_when_commit_is_confirmed_then_version_advances_and_events_clear()
     {
         var order = CreateOrder();
@@ -91,6 +118,32 @@ public class OrderTests
         order.MarkChangesAsCommitted(1);
 
         order.Version.ShouldBe(1);
+        order.DomainEvents.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Given_a_replayed_order_when_commit_is_retried_then_the_original_pending_batch_is_confirmed()
+    {
+        var id = Guid.NewGuid();
+        var now = DateTime.UtcNow;
+        var order = new Order([new OrderPlacedDomainEvent(id, now, 100m, Guid.NewGuid(), "Product", 1, now)]);
+        order.Ship("shipped");
+        order.Deliver("delivered");
+        var pending = order.DomainEvents.ToArray();
+
+        Should.Throw<InvalidOperationException>(() => order.MarkChangesAsCommitted(2));
+
+        order.Version.ShouldBe(1);
+        order.Status.ShouldBe(OrderStatus.Delivered);
+        pending.Length.ShouldBe(2);
+        pending[0].ShouldBeOfType<OrderShippedDomainEvent>().Reason.ShouldBe("shipped");
+        pending[1].ShouldBeOfType<OrderDeliveredDomainEvent>().Reason.ShouldBe("delivered");
+        order.DomainEvents.First().ShouldBeSameAs(pending[0]);
+        order.DomainEvents.Last().ShouldBeSameAs(pending[1]);
+
+        order.MarkChangesAsCommitted(3);
+
+        order.Version.ShouldBe(3);
         order.DomainEvents.ShouldBeEmpty();
     }
 
@@ -129,7 +182,7 @@ public class OrderTests
             _ => throw new ArgumentOutOfRangeException(nameof(targetStatus), targetStatus, null)
         };
 
-    private static string GetReason(Lab.BuildingBlocks.Domains.IDomainEvent @event)
+    private static string GetReason(ArchPrecept.Contracts.Domain.IDomainEvent @event)
         => @event switch
         {
             OrderCancelledDomainEvent cancelled => cancelled.Reason,

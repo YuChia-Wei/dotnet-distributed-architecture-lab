@@ -10,7 +10,7 @@ public sealed record OrderPlacedDomainEvent(
     string ProductName,
     int Quantity,
     DateTime OccurredOn)
-    : IDomainEvent
+    : IDomainEvent, ArchPrecept.Contracts.Domain.IDomainEvent
 {
     public Guid EventId { get; init; } = Guid.NewGuid();
 }

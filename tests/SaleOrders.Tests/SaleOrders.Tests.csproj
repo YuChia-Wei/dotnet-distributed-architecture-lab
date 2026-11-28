@@ -28,6 +28,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <None Include="..\..\docker-compose\sql-script\create_orders_table.sql" Link="Schema\orders.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

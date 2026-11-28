@@ -21,6 +21,14 @@ Inventory EF Core tests create a unique schema inside the selected PostgreSQL da
 
 Without both environment variables, the external test is skipped. A skipped external test is not passing evidence for PostgreSQL locking, reservation/outbox atomicity, or rollback behavior; release or reconstruction gates that require this evidence remain open until an opted-in run passes.
 
+The Orders event-store test uses a dedicated PostgreSQL database and creates a unique schema with the checked-in Orders initialization SQL. The role must be able to create schemas. It loads an existing event payload, commits a shipment through the repository, and verifies that a stale writer retains its pending event. The test drops its own schema after execution.
+
+```powershell
+$env:RUN_EXTERNAL_INTEGRATION_TESTS = "true"
+$env:ORDERS_TEST_POSTGRES_CONNECTION_STRING = "Host=localhost;Database=orders_test;Username=user;Password=<local-secret>"
+dotnet test tests/SaleOrders.Tests/SaleOrders.Tests.csproj --filter "Category=ExternalIntegration"
+```
+
 The separate [EF Core + Wolverine sample](../samples/EfCoreWolverine/README.md) uses
 `EF_SAMPLE_POSTGRES`, `EF_SAMPLE_KAFKA`, and the same
 `RUN_EXTERNAL_INTEGRATION_TESTS=true` opt-in. Its tests exercise real Kafka delivery,

@@ -1,4 +1,5 @@
-using Lab.BuildingBlocks.Domains;
+using ArchPrecept.Contracts.Domain;
+using ArchPrecept.Contracts.Domain.EventSourcing;
 using SaleOrders.Domains.DomainEvents;
 
 namespace SaleOrders.Domains;
@@ -8,15 +9,15 @@ public class Order : EsAggregateRoot<Guid>
     /// <summary>
     /// 事件重播用建構子
     /// </summary>
-    public Order(IEnumerable<IDomainEvent> events)
+    public Order(IEnumerable<Lab.BuildingBlocks.Domains.IDomainEvent> events) : this()
     {
-        Replay(events);
+        LoadFromHistory(events.Cast<IDomainEvent>());
     }
 
     /// <summary>
     /// ORM / 框架用無參數建構子
     /// </summary>
-    public Order()
+    public Order() : base(Guid.Empty)
     {
     }
 
@@ -147,6 +148,9 @@ public class Order : EsAggregateRoot<Guid>
             case OrderDeliveredDomainEvent:
                 this.Status = OrderStatus.Delivered;
                 break;
+
+            default:
+                throw new InvalidOperationException($"Unsupported Order event: {@event.GetType().FullName}.");
         }
     }
 }
