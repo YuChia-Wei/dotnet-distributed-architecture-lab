@@ -1,4 +1,4 @@
-<ArchPrecept version="1" profiles="event-sourcing" namingConventions="false">
+<ArchPrecept version="1" profiles="event-sourcing" layer="domain" namingConventions="false">
   <Expected type="SaleOrders.Domains.Order" role="event-sourced-aggregate" />
-  <Rule id="DBA1009" enabled="true" severity="error" />
+  <Rule id="APDDD1009" enabled="true" severity="error" />
 </ArchPrecept>

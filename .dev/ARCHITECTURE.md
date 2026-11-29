@@ -63,7 +63,7 @@ Procurement adds supplier quote, purchase creation and lookup, uncertain-submiss
 ## Persistence
 
 - Products, Orders, and Procurement use Dapper + Npgsql. Inventory uses EF Core + the Npgsql provider. Each business context has its own PostgreSQL database.
-- Orders pins `ArchPrecept.Contracts.Domain`, `ArchPrecept.Contracts.Domain.EventSourcing`, and `ArchPrecept.Contracts.Application` to `0.1.0-preview.1`. Its Dapper adapter, `OrderEventSourcingRepository`, rehydrates `Order` from events ordered by stream version. After the transaction commits, it confirms the new version through `IESAggregateRoot<Guid>` and dispatches the saved events.
+- Orders pins `ArchPrecept.Contracts.Domain`, `ArchPrecept.Contracts.Domain.EventSourcing`, and `ArchPrecept.Contracts.Application` to `0.1.0-preview.2`. Its Dapper adapter, `OrderEventSourcingRepository`, rehydrates `Order` from events ordered by stream version. After the transaction commits, it confirms the new version through `IESAggregateRoot<Guid>` and dispatches the saved events.
 - Orders atomically commits domain events, read model state, and its source outbox. Inventory exposes capability-specific outbox ports rather than a generic Unit of Work: `IInventoryReservationOutbox` atomically commits reservation outcome/state/event, while `IInventoryStockOutbox` atomically commits decrease/increase/restock state and event with an expected-stock concurrency check. Database transaction/UoW mechanics remain private Infrastructure details.
 - Source-outbox relays are Infrastructure adapters: they do not decide event meaning. They publish the producer-created contract with stable delivery metadata and bounded retry/park behavior.
 - Inventory Infrastructure owns the EF model and maps the existing lowercase PostgreSQL tables. SQL initialization and incremental migrations remain schema authority; the runtime does not recreate existing databases. The retired target validation tooling remains absent.
@@ -104,7 +104,8 @@ The repository defines seven product hosts:
 
 - `MQArchLab.slnx` includes six product xUnit test projects, two supplier sample test projects, and one EF Core/Wolverine sample test project. It contains 27 `src/` projects, five `samples/` projects, and nine `tests/` projects.
 - `InventoryControl.Tests` owns Inventory command/reservation tests. Its real PostgreSQL checks are explicitly opt-in and skipped during ordinary test runs.
-- `SaleOrders.Domains` enables `ArchPrecept.Analyzers.Core` when built with `-p:EnableArchPreceptAnalyzers=true`. Rule `DBA1009` reports direct writes to aggregate state outside the event transition. `SaleOrders.Tests` includes an opt-in PostgreSQL case for appending a shipment and rejecting a stale writer. [Test setup](../tests/README.md)
+- `SaleOrders.Domains` enables `ArchPrecept.Analyzers.Core` when built with `-p:EnableArchPreceptAnalyzers=true`. Its project configuration declares `layer="domain"` and selects the `event-sourcing` profile. Rule `APDDD1009` reports direct writes to aggregate state outside the event transition as errors. [Analyzer configuration](../src/Order/DomainCore/SaleOrders.Domains/archprecept.project.xml)
+- `SaleOrders.Tests` includes an opt-in PostgreSQL case for appending a shipment and rejecting a stale writer. [Test setup](../tests/README.md)
 - The target-owned analyzer and runtime-validation projects were retired by the owner-approved v0.9 AI-context upgrade and are absent from the repository and solution.
 - v0.13 removed the former bundled mechanical-validation provider. The remaining `.ai/core/knowledge/dotnet/tooling/on-demand-mechanical-validation/` assets are reference-only recipes; they are not selected, activated, or wired into the target solution or build.
 
