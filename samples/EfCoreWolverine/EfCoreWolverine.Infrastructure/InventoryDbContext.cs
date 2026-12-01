@@ -17,7 +17,8 @@ public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> opti
         item.ToTable("inventory_items", Schema,
             table => table.HasCheckConstraint("ck_stock_nonnegative", "stock >= 0"));
         item.HasKey(x => x.Id).HasName("pk_inventory_items");
-        item.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+        item.Property(x => x.Id).HasColumnName("id")
+            .UsePropertyAccessMode(PropertyAccessMode.Property).ValueGeneratedNever();
         item.Property(x => x.ProductId).HasColumnName("product_id");
         item.HasIndex(x => x.ProductId).IsUnique().HasDatabaseName("ix_inventory_items_product_id");
         item.Property(x => x.Stock).HasColumnName("stock");

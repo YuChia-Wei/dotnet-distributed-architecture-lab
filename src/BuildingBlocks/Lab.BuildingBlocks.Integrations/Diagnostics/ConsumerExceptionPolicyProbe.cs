@@ -1,3 +1,4 @@
+using ArchPrecept.Contracts.Messaging;
 using System.Text.Json.Serialization;
 
 namespace Lab.BuildingBlocks.Integrations.Diagnostics;

@@ -1,0 +1,24 @@
+<ArchPrecept version="1" layer="application">
+  <Role name="outbox-port" metadataName="InventoryControl.Applications.Outbox.IInventoryOutboxPort" assembly="InventoryControl.Applications" />
+  <Role name="projection" metadataName="InventoryControl.Applications.Queries.IInventoryItemQueryRepository" assembly="InventoryControl.Applications" />
+  <Expected type="InventoryControl.Applications.DomainEventHandlers.OrderPlacedEventHandler" role="handler" />
+  <Expected type="InventoryControl.Applications.Outbox.IInventoryStockOutbox" role="outbox-port" />
+  <Expected type="InventoryControl.Applications.Queries.IInventoryItemQueryRepository" role="query-repository" />
+  <Expected type="InventoryControl.Applications.Receipts.ApplyGoodsReceiptUseCase" role="use-case" />
+  <Expected type="InventoryControl.Applications.Receipts.IApplyGoodsReceiptUseCase" role="use-case" />
+  <Expected type="InventoryControl.Applications.Receipts.IInventoryGoodsReceiptStore" role="outbox-port" />
+  <Expected type="InventoryControl.Applications.Repositories.IInventoryItemDomainRepository" role="aggregate-repository" />
+  <Expected type="InventoryControl.Applications.Reservations.IInventoryReservationOutbox" role="outbox-port" />
+  <Expected type="InventoryControl.Applications.Reservations.IReserveInventoryUseCase" role="use-case" />
+  <Expected type="InventoryControl.Applications.Reservations.ReserveInventoryUseCase" role="use-case" />
+  <Expected type="InventoryControl.Applications.UseCases.DecreaseStockUseCase" role="use-case" />
+  <Expected type="InventoryControl.Applications.UseCases.GetInventoryItemAvailableQuantityUseCase" role="use-case" />
+  <Expected type="InventoryControl.Applications.UseCases.IDecreaseStockUseCase" role="use-case" />
+  <Expected type="InventoryControl.Applications.UseCases.IGetInventoryItemAvailableQuantityUseCase" role="use-case" />
+  <Expected type="InventoryControl.Applications.UseCases.IIncreaseStockUseCase" role="use-case" />
+  <Expected type="InventoryControl.Applications.UseCases.IInitProductStockUseCase" role="use-case" />
+  <Expected type="InventoryControl.Applications.UseCases.IRestockUseCase" role="use-case" />
+  <Expected type="InventoryControl.Applications.UseCases.IncreaseStockUseCase" role="use-case" />
+  <Expected type="InventoryControl.Applications.UseCases.InitProductStockUseCase" role="use-case" />
+  <Expected type="InventoryControl.Applications.UseCases.RestockUseCase" role="use-case" />
+</ArchPrecept>

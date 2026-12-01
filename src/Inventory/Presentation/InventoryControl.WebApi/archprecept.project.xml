@@ -1,0 +1,4 @@
+<ArchPrecept version="1" layer="delivery">
+  <Expected type="InventoryControl.WebApi.Controllers.InventoryController" role="controller" />
+  <Expected type="InventoryControl.WebApi.RequestContractConsumers.ReserveInventoryRequestContractHandler" role="dispatch-handler" />
+</ArchPrecept>

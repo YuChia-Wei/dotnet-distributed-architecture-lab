@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using System.Globalization;
+using ArchPrecept.Contracts.Application.Messaging;
 using Lab.BoundedContextContracts.Procurement.IntegrationEvents;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -19,7 +20,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddSingleton(NpgsqlDataSource.Create(connectionString));
 builder.Services.AddScoped<PostgresPurchaseStore>();
 builder.Services.AddScoped<IPurchaseOrderRepository>(sp => sp.GetRequiredService<PostgresPurchaseStore>());
-builder.Services.AddScoped<IPurchaseOrderQueries>(sp => sp.GetRequiredService<PostgresPurchaseStore>());
+builder.Services.AddScoped<IPurchaseOrderQueries, PostgresPurchaseQueries>();
 builder.Services.AddScoped<IPurchaseCreationCommitter>(sp => sp.GetRequiredService<PostgresPurchaseStore>());
 builder.Services.AddScoped<IPurchaseSubmissionCommitter>(sp => sp.GetRequiredService<PostgresPurchaseStore>());
 builder.Services.AddScoped<IGoodsReceiptCommitter>(sp => sp.GetRequiredService<PostgresPurchaseStore>());
@@ -30,6 +31,8 @@ builder.Services.AddScoped<IOperationUseCase<CreatePurchaseInput, CreatePurchase
 builder.Services.AddScoped<IOperationUseCase<ReconcilePurchaseInput, PurchaseOrderResponse>, ReconcilePurchaseUseCase>();
 builder.Services.AddScoped<IOperationUseCase<ReceiveGoodsInput, ReceiveGoodsOutput>, ReceiveGoodsUseCase>();
 builder.Services.AddSingleton<ISupplierGateway, HttpSupplierGateway>();
+builder.Services.AddSingleton<IIntegrationEventPublisher, IntegrationEventPublisher>();
+builder.Services.AddSingleton<ProcurementOutboxBatch>();
 builder.Services.AddHostedService<ProcurementOutboxRelay>();
 
 var timeoutSetting = builder.Configuration["SupplierHttp:TimeoutSeconds"] ?? "2";

@@ -1,4 +1,4 @@
-using Lab.BuildingBlocks.Domains;
+using ArchPrecept.Contracts.Domain;
 
 namespace SaleOrders.Domains.DomainEvents;
 
@@ -10,7 +10,7 @@ public sealed record OrderPlacedDomainEvent(
     string ProductName,
     int Quantity,
     DateTime OccurredOn)
-    : IDomainEvent, ArchPrecept.Contracts.Domain.IDomainEvent
+    : IDomainEvent
 {
     public Guid EventId { get; init; } = Guid.NewGuid();
 }

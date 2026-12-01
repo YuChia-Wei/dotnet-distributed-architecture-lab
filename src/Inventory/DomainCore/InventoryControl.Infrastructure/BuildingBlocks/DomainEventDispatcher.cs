@@ -1,8 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Lab.BuildingBlocks.Application;
-using Lab.BuildingBlocks.Domains;
+using ArchPrecept.Contracts.Application;
+using ArchPrecept.Contracts.Domain;
 using Microsoft.Extensions.Logging;
 using Wolverine;
 
@@ -12,7 +12,7 @@ namespace InventoryControl.Infrastructure.BuildingBlocks;
 /// <remarks>
 /// 由於涉及 IO，因此由 infra 端實作
 /// </remarks>
-public class DomainEventDispatcher(IMessageBus messageBus, ILogger<DomainEventDispatcher> logger) : IDomainEventDispatcher
+public sealed class DomainEventDispatcher(IMessageBus messageBus, ILogger<DomainEventDispatcher> logger) : IDomainEventDispatcher
 {
     /// <summary>
     /// 發布領域事件

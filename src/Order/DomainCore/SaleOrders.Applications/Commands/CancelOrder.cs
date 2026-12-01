@@ -1,5 +1,4 @@
 using Lab.BoundedContextContracts.Orders.IntegrationEvents;
-using Lab.BuildingBlocks.Integrations;
 using SaleOrders.Applications.Repositories;
 
 namespace SaleOrders.Applications.UseCases;

@@ -1,0 +1,20 @@
+<ArchPrecept version="1" layer="application">
+  <Role name="projection" metadataName="SaleProducts.Applications.Queries.IProductQueryRepository" assembly="SaleProducts.Applications" />
+  <Expected type="SaleProducts.Applications.Queries.IProductQueryRepository" role="query-repository" />
+  <Expected type="SaleProducts.Applications.Queries.IProductQueryService" role="query-service" />
+  <Expected type="SaleProducts.Applications.Queries.ProductQueryService" role="query-service" />
+  <Expected type="SaleProducts.Applications.UseCases.CreateProductUseCase" role="use-case" />
+  <Expected type="SaleProducts.Applications.UseCases.DeleteProductUseCase" role="use-case" />
+  <Expected type="SaleProducts.Applications.UseCases.GetAllProductsUseCase" role="use-case" />
+  <Expected type="SaleProducts.Applications.UseCases.GetProductByIdUseCase" role="use-case" />
+  <Expected type="SaleProducts.Applications.UseCases.ICreateProductUseCase" role="use-case" />
+  <Expected type="SaleProducts.Applications.UseCases.IDeleteProductUseCase" role="use-case" />
+  <Expected type="SaleProducts.Applications.UseCases.IGetAllProductsUseCase" role="use-case" />
+  <Expected type="SaleProducts.Applications.UseCases.IGetProductByIdUseCase" role="use-case" />
+  <Expected type="SaleProducts.Applications.UseCases.ITriggerConsumerExceptionPolicyProbeUseCase" role="use-case" />
+  <Expected type="SaleProducts.Applications.UseCases.ITriggerParallelWorkProbeUseCase" role="use-case" />
+  <Expected type="SaleProducts.Applications.UseCases.IUpdateProductUseCase" role="use-case" />
+  <Expected type="SaleProducts.Applications.UseCases.TriggerConsumerExceptionPolicyProbeUseCase" role="use-case" />
+  <Expected type="SaleProducts.Applications.UseCases.TriggerParallelWorkProbeUseCase" role="use-case" />
+  <Expected type="SaleProducts.Applications.UseCases.UpdateProductUseCase" role="use-case" />
+</ArchPrecept>

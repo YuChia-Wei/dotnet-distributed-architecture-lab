@@ -1,15 +1,7 @@
+using ArchPrecept.Contracts.Domain;
 using System.Text.RegularExpressions;
 
 namespace Procurement.Domains;
-
-/// <summary>採購聚合的本地識別與版本契約；此聚合不使用領域事件基底類別。</summary>
-public interface IProcurementAggregateRoot
-{
-    /// <summary>本地聚合識別碼。</summary>
-    Guid Id { get; }
-    /// <summary>已提交的聚合版本。</summary>
-    int Version { get; }
-}
 
 /// <summary>單品採購從送單到實際收貨的狀態。</summary>
 public enum PurchaseOrderState { PendingSubmission, SubmissionUnknown, Accepted, Rejected, PartiallyReceived, Received }
@@ -23,7 +15,7 @@ public sealed class ProcurementRuleException(string code, string message) : Exce
 
 /// <summary>由全域冪等鍵固定的不可變送單身分。</summary>
 public sealed record PurchaseIdentity(Guid ClientRequestId, Guid ProductId, string SupplierSku,
-    int Quantity, decimal UnitPrice, string Currency, string Provider)
+    int Quantity, decimal UnitPrice, string Currency, string Provider) : IValueObject
 {
     /// <summary>在任何資料庫或供應商操作前驗證所有送單欄位。</summary>
     public void Validate()
@@ -45,7 +37,7 @@ public sealed record GoodsReceipt(Guid ReceiptId, Guid PurchaseOrderId, Guid Pro
     int Quantity, DateTimeOffset ReceivedAt);
 
 /// <summary>單品採購聚合根，負責供應商結果及收貨總量的不變條件。</summary>
-public sealed class PurchaseOrder : IProcurementAggregateRoot
+public sealed class PurchaseOrder : IAggregateRoot<Guid>
 {
     private readonly List<GoodsReceipt> receipts;
 

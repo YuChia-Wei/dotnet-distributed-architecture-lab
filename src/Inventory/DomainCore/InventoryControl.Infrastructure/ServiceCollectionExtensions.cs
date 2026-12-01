@@ -1,8 +1,7 @@
 using InventoryControl.Infrastructure.Applications.Repositories;
 using InventoryControl.Infrastructure.BuildingBlocks;
-using Lab.BuildingBlocks.Application;
-using Lab.BuildingBlocks.Domains;
-using Lab.BuildingBlocks.Integrations;
+using ArchPrecept.Contracts.Application;
+using ArchPrecept.Contracts.Application.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using InventoryControl.Infrastructure.Persistence;
@@ -22,11 +21,8 @@ public static class ServiceCollectionExtensions
         var connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
         services.AddDbContext<InventoryDbContext>(options => options.UseNpgsql(connectionString));
-        services.AddScoped<InventoryItemDomainRepository>();
-        services.AddScoped<IInventoryItemDomainRepository>(
-            sp => sp.GetRequiredService<InventoryItemDomainRepository>());
-        services.AddScoped<IInventoryItemQueryRepository>(
-            sp => sp.GetRequiredService<InventoryItemDomainRepository>());
+        services.AddScoped<IInventoryItemDomainRepository, InventoryItemDomainRepository>();
+        services.AddScoped<IInventoryItemQueryRepository, InventoryItemQueryRepository>();
         services.AddScoped<IInventoryStockOutbox, PostgresInventoryStockOutbox>();
         services.AddScoped<IInventoryReservationOutbox, PostgresInventoryReservationRepository>();
         services.AddScoped<IInventoryGoodsReceiptStore, PostgresInventoryGoodsReceiptStore>();
@@ -36,6 +32,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton(outboxOptions);
         if (outboxOptions.Enabled)
         {
+            services.AddScoped<InventoryOutboxBatch>();
             services.AddHostedService<InventoryIntegrationOutboxRelay>();
         }
 

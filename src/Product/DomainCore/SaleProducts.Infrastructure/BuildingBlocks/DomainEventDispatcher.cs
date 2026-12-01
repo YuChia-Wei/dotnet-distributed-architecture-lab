@@ -1,5 +1,5 @@
-using Lab.BuildingBlocks.Application;
-using Lab.BuildingBlocks.Domains;
+using ArchPrecept.Contracts.Application;
+using ArchPrecept.Contracts.Domain;
 using Wolverine;
 
 namespace SaleProducts.Infrastructure.BuildingBlocks;
@@ -8,7 +8,7 @@ namespace SaleProducts.Infrastructure.BuildingBlocks;
 /// <remarks>
 /// 由於涉及 IO，因此由 infra 端實作
 /// </remarks>
-public class DomainEventDispatcher(IMessageBus messageBus) : IDomainEventDispatcher
+public sealed class DomainEventDispatcher(IMessageBus messageBus) : IDomainEventDispatcher
 {
     /// <summary>
     /// 發布領域事件

@@ -1,4 +1,4 @@
-using Lab.BuildingBlocks.Application;
+using ArchPrecept.Contracts.Application;
 using SaleProducts.Domains;
 
 namespace SaleProducts.Applications.UseCases;
@@ -39,7 +39,7 @@ public interface IDeleteProductUseCase
 /// <summary>
 /// 刪除產品 use case 的預設實作。
 /// </summary>
-public sealed class DeleteProductUseCase(IDomainRepository<Product, Guid> repository) : IDeleteProductUseCase
+public sealed class DeleteProductUseCase(IAggregateRepository<Product, Guid> repository) : IDeleteProductUseCase
 {
     /// <summary>
     /// 執行刪除產品流程。

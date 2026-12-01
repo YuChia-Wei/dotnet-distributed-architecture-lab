@@ -7,6 +7,7 @@ using Procurement.Infrastructure;
 
 namespace Procurement.Tests;
 
+[Collection("Procurement PostgreSQL schema")]
 public sealed class PurchasePostgresScenarios
 {
     // P02 / AC01: concurrent creators of one client key converge on one durable local identity.
@@ -57,7 +58,7 @@ public sealed class PurchasePostgresScenarios
                 _ => identity with { ProductId = Guid.NewGuid() }
             };
             var error = await WhenCreatingChangedPurchase(store, supplier, changed);
-            await ThenOriginalRemainsAndSupplierWasNotCalled(dataSource, store, supplier, original, error);
+            await ThenOriginalRemainsAndSupplierWasNotCalled(dataSource, supplier, original, error);
         }
         finally { await CleanupOwnRows(dataSource, identity.ClientRequestId); }
     }
@@ -110,10 +111,10 @@ public sealed class PurchasePostgresScenarios
             new CreatePurchaseInput(changed), CancellationToken.None));
 
     private static async Task ThenOriginalRemainsAndSupplierWasNotCalled(NpgsqlDataSource dataSource,
-        PostgresPurchaseStore store, ISupplierGateway supplier, PurchaseOrder original, Exception? error)
+        ISupplierGateway supplier, PurchaseOrder original, Exception? error)
     {
         Assert.Equal("purchase_identity_conflict", Assert.IsType<ProcurementRuleException>(error).Code);
-        var persisted = await store.GetByIdAsync(original.Id, CancellationToken.None);
+        var persisted = await new PostgresPurchaseQueries(dataSource).GetByIdAsync(original.Id, CancellationToken.None);
         Assert.NotNull(persisted);
         Assert.Equal(new PurchaseIdentityResponse(original.Identity.ClientRequestId, original.Identity.ProductId,
             original.Identity.SupplierSku, original.Identity.Quantity, original.Identity.UnitPrice,

@@ -7,14 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="ArchPrecept.Contracts.Domain" Version="[0.1.0-preview.1]" />
-    <PackageReference Include="ArchPrecept.Contracts.Domain.EventSourcing" Version="[0.1.0-preview.1]" />
-    <ProjectReference Include="..\..\..\BuildingBlocks\Lab.BuildingBlocks.Domains\Lab.BuildingBlocks.Domains.csproj" />
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(EnableArchPreceptAnalyzers)' == 'true'">
-    <PackageReference Include="ArchPrecept.Analyzers.Core" Version="[0.1.0-preview.1]" PrivateAssets="all" />
-    <AdditionalFiles Include="archprecept.project.xml" />
+    <PackageReference Include="ArchPrecept.Contracts.Domain" Version="[0.1.0]" />
+    <PackageReference Include="ArchPrecept.Contracts.Domain.EventSourcing" Version="[0.1.0]" />
   </ItemGroup>
 
 </Project>

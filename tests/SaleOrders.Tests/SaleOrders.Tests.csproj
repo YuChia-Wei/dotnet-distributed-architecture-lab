@@ -10,6 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="ArchPrecept.Contracts.Application.Messaging" Version="[0.1.0]" />
+    <PackageReference Include="ArchPrecept.Contracts.Messaging" Version="[0.1.0]" />
     <PackageReference Include="coverlet.collector" Version="10.0.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -32,10 +34,17 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\BuildingBlocks\Lab.BuildingBlocks.Integrations\Lab.BuildingBlocks.Integrations.csproj" />
     <ProjectReference Include="..\..\src\BC-Contracts\Lab.BoundedContextContracts.Orders\Lab.BoundedContextContracts.Orders.csproj" />
     <ProjectReference Include="..\..\src\Order\DomainCore\SaleOrders.Applications\SaleOrders.Applications.csproj" />
     <ProjectReference Include="..\..\src\Order\DomainCore\SaleOrders.Infrastructure\SaleOrders.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Order\Presentation\SaleOrders.WebApi\SaleOrders.WebApi.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shared/AssemblyBoundaryTests.cs" Link="AssemblyBoundaryTests.cs" />
+    <Using Include="SaleOrders.Domains.Order" Alias="DomainAssemblyAnchor" />
+    <Using Include="SaleOrders.Applications.Repositories.IOrderDomainRepository" Alias="ApplicationAssemblyAnchor" />
   </ItemGroup>
 
 </Project>

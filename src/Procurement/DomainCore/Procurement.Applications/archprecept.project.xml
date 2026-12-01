@@ -1,0 +1,16 @@
+<ArchPrecept version="1" layer="application">
+  <Role name="outbox-port" metadataName="Procurement.Applications.IGoodsReceiptCommitter" assembly="Procurement.Applications" />
+  <Role name="projection" metadataName="Procurement.Applications.IPurchaseOrderQueries" assembly="Procurement.Applications" />
+  <Role name="repository" metadataName="Procurement.Applications.IPurchaseOrderRepository" assembly="Procurement.Applications" />
+  <Role name="use-case" metadataName="Procurement.Applications.IOperationUseCase`2" assembly="Procurement.Applications" />
+  <Expected type="Procurement.Applications.CreatePurchaseUseCase" role="use-case" />
+  <Expected type="Procurement.Applications.GetPurchaseUseCase" role="use-case" />
+  <Expected type="Procurement.Applications.IGoodsReceiptCommitter" role="outbox-port" />
+  <Expected type="Procurement.Applications.IOperationUseCase`2" role="use-case" />
+  <Expected type="Procurement.Applications.IPurchaseOrderQueries" role="query-repository" />
+  <Expected type="Procurement.Applications.IPurchaseOrderRepository" role="repository" />
+  <Expected type="Procurement.Applications.ListPurchasesUseCase" role="use-case" />
+  <Expected type="Procurement.Applications.QuoteSupplierUseCase" role="use-case" />
+  <Expected type="Procurement.Applications.ReceiveGoodsUseCase" role="use-case" />
+  <Expected type="Procurement.Applications.ReconcilePurchaseUseCase" role="use-case" />
+</ArchPrecept>

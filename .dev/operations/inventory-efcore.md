@@ -8,7 +8,7 @@ Inventory 正式 runtime 使用 EF Core；Products 與 Orders 保留 Dapper。�
 2. `src/Inventory/DomainCore/InventoryControl.Applications/`：Use Case、query 與 capability-specific outbox ports。
 3. `src/Inventory/DomainCore/InventoryControl.Infrastructure/Persistence/`：DbContext 與既有 PostgreSQL schema 的 mapping。
 4. 同一 Infrastructure 的 `Applications/Repositories/`：aggregate/query repository、庫存與預留交易、outbox staging。
-5. `BuildingBlocks/InventoryIntegrationOutboxRelay.cs`：獨立 scope 中讀取已提交事件並送往 Wolverine／Kafka。
+5. `BuildingBlocks/InventoryIntegrationOutboxRelay.cs`：為每批工作建立 scope，交給 `InventoryOutboxBatch` 讀取已提交事件並送往 Wolverine／Kafka。
 6. `tests/InventoryControl.Tests/`：mapping、DI、查詢、並行、重送與回滾案例。
 
 對照 Dapper 可閱讀 Products 的 `ProductDomainRepository`，以及 Orders 的 `OrderEventSourcingRepository`。Orders 保留 event sourcing，是額外的 domain 能力，不代表使用 Dapper 就必須採用 event sourcing。

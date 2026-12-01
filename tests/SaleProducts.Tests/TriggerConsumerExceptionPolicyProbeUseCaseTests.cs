@@ -1,4 +1,5 @@
-using Lab.BuildingBlocks.Integrations;
+using ArchPrecept.Contracts.Application.Messaging;
+using ArchPrecept.Contracts.Messaging;
 using Lab.BuildingBlocks.Integrations.Diagnostics;
 using Moq;
 using SaleProducts.Applications.UseCases;

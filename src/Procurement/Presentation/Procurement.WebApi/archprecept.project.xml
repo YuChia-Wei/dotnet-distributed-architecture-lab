@@ -1,0 +1,4 @@
+<ArchPrecept version="1" layer="delivery">
+  <Role name="repository" metadataName="Procurement.Applications.IPurchaseOrderRepository" assembly="Procurement.Applications" />
+  <Expected type="Procurement.WebApi.ProcurementController" role="controller" />
+</ArchPrecept>

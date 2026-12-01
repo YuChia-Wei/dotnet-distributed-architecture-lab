@@ -1,4 +1,4 @@
-using Lab.BuildingBlocks.Application;
+using ArchPrecept.Contracts.Application;
 using SaleProducts.Applications.Dtos;
 using SaleProducts.Applications.Queries;
 using SaleProducts.Applications.UseCases;
@@ -66,7 +66,7 @@ public class ProductUseCasesTests
     /// <summary>
     /// 提供 Product use case 測試使用的假儲存庫。
     /// </summary>
-    private sealed class FakeProductRepository : IDomainRepository<Product, Guid>
+    private sealed class FakeProductRepository : IAggregateRepository<Product, Guid>
     {
         private readonly Dictionary<Guid, Product> _products = new();
 
@@ -97,21 +97,6 @@ public class ProductUseCasesTests
         }
 
         /// <summary>
-        /// 依多個識別碼查詢產品集合。
-        /// </summary>
-        /// <param name="ids">產品識別碼集合。</param>
-        /// <param name="cancellationToken">取消權杖。</param>
-        /// <returns>符合條件的產品集合。</returns>
-        public Task<IEnumerable<Product>> FindByIdsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default)
-        {
-            var list = ids.Select(id => _products.TryGetValue(id, out var p) ? p : null)
-                .Where(p => p is not null)
-                .Cast<Product>()
-                .ToList();
-            return Task.FromResult<IEnumerable<Product>>(list);
-        }
-
-        /// <summary>
         /// 保存單一產品。
         /// </summary>
         /// <param name="entity">要保存的產品。</param>
@@ -120,30 +105,6 @@ public class ProductUseCasesTests
         {
             SaveCalls++;
             _products[entity.Id] = entity;
-            return Task.CompletedTask;
-        }
-
-        /// <summary>
-        /// 批次保存多個產品。
-        /// </summary>
-        /// <param name="entities">要保存的產品集合。</param>
-        /// <param name="cancellationToken">取消權杖。</param>
-        public async Task SaveAllAsync(IEnumerable<Product> entities, CancellationToken cancellationToken = default)
-        {
-            foreach (var entity in entities)
-            {
-                await SaveAsync(entity, cancellationToken);
-            }
-        }
-
-        /// <summary>
-        /// 刪除指定產品。
-        /// </summary>
-        /// <param name="entity">要刪除的產品。</param>
-        /// <param name="cancellationToken">取消權杖。</param>
-        public Task DeleteAsync(Product entity, CancellationToken cancellationToken = default)
-        {
-            _products.Remove(entity.Id);
             return Task.CompletedTask;
         }
     }

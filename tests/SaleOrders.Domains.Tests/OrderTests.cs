@@ -1,3 +1,4 @@
+using ArchPrecept.Contracts.Domain;
 using SaleOrders.Domains.DomainEvents;
 using Shouldly;
 
@@ -75,7 +76,7 @@ public class OrderTests
         var orderId = Guid.CreateVersion7();
         var productId = Guid.CreateVersion7();
         var orderDate = DateTime.UtcNow;
-        var events = new Lab.BuildingBlocks.Domains.IDomainEvent[]
+        var events = new IDomainEvent[]
         {
             new OrderPlacedDomainEvent(orderId, orderDate, 100m, productId, "Product", 1, DateTime.UtcNow),
             new OrderCancelledDomainEvent(orderId, "customer request", DateTime.UtcNow),
@@ -98,13 +99,13 @@ public class OrderTests
     [Fact]
     public void Given_an_unknown_event_when_replaying_order_history_then_reconstruction_fails()
     {
-        var history = new Lab.BuildingBlocks.Domains.IDomainEvent[] { new UnknownOrderEvent() };
+        var history = new IDomainEvent[] { new UnknownOrderEvent() };
 
         Should.Throw<InvalidOperationException>(() => new Order(history))
             .Message.ShouldContain(nameof(UnknownOrderEvent));
     }
 
-    private sealed record UnknownOrderEvent : Lab.BuildingBlocks.Domains.IDomainEvent, ArchPrecept.Contracts.Domain.IDomainEvent
+    private sealed record UnknownOrderEvent : IDomainEvent
     {
         public Guid EventId { get; } = Guid.NewGuid();
         public DateTime OccurredOn { get; } = DateTime.UtcNow;
@@ -182,7 +183,7 @@ public class OrderTests
             _ => throw new ArgumentOutOfRangeException(nameof(targetStatus), targetStatus, null)
         };
 
-    private static string GetReason(ArchPrecept.Contracts.Domain.IDomainEvent @event)
+    private static string GetReason(IDomainEvent @event)
         => @event switch
         {
             OrderCancelledDomainEvent cancelled => cancelled.Reason,

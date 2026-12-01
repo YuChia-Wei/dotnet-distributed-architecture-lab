@@ -1,4 +1,4 @@
-using Lab.BuildingBlocks.Application;
+using ArchPrecept.Contracts.Application;
 using SaleProducts.Domains;
 
 namespace SaleProducts.Applications.UseCases;
@@ -60,7 +60,7 @@ public interface IUpdateProductUseCase
 /// <summary>
 /// 更新產品 use case 的預設實作。
 /// </summary>
-public sealed class UpdateProductUseCase(IDomainRepository<Product, Guid> repository) : IUpdateProductUseCase
+public sealed class UpdateProductUseCase(IAggregateRepository<Product, Guid> repository) : IUpdateProductUseCase
 {
     /// <summary>
     /// 執行更新產品流程。

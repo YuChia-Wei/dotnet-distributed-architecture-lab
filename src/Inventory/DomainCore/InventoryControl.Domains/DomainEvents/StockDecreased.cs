@@ -1,5 +1,5 @@
 ﻿using System;
-using Lab.BuildingBlocks.Domains;
+using ArchPrecept.Contracts.Domain;
 
 namespace InventoryControl.Domains.DomainEvents;
 
@@ -11,12 +11,11 @@ public class StockDecreased : IDomainEvent
         this.ProductId = productId;
         this.DecreasedQuantity = decreasedQuantity;
         this.CurrentStock = currentStock;
-        this.OccurredOn = DateTime.UtcNow;
     }
 
     public Guid EventId { get; init; } = Guid.NewGuid();
 
-    public Guid ProductId { get; set; }
+    public Guid ProductId { get; }
 
     public Guid InventoryItemId { get; }
     public int DecreasedQuantity { get; }
@@ -25,5 +24,5 @@ public class StockDecreased : IDomainEvent
     /// <summary>
     /// 事件發生的時間
     /// </summary>
-    public DateTime OccurredOn { get; }
+    public DateTime OccurredOn { get; init; } = DateTime.UtcNow;
 }

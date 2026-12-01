@@ -1,6 +1,6 @@
 using InventoryControl.Applications.Outbox;
 using Lab.BoundedContextContracts.Inventory.IntegrationEvents;
-using Lab.BuildingBlocks.Integrations;
+using ArchPrecept.Contracts.Application.Messaging;
 
 namespace InventoryControl.Applications.Receipts;
 
@@ -11,7 +11,7 @@ public sealed record ApplyGoodsReceiptInput(Guid ReceiptId, Guid PurchaseOrderId
 public sealed record ApplyGoodsReceiptOutput(Guid ReceiptId, Guid InventoryItemId, int ResultingStock, bool WasAlreadyProcessed);
 
 /// <summary>在同一交易中提交收貨識別、庫存變動與對外事件。</summary>
-public interface IInventoryGoodsReceiptStore
+public interface IInventoryGoodsReceiptStore : IInventoryOutboxPort
 {
     /// <summary>套用收貨並保存對外事件；相同收貨重播只回傳原結果。</summary>
     Task<ApplyGoodsReceiptOutput> ApplyAndStageAsync(

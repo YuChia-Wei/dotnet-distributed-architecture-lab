@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\BuildingBlocks\Lab.BuildingBlocks.Domains\Lab.BuildingBlocks.Domains.csproj" />
+    <PackageReference Include="ArchPrecept.Contracts.Domain" Version="[0.1.0]" />
   </ItemGroup>
 
 </Project>

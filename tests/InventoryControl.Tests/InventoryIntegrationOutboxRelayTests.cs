@@ -6,7 +6,8 @@ using InventoryControl.Infrastructure.Applications.Repositories;
 using InventoryControl.Infrastructure.BuildingBlocks;
 using InventoryControl.Infrastructure.Persistence;
 using Lab.BoundedContextContracts.Inventory.IntegrationEvents;
-using Lab.BuildingBlocks.Integrations;
+using ArchPrecept.Contracts.Application.Messaging;
+using ArchPrecept.Contracts.Messaging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -249,10 +250,14 @@ public sealed class InventoryIntegrationOutboxRelayTests
         (await context.OutboxMessages.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(0);
     }
 
-    private static Task WhenRelaying(ServiceProvider services, InventoryOutboxRelayOptions? options = null, CancellationToken cancellationToken = default)
-        => new InventoryIntegrationOutboxRelay(services.GetRequiredService<IServiceScopeFactory>(),
+    private static async Task WhenRelaying(ServiceProvider services, InventoryOutboxRelayOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        await using var scope = services.CreateAsyncScope();
+        var batch = new InventoryOutboxBatch(scope.ServiceProvider.GetRequiredService<InventoryDbContext>(),
             options ?? new InventoryOutboxRelayOptions(false, InventoryOutboxRetentionMode.RetainAll, null),
-            NullLogger<InventoryIntegrationOutboxRelay>.Instance).RelayBatchAsync(cancellationToken);
+            scope.ServiceProvider.GetRequiredService<IIntegrationEventPublisher>(), NullLogger<InventoryOutboxBatch>.Instance);
+        await batch.RelayBatchAsync(cancellationToken);
+    }
 
     private static async Task WhenRelayingWithRetry(InventoryPostgresDatabase database, ServiceProvider services, Guid id)
     {

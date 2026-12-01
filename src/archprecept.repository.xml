@@ -1,0 +1,9 @@
+<ArchPrecept version="1" profiles="core,ddd,framework,messaging,event-sourcing,adapters,delivery,web-api" namingConventions="false">
+  <!-- Domain, repository, messaging and platform roles use the package's symbol identities. -->
+  <Convention role="use-case" suffix="UseCase" />
+  <Convention role="handler" suffix="Handler" />
+  <Convention role="dispatch-handler" suffix="RequestContractHandler" />
+  <Convention role="mapper" suffix="Mapper" />
+  <Convention role="query-service" suffix="QueryService" />
+  <Convention role="domain-service" suffix="DomainService" />
+</ArchPrecept>
