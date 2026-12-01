@@ -1,0 +1,13 @@
+<ArchPrecept version="1" layer="infrastructure">
+  <Role name="outbox-port" metadataName="InventoryControl.Applications.Outbox.IInventoryOutboxPort" assembly="InventoryControl.Applications" />
+  <Role name="projection" metadataName="InventoryControl.Applications.Queries.IInventoryItemQueryRepository" assembly="InventoryControl.Applications" />
+  <Expected type="InventoryControl.Infrastructure.Applications.Repositories.InMemoryInventoryReservationRepository" role="outbox-port" />
+  <Expected type="InventoryControl.Infrastructure.Applications.Repositories.InventoryItemDomainRepository" role="aggregate-repository" />
+  <Expected type="InventoryControl.Infrastructure.Applications.Repositories.InventoryItemQueryRepository" role="projection" />
+  <Expected type="InventoryControl.Infrastructure.Applications.Repositories.PostgresInventoryGoodsReceiptStore" role="outbox-port" />
+  <Expected type="InventoryControl.Infrastructure.Applications.Repositories.PostgresInventoryReservationRepository" role="outbox-port" />
+  <Expected type="InventoryControl.Infrastructure.Applications.Repositories.PostgresInventoryStockOutbox" role="outbox-port" />
+  <Expected type="InventoryControl.Infrastructure.BuildingBlocks.DomainEventDispatcher" role="domain-event-dispatcher" />
+  <Expected type="InventoryControl.Infrastructure.BuildingBlocks.IntegrationEventPublisher" role="integration-event-publisher" />
+  <Expected type="InventoryControl.Infrastructure.BuildingBlocks.InventoryIntegrationOutboxRelay" role="background-service" />
+</ArchPrecept>

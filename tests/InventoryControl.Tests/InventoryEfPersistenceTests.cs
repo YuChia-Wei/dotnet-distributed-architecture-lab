@@ -6,7 +6,7 @@ using InventoryControl.Domains;
 using InventoryControl.Infrastructure;
 using InventoryControl.Infrastructure.Applications.Repositories;
 using InventoryControl.Infrastructure.Persistence;
-using Lab.BuildingBlocks.Application;
+using ArchPrecept.Contracts.Application;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.Configuration;
@@ -58,6 +58,42 @@ public sealed class InventoryEfPersistenceTests
         await ThenFreshContextShouldReadItem(database, item, 9);
     }
 
+    [ExternalIntegrationFact]
+    public async Task Given_a_persisted_item_when_loading_the_aggregate_then_identity_and_stock_are_restored_without_events()
+    {
+        await using var database = await InventoryPostgresDatabase.CreateAsync();
+        var itemId = Guid.CreateVersion7();
+        var productId = Guid.CreateVersion7();
+        await GivenExistingSqlRow(database, itemId, productId, 7);
+        await using var context = database.CreateContext();
+        var repository = new InventoryItemDomainRepository(context, Substitute.For<IDomainEventDispatcher>());
+
+        var item = await repository.FindByIdAsync(itemId);
+
+        item.ShouldNotBeNull();
+        item.Id.ShouldBe(itemId);
+        item.ProductId.ShouldBe(productId);
+        item.Stock.ShouldBe(7);
+        item.DomainEvents.ShouldBeEmpty();
+    }
+
+    [ExternalIntegrationFact]
+    public async Task Given_a_tracked_inventory_item_when_purged_then_its_row_and_snapshot_are_removed()
+    {
+        await using var database = await InventoryPostgresDatabase.CreateAsync();
+        var itemId = Guid.CreateVersion7();
+        await GivenExistingSqlRow(database, itemId, Guid.CreateVersion7(), 7);
+        await using var context = database.CreateContext();
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var tracked = await context.InventoryItems.SingleAsync(item => item.Id == itemId, cancellationToken);
+
+        await context.PurgeInventoryItemAsync(itemId, cancellationToken);
+
+        context.Entry(tracked).State.ShouldBe(EntityState.Detached);
+        await using var freshContext = database.CreateContext();
+        (await freshContext.InventoryItems.AnyAsync(item => item.Id == itemId, cancellationToken)).ShouldBeFalse();
+    }
+
     private static InventoryDbContext GivenContextWithoutConnecting()
         => new(new DbContextOptionsBuilder<InventoryDbContext>().UseNpgsql("Host=localhost;Database=inventory_model_only").Options);
 
@@ -94,7 +130,9 @@ public sealed class InventoryEfPersistenceTests
     private static void ThenPortsShouldResolveWithinTheirScope(IServiceProvider first, IServiceProvider second,
         IInventoryItemDomainRepository domain, IInventoryItemQueryRepository queries, IInventoryStockOutbox stock, IInventoryReservationOutbox reservation)
     {
-        domain.ShouldBeSameAs(queries);
+        queries.ShouldBeOfType<InventoryItemQueryRepository>();
+        queries.ShouldBeSameAs(first.GetRequiredService<IInventoryItemQueryRepository>());
+        queries.ShouldNotBeSameAs(second.GetRequiredService<IInventoryItemQueryRepository>());
         domain.ShouldBeOfType<InventoryItemDomainRepository>();
         stock.ShouldBeOfType<PostgresInventoryStockOutbox>();
         reservation.ShouldBeOfType<PostgresInventoryReservationRepository>();
@@ -110,7 +148,7 @@ public sealed class InventoryEfPersistenceTests
     }
 
     private static Task<InventoryItemReadModel?> WhenQueryingProduct(InventoryDbContext context, Guid productId)
-        => new InventoryItemDomainRepository(context, Substitute.For<IDomainEventDispatcher>()).FindByProductIdAsync(productId);
+        => new InventoryItemQueryRepository(context).FindByProductIdAsync(productId);
 
     private static void ThenProjectionShouldBeUntracked(InventoryDbContext context, InventoryItemReadModel? result, Guid id, Guid productId, int stock)
     {

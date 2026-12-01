@@ -5,7 +5,7 @@ using SaleProducts.Applications.Queries;
 
 namespace SaleProducts.Infrastructure.Repositories;
 
-public class ProductQueryRepository : IProductQueryRepository
+public sealed class ProductQueryRepository : IProductQueryRepository
 {
     private readonly IDbConnection _dbConnection;
 

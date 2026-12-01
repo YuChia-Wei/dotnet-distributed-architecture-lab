@@ -1,0 +1,22 @@
+<ArchPrecept version="1" layer="application">
+  <Role name="outbox-port" metadataName="SaleOrders.Applications.Repositories.IOrderEventCommitter" assembly="SaleOrders.Applications" />
+  <Role name="projection" metadataName="SaleOrders.Applications.Queries.IOrderQueryRepository" assembly="SaleOrders.Applications" />
+  <Expected type="SaleOrders.Applications.Diagnostics.IRecordParallelStatisticsUseCase" role="use-case" />
+  <Expected type="SaleOrders.Applications.Diagnostics.IWriteParallelAuditUseCase" role="use-case" />
+  <Expected type="SaleOrders.Applications.Diagnostics.RecordParallelStatisticsUseCase" role="use-case" />
+  <Expected type="SaleOrders.Applications.Diagnostics.WriteParallelAuditUseCase" role="use-case" />
+  <Expected type="SaleOrders.Applications.DomainEventHandlers.OrderPlacedEventHandler" role="handler" />
+  <Expected type="SaleOrders.Applications.Queries.IOrderQueryRepository" role="query-repository" />
+  <Expected type="SaleOrders.Applications.Repositories.IOrderDomainRepository" role="aggregate-repository" />
+  <Expected type="SaleOrders.Applications.Repositories.IOrderEventCommitter" role="outbox-port" />
+  <Expected type="SaleOrders.Applications.UseCases.CancelOrderUseCase" role="use-case" />
+  <Expected type="SaleOrders.Applications.UseCases.DeliverOrderUseCase" role="use-case" />
+  <Expected type="SaleOrders.Applications.UseCases.GetOrderDetailsUseCase" role="use-case" />
+  <Expected type="SaleOrders.Applications.UseCases.ICancelOrderUseCase" role="use-case" />
+  <Expected type="SaleOrders.Applications.UseCases.IDeliverOrderUseCase" role="use-case" />
+  <Expected type="SaleOrders.Applications.UseCases.IGetOrderDetailsUseCase" role="use-case" />
+  <Expected type="SaleOrders.Applications.UseCases.IPlaceOrderUseCase" role="use-case" />
+  <Expected type="SaleOrders.Applications.UseCases.IShipOrderUseCase" role="use-case" />
+  <Expected type="SaleOrders.Applications.UseCases.PlaceOrderUseCase" role="use-case" />
+  <Expected type="SaleOrders.Applications.UseCases.ShipOrderUseCase" role="use-case" />
+</ArchPrecept>

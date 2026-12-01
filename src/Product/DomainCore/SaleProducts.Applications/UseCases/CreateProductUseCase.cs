@@ -1,4 +1,4 @@
-using Lab.BuildingBlocks.Application;
+using ArchPrecept.Contracts.Application;
 using SaleProducts.Domains;
 
 namespace SaleProducts.Applications.UseCases;
@@ -95,7 +95,7 @@ public interface ICreateProductUseCase
 /// <summary>
 /// 建立產品 use case 的預設實作。
 /// </summary>
-public sealed class CreateProductUseCase(IDomainRepository<Product, Guid> repository) : ICreateProductUseCase
+public sealed class CreateProductUseCase(IAggregateRepository<Product, Guid> repository) : ICreateProductUseCase
 {
     /// <summary>
     /// 執行建立產品流程。

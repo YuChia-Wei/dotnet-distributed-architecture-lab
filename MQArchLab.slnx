@@ -6,8 +6,6 @@
     <Project Path="src/BC-Contracts/Lab.BoundedContextContracts.Procurement/Lab.BoundedContextContracts.Procurement.csproj" />
   </Folder>
   <Folder Name="/BuildingBlocks/">
-    <Project Path="src/BuildingBlocks/Lab.BuildingBlocks.Domains/Lab.BuildingBlocks.Domains.csproj" />
-    <Project Path="src/BuildingBlocks/Lab.BuildingBlocks.Application/Lab.BuildingBlocks.Application.csproj" />
     <Project Path="src/BuildingBlocks/Lab.BuildingBlocks.Integrations/Lab.BuildingBlocks.Integrations.csproj" />
   </Folder>
   <Folder Name="/Inventory/" />

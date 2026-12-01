@@ -118,6 +118,8 @@ public sealed class InventoryStockUseCaseTests
         var result = await useCase.ExecuteAsync(new RestockInput(productId, 2), CancellationToken.None);
 
         // Then
+        var stockReturned = Assert.Single(item.DomainEvents);
+        Assert.Equal(DateTimeKind.Utc, stockReturned.OccurredOn.Kind);
         result.IsSuccess.ShouldBeTrue();
         result.Value!.CurrentStock.ShouldBe(7);
         await outbox.Received(1).SaveAndStageAsync(

@@ -19,7 +19,8 @@ public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> opti
         var inventory = modelBuilder.Entity<InventoryItem>();
         inventory.ToTable("inventoryitems");
         inventory.HasKey(item => item.Id);
-        inventory.Property(item => item.Id).ValueGeneratedNever();
+        inventory.Property(item => item.Id)
+            .UsePropertyAccessMode(PropertyAccessMode.Property).ValueGeneratedNever();
         inventory.HasIndex(item => item.ProductId).IsUnique().HasDatabaseName("ux_inventoryitems_productid");
         inventory.Ignore(item => item.DomainEvents);
         inventory.Ignore(item => item.Version);
@@ -56,6 +57,13 @@ public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> opti
                 property.SetColumnName(property.Name.ToLowerInvariant());
             }
         }
+    }
+
+    /// <summary>Physically removes an inventory item and detaches its stale snapshot from this scope.</summary>
+    public async Task PurgeInventoryItemAsync(Guid id, CancellationToken cancellationToken)
+    {
+        await this.InventoryItems.Where(item => item.Id == id).ExecuteDeleteAsync(cancellationToken);
+        this.DetachInventoryItem(id);
     }
 
     /// <summary>Removes snapshots invalidated by a set-based stock update from this processing scope.</summary>

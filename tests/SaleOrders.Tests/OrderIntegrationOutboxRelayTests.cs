@@ -2,10 +2,10 @@ using System.Collections;
 using System.Data;
 using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using Lab.BoundedContextContracts.Orders.IntegrationEvents;
-using Lab.BuildingBlocks.Integrations;
-using Microsoft.Extensions.DependencyInjection;
+using ArchPrecept.Contracts.Application.Messaging;
+using ArchPrecept.Contracts.Messaging;
+using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using SaleOrders.Infrastructure.BuildingBlocks;
 using Shouldly;
@@ -31,7 +31,7 @@ public sealed class OrderIntegrationOutboxRelayTests
         ThenSuccessfulRowIsDeletedOnce(connection);
     }
 
-    private static (OutboxDbConnection Connection, RetryRecordingPublisher Publisher, object Relay)
+    private static (OutboxDbConnection Connection, RetryRecordingPublisher Publisher, OrderOutboxBatch Relay)
         GivenClaimedCancellationRow(Guid rowId, Guid aggregateId, DateTime occurredOn)
     {
         var connection = new OutboxDbConnection(
@@ -40,13 +40,13 @@ public sealed class OrderIntegrationOutboxRelayTests
             nameof(OrderCancelled),
             $$"""{"OrderId":"{{aggregateId}}","Reason":"customer request","OccurredOn":"{{occurredOn:O}}"}""");
         var publisher = new RetryRecordingPublisher();
-        return (connection, publisher, CreateRelay(connection, publisher));
+        return (connection, publisher, new OrderOutboxBatch(connection, publisher, NullLogger<OrderOutboxBatch>.Instance));
     }
 
-    private static async Task WhenPublishIsRetried(object relay)
+    private static async Task WhenPublishIsRetried(OrderOutboxBatch relay)
     {
-        await RelayBatchAsync(relay);
-        await RelayBatchAsync(relay);
+        await relay.RelayBatchAsync(TestContext.Current.CancellationToken);
+        await relay.RelayBatchAsync(TestContext.Current.CancellationToken);
     }
 
     private static void ThenDeliveryIdentityAndPayloadAreStable(
@@ -96,28 +96,6 @@ public sealed class OrderIntegrationOutboxRelayTests
         capturedOptions.ShouldAllBe(options => options.DeduplicationId == messageId.ToString("N"));
         capturedOptions.ShouldAllBe(options => options.PartitionKey == "order-42");
         capturedOptions.ShouldAllBe(options => options.Headers["lab-message-id"] == messageId.ToString("D"));
-    }
-
-    private static object CreateRelay(IDbConnection connection, IIntegrationEventPublisher publisher)
-    {
-        var relayType = typeof(IntegrationEventPublisher).Assembly.GetType(
-            "SaleOrders.Infrastructure.BuildingBlocks.OrderIntegrationOutboxRelay",
-            throwOnError: true)!;
-        var services = new ServiceCollection()
-            .AddSingleton(connection)
-            .AddSingleton(publisher)
-            .BuildServiceProvider();
-        var scopeFactory = services.GetRequiredService<IServiceScopeFactory>();
-        var loggerType = typeof(Microsoft.Extensions.Logging.Abstractions.NullLogger<>).MakeGenericType(relayType);
-        var logger = loggerType.GetField("Instance", BindingFlags.Public | BindingFlags.Static)!.GetValue(null);
-
-        return Activator.CreateInstance(relayType, scopeFactory, logger)!;
-    }
-
-    private static async Task RelayBatchAsync(object relay)
-    {
-        var method = relay.GetType().GetMethod("RelayBatchAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        await (Task)method.Invoke(relay, [CancellationToken.None])!;
     }
 
     private sealed class RetryRecordingPublisher : IIntegrationEventPublisher

@@ -4,7 +4,7 @@ using InventoryControl.Domains;
 using InventoryControl.Infrastructure.Applications.Repositories;
 using InventoryControl.Infrastructure.Persistence;
 using Lab.BoundedContextContracts.Inventory.IntegrationEvents;
-using Lab.BuildingBlocks.Integrations;
+using ArchPrecept.Contracts.Application.Messaging;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
 

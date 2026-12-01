@@ -1,4 +1,4 @@
-using Lab.BuildingBlocks.Integrations;
+using ArchPrecept.Contracts.Application.Messaging;
 using Lab.BuildingBlocks.Integrations.Diagnostics;
 
 namespace SaleProducts.Applications.UseCases;

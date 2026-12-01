@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\BuildingBlocks\Lab.BuildingBlocks.Integrations\Lab.BuildingBlocks.Integrations.csproj" />
+    <PackageReference Include="ArchPrecept.Contracts.Messaging" Version="[0.1.0]" />
   </ItemGroup>
-
 </Project>

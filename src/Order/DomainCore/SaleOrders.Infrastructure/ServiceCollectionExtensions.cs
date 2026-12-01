@@ -1,7 +1,6 @@
 using System.Data;
-using Lab.BuildingBlocks.Application;
-using Lab.BuildingBlocks.Domains;
-using Lab.BuildingBlocks.Integrations;
+using ArchPrecept.Contracts.Application;
+using ArchPrecept.Contracts.Application.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -20,10 +19,8 @@ public static class ServiceCollectionExtensions
     {
         var connectionString = configuration.GetConnectionString("DefaultConnection");
         services.AddScoped<IDbConnection>(sp => new NpgsqlConnection(connectionString));
-        // services.AddScoped<IOrderDomainRepository, OrderDomainRepository>();
-        services.AddScoped<OrderEventSourcingRepository>();
-        services.AddScoped<IOrderDomainRepository>(sp => sp.GetRequiredService<OrderEventSourcingRepository>());
-        services.AddScoped<IOrderEventCommitter>(sp => sp.GetRequiredService<OrderEventSourcingRepository>());
+        services.AddScoped<IOrderDomainRepository, OrderEventSourcingRepository>();
+        services.AddScoped<IOrderEventCommitter, OrderEventCommitter>();
         services.AddScoped<IOrderQueryRepository, OrderQueryRepository>();
         services.AddScoped<IntegrationEventPublisher>();
         services.AddScoped<IIntegrationEventPublisher>(sp => sp.GetRequiredService<IntegrationEventPublisher>());
@@ -32,6 +29,7 @@ public static class ServiceCollectionExtensions
         var relayEnabled = configuration.GetValue("Messaging:OutboxRelay:Enabled", false);
         if (relayEnabled && !string.IsNullOrWhiteSpace(connectionString))
         {
+            services.AddScoped<OrderOutboxBatch>();
             services.AddHostedService<OrderIntegrationOutboxRelay>();
         }
 

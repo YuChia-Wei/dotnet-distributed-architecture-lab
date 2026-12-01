@@ -1,6 +1,6 @@
 using Lab.BoundedContextContracts.Inventory.IntegrationEvents;
 using InventoryControl.Applications.Outbox;
-using Lab.BuildingBlocks.Integrations;
+using ArchPrecept.Contracts.Application.Messaging;
 
 namespace InventoryControl.Applications.Reservations;
 
@@ -30,7 +30,7 @@ public sealed record InventoryReservationOutcome(
 /// The port describes the outbox capability. Database transaction or Unit of Work mechanics remain
 /// private to the Infrastructure adapter.
 /// </remarks>
-public interface IInventoryReservationOutbox
+public interface IInventoryReservationOutbox : IInventoryOutboxPort
 {
     Task<InventoryReservationOutcome> ReserveAndStageAsync(
         Guid operationId,

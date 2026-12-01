@@ -1,0 +1,6 @@
+<ArchPrecept version="1" layer="delivery">
+  <Expected type="SaleOrders.Consumer.Diagnostics.IndependentAuditHandler" role="handler" />
+  <Expected type="SaleOrders.Consumer.Diagnostics.IndependentStatisticsHandler" role="handler" />
+  <Expected type="SaleOrders.Consumer.Diagnostics.WhenAllWorkHandler" role="handler" />
+  <Expected type="SaleOrders.Consumer.Messaging.ConsumerExceptionPolicyProbeHandler" role="handler" />
+</ArchPrecept>

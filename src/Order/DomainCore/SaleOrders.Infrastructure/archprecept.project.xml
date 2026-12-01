@@ -1,0 +1,10 @@
+<ArchPrecept version="1" layer="infrastructure">
+  <Role name="outbox-port" metadataName="SaleOrders.Applications.Repositories.IOrderEventCommitter" assembly="SaleOrders.Applications" />
+  <Role name="projection" metadataName="SaleOrders.Applications.Queries.IOrderQueryRepository" assembly="SaleOrders.Applications" />
+  <Expected type="SaleOrders.Infrastructure.Applications.Repositories.OrderEventCommitter" role="outbox-port" />
+  <Expected type="SaleOrders.Infrastructure.Applications.Repositories.OrderEventSourcingRepository" role="aggregate-repository" />
+  <Expected type="SaleOrders.Infrastructure.Applications.Repositories.OrderQueryRepository" role="query-repository" />
+  <Expected type="SaleOrders.Infrastructure.BuildingBlocks.DomainEventDispatcher" role="domain-event-dispatcher" />
+  <Expected type="SaleOrders.Infrastructure.BuildingBlocks.IntegrationEventPublisher" role="integration-event-publisher" />
+  <Expected type="SaleOrders.Infrastructure.BuildingBlocks.OrderIntegrationOutboxRelay" role="background-service" />
+</ArchPrecept>

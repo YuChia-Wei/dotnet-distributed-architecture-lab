@@ -1,5 +1,6 @@
 using InventoryControl.Domains;
-using Lab.BuildingBlocks.Integrations;
+using ArchPrecept.Contracts.Application.Messaging;
+using ArchPrecept.Contracts.Messaging;
 
 namespace InventoryControl.Applications.Outbox;
 
@@ -10,6 +11,11 @@ public sealed record InventoryOutboxMessage(
     IIntegrationEvent IntegrationEvent,
     IntegrationMessageDelivery Delivery);
 
+/// <summary>Identifies Inventory application ports that atomically stage outgoing events alongside a state change.</summary>
+public interface IInventoryOutboxPort
+{
+}
+
 /// <summary>
 /// Atomically persists one Inventory aggregate mutation and its outgoing integration event.
 /// </summary>
@@ -17,7 +23,7 @@ public sealed record InventoryOutboxMessage(
 /// This is intentionally narrower than a generic Unit of Work. The Infrastructure adapter may use a
 /// local database transaction internally, but Application code depends on the business capability it needs.
 /// </remarks>
-public interface IInventoryStockOutbox
+public interface IInventoryStockOutbox : IInventoryOutboxPort
 {
     Task SaveAndStageAsync(
         InventoryItem inventoryItem,

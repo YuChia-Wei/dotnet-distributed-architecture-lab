@@ -1,0 +1,5 @@
+<ArchPrecept version="1" layer="delivery">
+  <Expected type="SaleProducts.WebApi.Controllers.ConsumerExceptionPolicyDiagnosticsController" role="controller" />
+  <Expected type="SaleProducts.WebApi.Controllers.ConsumerParallelDiagnosticsController" role="controller" />
+  <Expected type="SaleProducts.WebApi.Controllers.ProductsController" role="controller" />
+</ArchPrecept>

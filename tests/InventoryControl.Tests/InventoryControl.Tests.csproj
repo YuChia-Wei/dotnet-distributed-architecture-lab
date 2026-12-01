@@ -10,6 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="ArchPrecept.Contracts.Application.Messaging" Version="[0.1.0]" />
+    <PackageReference Include="ArchPrecept.Contracts.Messaging" Version="[0.1.0]" />
     <PackageReference Include="coverlet.collector" Version="10.0.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -33,11 +35,16 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\BC-Contracts\Lab.BoundedContextContracts.Inventory\Lab.BoundedContextContracts.Inventory.csproj" />
-    <ProjectReference Include="..\..\src\BuildingBlocks\Lab.BuildingBlocks.Integrations\Lab.BuildingBlocks.Integrations.csproj" />
     <ProjectReference Include="..\..\src\Inventory\DomainCore\InventoryControl.Applications\InventoryControl.Applications.csproj" />
     <ProjectReference Include="..\..\src\Inventory\DomainCore\InventoryControl.Domains\InventoryControl.Domains.csproj" />
     <ProjectReference Include="..\..\src\Inventory\DomainCore\InventoryControl.Infrastructure\InventoryControl.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Inventory\Presentation\InventoryControl.Consumer\InventoryControl.Consumer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shared/AssemblyBoundaryTests.cs" Link="AssemblyBoundaryTests.cs" />
+    <Using Include="InventoryControl.Domains.InventoryItem" Alias="DomainAssemblyAnchor" />
+    <Using Include="InventoryControl.Applications.Repositories.IInventoryItemDomainRepository" Alias="ApplicationAssemblyAnchor" />
   </ItemGroup>
 
 </Project>

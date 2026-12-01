@@ -7,6 +7,7 @@ using Procurement.Infrastructure;
 
 namespace Procurement.Tests;
 
+[Collection("Procurement PostgreSQL schema")]
 public sealed class ReceiptPostgresScenarios
 {
     // R02 / AC02: invalid follow-up quantities cannot change the stored partial receipt or source outbox.
@@ -141,14 +142,15 @@ public sealed class ReceiptPostgresScenarios
             Environment.GetEnvironmentVariable(ExternalIntegrationFactAttribute.ConnectionVariable)!);
         await GivenAdditiveSchema(dataSource);
         var store = new PostgresPurchaseStore(dataSource);
+        var queries = new PostgresPurchaseQueries(dataSource);
         var identity = new PurchaseIdentity(Guid.NewGuid(), Guid.NewGuid(), "REAL-001", 10, 100m, "TWD", "direct");
         var orderId = Guid.NewGuid();
         try
         {
             await GivenAcceptedPurchase(store, identity, orderId);
-            var snapshots = await WhenReadingWhileTwoReceiptsCommit(store, orderId);
+            var snapshots = await WhenReadingWhileTwoReceiptsCommit(store, queries, orderId);
             ThenEverySnapshotMatchesItsReceiptFacts(snapshots);
-            var final = await store.GetByIdAsync(orderId, CancellationToken.None);
+            var final = await queries.GetByIdAsync(orderId, CancellationToken.None);
             Assert.NotNull(final);
             Assert.Equal(10, final.ReceivedQuantity);
             Assert.Equal(2, final.Receipts.Count);
@@ -192,7 +194,7 @@ public sealed class ReceiptPostgresScenarios
         WhenReceiving(store, orderId, receiptId, 4));
 
     private static async Task<IReadOnlyList<PurchaseOrderResponse>> WhenReadingWhileTwoReceiptsCommit(
-        PostgresPurchaseStore store, Guid orderId)
+        PostgresPurchaseStore store, IPurchaseOrderQueries queries, Guid orderId)
     {
         var begin = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var reader = Task.Run(async () =>
@@ -201,12 +203,12 @@ public sealed class ReceiptPostgresScenarios
             begin.SetResult(true);
             for (var attempt = 0; attempt < 40; attempt++)
             {
-                var current = await store.GetByIdAsync(orderId, CancellationToken.None);
+                var current = await queries.GetByIdAsync(orderId, CancellationToken.None);
                 Assert.NotNull(current);
                 observed.Add(current);
                 if (attempt % 5 == 0)
                 {
-                    var recent = await store.RecentAsync(100, CancellationToken.None);
+                    var recent = await queries.RecentAsync(100, CancellationToken.None);
                     var listed = recent.FirstOrDefault(x => x.Id == orderId);
                     if (listed is not null) observed.Add(listed);
                 }

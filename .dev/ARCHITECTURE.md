@@ -26,7 +26,7 @@ The repository is a distributed commerce lab composed of Products, Orders, Inven
 Shared boundaries:
 
 - `src/BC-Contracts/` owns cross-context request/reply contracts and integration events.
-- `src/BuildingBlocks/` owns business-neutral domain, application, and integration abstractions.
+- The four business contexts use the ArchPrecept 0.1.0 Domain, Application and messaging packages for applicable contracts. `src/BuildingBlocks/Lab.BuildingBlocks.Integrations/` owns the lab’s transport configuration and diagnostic messages. Cross-context payload types and their serialization remain producer-owned.
 - `src/Shared/Lab.SharedKernel/` is currently an empty placeholder project for deliberately shared domain concepts; it owns no implemented concepts yet.
 
 ## Context Project Shape
@@ -63,7 +63,7 @@ Procurement adds supplier quote, purchase creation and lookup, uncertain-submiss
 ## Persistence
 
 - Products, Orders, and Procurement use Dapper + Npgsql. Inventory uses EF Core + the Npgsql provider. Each business context has its own PostgreSQL database.
-- Orders pins `ArchPrecept.Contracts.Domain`, `ArchPrecept.Contracts.Domain.EventSourcing`, and `ArchPrecept.Contracts.Application` to `0.1.0-preview.2`. Its Dapper adapter, `OrderEventSourcingRepository`, rehydrates `Order` from events ordered by stream version. After the transaction commits, it confirms the new version through `IESAggregateRoot<Guid>` and dispatches the saved events.
+- Products and Inventory inherit `AggregateRoot<Guid>`. Procurement implements `IAggregateRoot<Guid>` and represents purchase identity with `IValueObject`. Orders alone uses `ArchPrecept.Contracts.Domain.EventSourcing`. Its Dapper adapter replays persisted events in stream order and confirms the version through `IESAggregateRoot<Guid>` after the PostgreSQL transaction commits. It then dispatches the saved events.
 - Orders atomically commits domain events, read model state, and its source outbox. Inventory exposes capability-specific outbox ports rather than a generic Unit of Work: `IInventoryReservationOutbox` atomically commits reservation outcome/state/event, while `IInventoryStockOutbox` atomically commits decrease/increase/restock state and event with an expected-stock concurrency check. Database transaction/UoW mechanics remain private Infrastructure details.
 - Source-outbox relays are Infrastructure adapters: they do not decide event meaning. They publish the producer-created contract with stable delivery metadata and bounded retry/park behavior.
 - Inventory Infrastructure owns the EF model and maps the existing lowercase PostgreSQL tables. SQL initialization and incremental migrations remain schema authority; the runtime does not recreate existing databases. The retired target validation tooling remains absent.
@@ -102,9 +102,10 @@ The repository defines seven product hosts:
 
 ## Tests And Validation Boundary
 
-- `MQArchLab.slnx` includes six product xUnit test projects, two supplier sample test projects, and one EF Core/Wolverine sample test project. It contains 27 `src/` projects, five `samples/` projects, and nine `tests/` projects.
+- `MQArchLab.slnx` contains 25 production projects, five sample projects and nine xUnit test projects. Six test projects cover the business contexts and three exercise the supplier and EF Core/Wolverine samples.
 - `InventoryControl.Tests` owns Inventory command/reservation tests. Its real PostgreSQL checks are explicitly opt-in and skipped during ordinary test runs.
-- `SaleOrders.Domains` enables `ArchPrecept.Analyzers.Core` when built with `-p:EnableArchPreceptAnalyzers=true`. Its project configuration declares `layer="domain"` and selects the `event-sourcing` profile. Rule `APDDD1009` reports direct writes to aggregate state outside the event transition as errors. [Analyzer configuration](../src/Order/DomainCore/SaleOrders.Domains/archprecept.project.xml)
+- All projects under `src/` load the private `ArchPrecept.Analyzers.Core` 0.1.0 package during ordinary builds. Repository conventions and per-project layer and role declarations let the analyzer select applicable rules. Orders treats direct state writes outside its event transition as build errors under `APDDD1009`. Run `dotnet build MQArchLab.slnx -c Release`. [Build settings](../src/Directory.Build.props) · [Repository rules](../src/archprecept.repository.xml) · [Orders domain configuration](../src/Order/DomainCore/SaleOrders.Domains/archprecept.project.xml)
+- Each business context checks the direct references of its compiled Domain and Application assemblies against the four Infrastructure assemblies and persistence/transport libraries. Run `dotnet test MQArchLab.slnx -c Release --filter FullyQualifiedName~AssemblyBoundaryTests`. [Assembly boundary tests](../tests/Shared/AssemblyBoundaryTests.cs)
 - `SaleOrders.Tests` includes an opt-in PostgreSQL case for appending a shipment and rejecting a stale writer. [Test setup](../tests/README.md)
 - The target-owned analyzer and runtime-validation projects were retired by the owner-approved v0.9 AI-context upgrade and are absent from the repository and solution.
 - v0.13 removed the former bundled mechanical-validation provider. The remaining `.ai/core/knowledge/dotnet/tooling/on-demand-mechanical-validation/` assets are reference-only recipes; they are not selected, activated, or wired into the target solution or build.

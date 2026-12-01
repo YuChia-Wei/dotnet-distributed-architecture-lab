@@ -7,12 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="WolverineFx" Version="6.36.0" />
+    <PackageReference Include="ArchPrecept.Contracts.Application.Messaging" Version="[0.1.0]" />
+    <PackageReference Include="ArchPrecept.Contracts.Messaging" Version="[0.1.0]" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\BuildingBlocks\Lab.BuildingBlocks.Application\Lab.BuildingBlocks.Application.csproj" />
+    <PackageReference Include="ArchPrecept.Contracts.Application" Version="[0.1.0]" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Lab.BuildingBlocks.Integrations\Lab.BuildingBlocks.Integrations.csproj" />
     <ProjectReference Include="..\SaleProducts.Domains\SaleProducts.Domains.csproj" />
     <ProjectReference Include="..\..\..\BC-Contracts\Lab.BoundedContextContracts.Products\Lab.BoundedContextContracts.Products.csproj" />

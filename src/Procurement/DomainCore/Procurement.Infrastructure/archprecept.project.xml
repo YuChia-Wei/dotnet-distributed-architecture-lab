@@ -1,0 +1,9 @@
+<ArchPrecept version="1" layer="infrastructure">
+  <Role name="outbox-port" metadataName="Procurement.Applications.IGoodsReceiptCommitter" assembly="Procurement.Applications" />
+  <Role name="projection" metadataName="Procurement.Applications.IPurchaseOrderQueries" assembly="Procurement.Applications" />
+  <Role name="repository" metadataName="Procurement.Applications.IPurchaseOrderRepository" assembly="Procurement.Applications" />
+  <Expected type="Procurement.Infrastructure.IntegrationEventPublisher" role="integration-event-publisher" />
+  <Expected type="Procurement.Infrastructure.PostgresPurchaseQueries" role="query-repository" />
+  <Expected type="Procurement.Infrastructure.PostgresPurchaseStore" role="outbox-port" />
+  <Expected type="Procurement.Infrastructure.ProcurementOutboxRelay" role="background-service" />
+</ArchPrecept>

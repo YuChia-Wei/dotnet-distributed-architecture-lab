@@ -1,7 +1,7 @@
 using Confluent.Kafka.Extensions.OpenTelemetry;
 using Lab.BoundedContextContracts.Inventory.Interactions;
-using Lab.BuildingBlocks.Domains;
-using Lab.BuildingBlocks.Integrations;
+using ArchPrecept.Contracts.Domain;
+using ArchPrecept.Contracts.Messaging;
 using Lab.BuildingBlocks.Integrations.Configuration;
 using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;

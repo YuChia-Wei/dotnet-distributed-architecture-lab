@@ -2,11 +2,10 @@ using System.Data;
 using System.Text.Json;
 using Dapper;
 using Lab.BoundedContextContracts.Orders.IntegrationEvents;
-using Lab.BuildingBlocks.Application;
-using Lab.BuildingBlocks.Domains;
+using ArchPrecept.Contracts.Application;
+using ArchPrecept.Contracts.Domain;
 using Npgsql;
 using NSubstitute;
-using SaleOrders.Applications.Repositories;
 using SaleOrders.Domains;
 using SaleOrders.Domains.DomainEvents;
 using SaleOrders.Infrastructure.Applications.Repositories;
@@ -45,8 +44,8 @@ public sealed class OrderEventSourcingRepositoryTests
             await GivenStoredOrder(db, cancellationToken);
 
             var dispatcher = Substitute.For<IDomainEventDispatcher>();
-            var repository = new OrderEventSourcingRepository(db, dispatcher);
-            IOrderEventCommitter committer = repository;
+            var committer = new OrderEventCommitter(db, dispatcher);
+            var repository = new OrderEventSourcingRepository(db, committer);
             var order = Assert.IsType<Order>(await repository.FindByIdAsync(OrderId, cancellationToken));
             var stale = Assert.IsType<Order>(await repository.FindByIdAsync(OrderId, cancellationToken));
             Assert.Equal(OrderId, order.Id);

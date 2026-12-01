@@ -9,9 +9,9 @@ public class Order : EsAggregateRoot<Guid>
     /// <summary>
     /// 事件重播用建構子
     /// </summary>
-    public Order(IEnumerable<Lab.BuildingBlocks.Domains.IDomainEvent> events) : this()
+    public Order(IEnumerable<IDomainEvent> events) : this()
     {
-        LoadFromHistory(events.Cast<IDomainEvent>());
+        LoadFromHistory(events);
     }
 
     /// <summary>

@@ -1,0 +1,4 @@
+<ArchPrecept version="1" layer="domain">
+  <Expected type="Procurement.Domains.PurchaseIdentity" role="value-object" />
+  <Expected type="Procurement.Domains.PurchaseOrder" role="aggregate" />
+</ArchPrecept>

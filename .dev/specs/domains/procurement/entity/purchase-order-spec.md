@@ -4,12 +4,12 @@ Type: entity. Source-reconciled at `179b3e12bb1e5f1c67cee3158ccd414bd9a8b6a5` on
 
 ## Identity, ownership and structure
 
-`PurchaseOrder` implements `IProcurementAggregateRoot`. Its local Id is a nonempty Guid; CreatePurchase uses `Guid.NewGuid()`. It is not event-sourced and does not derive from the shared domain-event aggregate base. `GoodsReceipt` is an immutable fact owned by this aggregate, not a new bounded context. ProductId and supplier order ID refer to external owners.
+`PurchaseOrder` implements ArchPrecept’s `IAggregateRoot<Guid>`. Its local Id is a nonempty Guid; CreatePurchase uses `Guid.NewGuid()`. It is not event-sourced and does not derive from the shared domain-event aggregate base. `GoodsReceipt` is an immutable fact owned by this aggregate, not a new bounded context. ProductId and supplier order ID refer to external owners.
 
 | Field | Type / invariant |
 | --- | --- |
 | Id | Guid, immutable local identity |
-| Identity | Immutable `PurchaseIdentity` record; all seven fields participate in equality |
+| Identity | Immutable `PurchaseIdentity` record implementing `IValueObject`; all seven fields participate in equality |
 | Identity.ClientRequestId / ProductId | Nonempty Guid; client key globally unique in Procurement storage |
 | Identity.SupplierSku | 1–64 ASCII letters, digits, hyphen or underscore; ordinal/case-sensitive string equality |
 | Identity.Quantity | Positive Int32 |

@@ -1,7 +1,6 @@
 using System.Data;
-using Lab.BuildingBlocks.Application;
-using Lab.BuildingBlocks.Domains;
-using Lab.BuildingBlocks.Integrations;
+using ArchPrecept.Contracts.Application;
+using ArchPrecept.Contracts.Application.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -19,7 +18,7 @@ public static class ServiceCollectionExtensions
         var connectionString = configuration.GetConnectionString("DefaultConnection");
 
         services.AddScoped<IDbConnection>(sp => new NpgsqlConnection(connectionString));
-        services.AddScoped<IDomainRepository<Product, Guid>, ProductDomainRepository>();
+        services.AddScoped<IAggregateRepository<Product, Guid>, ProductDomainRepository>();
         services.AddScoped<IProductQueryRepository, ProductQueryRepository>();
 
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();

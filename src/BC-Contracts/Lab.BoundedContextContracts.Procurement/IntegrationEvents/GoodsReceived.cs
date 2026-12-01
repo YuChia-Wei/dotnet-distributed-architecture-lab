@@ -1,9 +1,10 @@
 using System.Text.Json.Serialization;
+using ArchPrecept.Contracts.Messaging;
 
 namespace Lab.BoundedContextContracts.Procurement.IntegrationEvents;
 
 /// <summary>採購端擁有的 v1 實際收貨事實；ReceiptId 是重送時不變的訊息識別碼。</summary>
-public sealed record GoodsReceived
+public sealed record GoodsReceived : IIntegrationEvent
 {
     /// <summary>建立有效的實際收貨事件。</summary>
     [JsonConstructor]
@@ -35,4 +36,6 @@ public sealed record GoodsReceived
     /// <summary>收貨發生時間。</summary>
     [JsonPropertyName("receivedAt")]
     public DateTimeOffset ReceivedAt { get; }
+
+    DateTime IIntegrationEvent.OccurredOn => ReceivedAt.UtcDateTime;
 }

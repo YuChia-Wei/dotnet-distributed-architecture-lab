@@ -1,0 +1,7 @@
+<ArchPrecept version="1" layer="infrastructure">
+  <Role name="projection" metadataName="SaleProducts.Applications.Queries.IProductQueryRepository" assembly="SaleProducts.Applications" />
+  <Expected type="SaleProducts.Infrastructure.BuildingBlocks.DomainEventDispatcher" role="domain-event-dispatcher" />
+  <Expected type="SaleProducts.Infrastructure.BuildingBlocks.IntegrationEventPublisher" role="integration-event-publisher" />
+  <Expected type="SaleProducts.Infrastructure.Repositories.ProductDomainRepository" role="aggregate-repository" />
+  <Expected type="SaleProducts.Infrastructure.Repositories.ProductQueryRepository" role="query-repository" />
+</ArchPrecept>

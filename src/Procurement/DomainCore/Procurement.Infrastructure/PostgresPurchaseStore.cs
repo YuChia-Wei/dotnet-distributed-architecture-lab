@@ -10,11 +10,9 @@ namespace Procurement.Infrastructure;
 
 /// <summary>以 PostgreSQL 提交採購聚合、收貨身分及同交易來源 outbox。</summary>
 public sealed class PostgresPurchaseStore(NpgsqlDataSource dataSource) :
-    IPurchaseOrderRepository, IPurchaseOrderQueries, IPurchaseCreationCommitter,
+    IPurchaseOrderRepository, IPurchaseCreationCommitter,
     IPurchaseSubmissionCommitter, IGoodsReceiptCommitter
 {
-    static PostgresPurchaseStore() => DefaultTypeMap.MatchNamesWithUnderscores = true;
-
     /// <inheritdoc />
     public async Task<CreateCommittedPurchase> CreateOrGetAsync(PurchaseOrder candidate, CancellationToken cancellationToken)
     {
@@ -42,46 +40,15 @@ public sealed class PostgresPurchaseStore(NpgsqlDataSource dataSource) :
         }, cancellationToken: cancellationToken));
         // ON CONFLICT may wait for another creator. Start the read snapshot afterward.
         await using var readTransaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken);
-        var order = await LoadByClientRequestAsync(connection, candidate.Identity.ClientRequestId, readTransaction, cancellationToken)
+        var order = await PostgresPurchaseReader.LoadByClientRequestAsync(connection, candidate.Identity.ClientRequestId, readTransaction, cancellationToken)
             ?? throw new InvalidOperationException("Committed purchase order could not be loaded.");
         await readTransaction.CommitAsync(cancellationToken);
         return new CreateCommittedPurchase(order, count == 1);
     }
 
     /// <inheritdoc />
-    public async Task<PurchaseOrder?> FindByIdAsync(Guid id, CancellationToken cancellationToken)
-    {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken);
-        var order = await LoadByIdAsync(connection, id, transaction, false, cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        return order;
-    }
-
-    /// <inheritdoc />
-    public async Task<PurchaseOrderResponse?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
-    {
-        var order = await FindByIdAsync(id, cancellationToken);
-        return order is null ? null : PurchaseOrderResponse.From(order);
-    }
-
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<PurchaseOrderResponse>> RecentAsync(int limit, CancellationToken cancellationToken)
-    {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken);
-        var ids = await connection.QueryAsync<Guid>(new CommandDefinition(
-            "SELECT id FROM procurement_purchase_orders ORDER BY created_at DESC, id DESC LIMIT @Limit",
-            new { Limit = Math.Clamp(limit, 1, 100) }, transaction, cancellationToken: cancellationToken));
-        var result = new List<PurchaseOrderResponse>();
-        foreach (var id in ids)
-        {
-            var order = await LoadByIdAsync(connection, id, transaction, false, cancellationToken);
-            if (order is not null) result.Add(PurchaseOrderResponse.From(order));
-        }
-        await transaction.CommitAsync(cancellationToken);
-        return result.AsReadOnly();
-    }
+    public Task<PurchaseOrder?> FindByIdAsync(Guid id, CancellationToken cancellationToken)
+        => PostgresPurchaseReader.ReadByIdAsync(dataSource, id, cancellationToken);
 
     /// <inheritdoc />
     public Task<PurchaseOrder> ApplyOutcomeAsync(Guid id, SupplierOrderOutcome outcome,
@@ -97,7 +64,7 @@ public sealed class PostgresPurchaseStore(NpgsqlDataSource dataSource) :
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        var order = await LoadByIdAsync(connection, id, transaction, true, cancellationToken)
+        var order = await PostgresPurchaseReader.LoadByIdAsync(connection, id, transaction, true, cancellationToken)
             ?? throw new ProcurementRuleException("purchase_not_found", "Purchase order was not found.");
         var oldVersion = order.Version;
         decide(order);
@@ -119,7 +86,7 @@ public sealed class PostgresPurchaseStore(NpgsqlDataSource dataSource) :
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        var order = await LoadByIdAsync(connection, purchaseOrderId, transaction, true, cancellationToken)
+        var order = await PostgresPurchaseReader.LoadByIdAsync(connection, purchaseOrderId, transaction, true, cancellationToken)
             ?? throw new ProcurementRuleException("purchase_not_found", "Purchase order was not found.");
 
         // The receipt key is global. A replay on a different order must not be mistaken for a fresh receipt.
@@ -161,67 +128,5 @@ public sealed class PostgresPurchaseStore(NpgsqlDataSource dataSource) :
         {
             throw new ProcurementRuleException("receipt_identity_conflict", "ReceiptId already has different contents.");
         }
-    }
-
-    private static async Task<PurchaseOrder?> LoadByClientRequestAsync(NpgsqlConnection connection, Guid clientRequestId,
-        NpgsqlTransaction? transaction, CancellationToken cancellationToken)
-    {
-        var row = await connection.QuerySingleOrDefaultAsync<PurchaseRow>(new CommandDefinition(
-            "SELECT * FROM procurement_purchase_orders WHERE client_request_id=@ClientRequestId",
-            new { ClientRequestId = clientRequestId }, transaction, cancellationToken: cancellationToken));
-        return row is null ? null : await RestoreAsync(connection, row, transaction, cancellationToken);
-    }
-
-    private static async Task<PurchaseOrder?> LoadByIdAsync(NpgsqlConnection connection, Guid id,
-        NpgsqlTransaction? transaction, bool forUpdate, CancellationToken cancellationToken)
-    {
-        var row = await connection.QuerySingleOrDefaultAsync<PurchaseRow>(new CommandDefinition(
-            "SELECT * FROM procurement_purchase_orders WHERE id=@Id" + (forUpdate ? " FOR UPDATE" : ""),
-            new { Id = id }, transaction, cancellationToken: cancellationToken));
-        return row is null ? null : await RestoreAsync(connection, row, transaction, cancellationToken);
-    }
-
-    private static async Task<PurchaseOrder> RestoreAsync(NpgsqlConnection connection, PurchaseRow row,
-        NpgsqlTransaction? transaction, CancellationToken cancellationToken)
-    {
-        var receiptRows = await connection.QueryAsync<ReceiptRow>(new CommandDefinition(
-            "SELECT * FROM procurement_receipts WHERE purchase_order_id=@Id ORDER BY received_at,receipt_id",
-            new { row.Id }, transaction, cancellationToken: cancellationToken));
-        var receipts = receiptRows.Select(receipt => new GoodsReceipt(receipt.ReceiptId, receipt.PurchaseOrderId,
-            receipt.ProductId, receipt.Quantity, new DateTimeOffset(DateTime.SpecifyKind(receipt.ReceivedAt, DateTimeKind.Utc))));
-        return PurchaseOrder.Restore(row.Id,
-            new PurchaseIdentity(row.ClientRequestId, row.ProductId, row.SupplierSku, row.Quantity,
-                row.UnitPrice, row.Currency, row.Provider),
-            Enum.Parse<PurchaseOrderState>(row.State, false), row.SupplierOrderId,
-            row.ReceivedQuantity, row.Version,
-            new DateTimeOffset(DateTime.SpecifyKind(row.CreatedAt, DateTimeKind.Utc)),
-            new DateTimeOffset(DateTime.SpecifyKind(row.UpdatedAt, DateTimeKind.Utc)), receipts);
-    }
-
-    private sealed class PurchaseRow
-    {
-        public Guid Id { get; set; }
-        public Guid ClientRequestId { get; set; }
-        public Guid ProductId { get; set; }
-        public string SupplierSku { get; set; } = "";
-        public int Quantity { get; set; }
-        public decimal UnitPrice { get; set; }
-        public string Currency { get; set; } = "";
-        public string Provider { get; set; } = "";
-        public string State { get; set; } = "";
-        public string? SupplierOrderId { get; set; }
-        public int ReceivedQuantity { get; set; }
-        public int Version { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public DateTime UpdatedAt { get; set; }
-    }
-
-    private sealed class ReceiptRow
-    {
-        public Guid ReceiptId { get; set; }
-        public Guid PurchaseOrderId { get; set; }
-        public Guid ProductId { get; set; }
-        public int Quantity { get; set; }
-        public DateTime ReceivedAt { get; set; }
     }
 }
