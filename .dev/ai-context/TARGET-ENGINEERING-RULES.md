@@ -29,23 +29,21 @@ The owner approved destructive RC2 adoption with these semantics retained. The f
 
 Strength: `conditional`. Target applicability: Orders adopts event sourcing and reconstructs Order by replaying persisted domain events through EsAggregateRoot behavior.
 
-## Optional `EsAggregateRoot<TId>` Behavior Contract
+## Orders event-sourcing contract
 
 Rule ID: `AGGREGATE-ES-001` (`conditional` when Event Sourcing is selected).
 
-`EsAggregateRoot<TId>` is the only supplied optional base class. A target may
-copy the source include, reimplement this contract, or use another implementation
-that preserves the behavior.
+Orders uses the ArchPrecept 0.1.0 `EsAggregateRoot<Guid>`. The derived Order constructor accepts a committed history and calls `LoadFromHistory`. The [provider configuration](../guides/archprecept.md) identifies the owning packages.
 
 ### Required behavior
 
-1. `Replay(history)` dispatches committed events to `When` in order.
+1. `LoadFromHistory(history)` dispatches committed events to `When` in order.
 2. Replay increments the committed `Version` once per event.
 3. Replay never adds events to the pending-event collection.
 4. `Apply(event)` dispatches the event to `When` before recording it as pending.
-5. If `When` rejects an event, that event is not recorded as pending.
+5. If a transition or replay fails, discard the poisoned instance. The failed event does not become pending.
 6. `Apply` does not advance the committed `Version`.
-7. `MarkChangesAsCommitted(committedVersion)` accepts only
+7. After persistence commits successfully, `MarkChangesAsCommitted(committedVersion)` accepts only
    `Version + pending-count`.
 8. A successful commit advances `Version` and clears pending events exactly
    once.
@@ -56,27 +54,7 @@ that preserves the behavior.
 
 ### Construction rule
 
-Do not invoke virtual `When` from the base constructor. In C#, a derived type's
-field initializers have not completed while its base constructor executes.
-The derived reconstruction constructor calls `Replay(history)` from its own
-constructor body:
-
-```csharp
-public sealed class Order : EsAggregateRoot<OrderId>
-{
-    private readonly List<OrderLine> _lines = [];
-
-    public Order(IEnumerable<IDomainEvent> history)
-    {
-        Replay(history);
-    }
-
-    protected override void When(IDomainEvent @event)
-    {
-        // deterministic type dispatch
-    }
-}
-```
+Construct the derived Order before dispatching events to its transition method. The [Order constructor](../../src/Order/DomainCore/SaleOrders.Domains/Order.cs) calls `LoadFromHistory` in the derived constructor body. Inspect `Version`, business state and pending events on the reconstructed Order. After an unknown event or failing transition, reject the load and discard the instance.
 
 The framework's [BuildingBlocks reconstruction guide](../../.ai/core/knowledge/dotnet/architecture/ddd-cqrs/building-blocks-reconstruction.md)
 provides reference material. An adopting target owns SDK compatibility,
@@ -293,9 +271,8 @@ Strength: `invariant`. Target applicability: Order reconstruction replays persis
 An aggregate returned by `ToDomain()` MUST have no pending `DomainEvents`. Rehydration restores historical or persisted state; it does not represent a new business decision and MUST NOT cause those events to be published or persisted again.
 
 - A rehydration constructor SHOULD replay historical events through `When(...)` or an equivalent state-transition path that does not enqueue them as new events.
-- `ClearDomainEvents()` is not unconditionally required when the aggregate API explicitly guarantees that reconstruction leaves the pending-event collection empty.
-- If the selected constructor or replay path emits or enqueues events, or its cleanliness contract is not explicit, the mapper MUST call `ClearDomainEvents()` before returning the aggregate.
-- State-based fallback reconstruction follows the same rule; constructor side effects must not escape as pending events.
+- Orders uses ArchPrecept's event stream. Successful replay leaves pending events empty. Discard a failed instance. Never call `ClearDomainEvents()` on the stream.
+- For a state-based aggregate with an editable event buffer, its mapper must return clean state. A clear is permitted only where that aggregate's explicit contract allows it. Reject invalid persisted state or reconstruction side effects that would otherwise escape.
 
 ---
 
@@ -648,7 +625,7 @@ The target selects these twenty exact capability, operation and file-type reques
 | `mq-route-19` | `implementation` | `query` | `implement` | `csharp-production` |
 | `mq-route-20` | `specification` | `direct` | `draft`, `normalize` | `specification-json` |
 
-For these routes, `engineering-common` contributes `AICTX-EVIDENCE-001`, `ASSESSMENT-ARTIFACT-001`, and `TECH-SELECT-001`; `dotnet` contributes the other eleven rule IDs. A package selection alone does not adopt any rule. Target configuration and the actual affected file determine applicability.
+For these routes, `engineering-common` contributes `AICTX-EVIDENCE-001`, `ASSESSMENT-ARTIFACT-001`, and `TECH-SELECT-001`; `dotnet` contributes the other eleven rule IDs. A package selection alone does not adopt any rule. Target configuration and the actual affected file determine applicability. The saved selection also binds optional reference material for specification authoring, test design and implementation. These references describe behavior scenarios, test specifications and the selected ArchPrecept contract. They add no normative rule IDs or analyzer to the build.
 
 ## Target customizations
 

@@ -5,11 +5,142 @@
   ],
   "bindings": [
     {
+      "authorities": [],
+      "id": "mq-guidance-implementation-dotnet",
+      "package": "dotnet",
+      "required_for_coverage": false,
+      "required_rule_ids": [],
+      "resources": [
+        "member:architecture/ddd-cqrs/aggregate-standards.md",
+        "member:integration/persistence/repository-standards.md",
+        "member:testing/test-standards.md",
+        "member:tooling/generation/README.md"
+      ],
+      "selector": {
+        "capabilities": [
+          "implementation"
+        ],
+        "execution_modes": [
+          "generic"
+        ],
+        "file_types": [
+          "csharp-production",
+          "csharp-test"
+        ],
+        "operations": [
+          "implement"
+        ],
+        "path_prefixes": [
+          "."
+        ],
+        "technology_profile": "dotnet-backend"
+      },
+      "use_as": "knowledge"
+    },
+    {
+      "authorities": [],
+      "id": "mq-guidance-specification",
+      "package": "engineering-common",
+      "required_for_coverage": false,
+      "required_rule_ids": [],
+      "resources": [
+        "member:bdd/formulation.md",
+        "member:references/AUTHORING-BOUNDARY-CONTRACT.md"
+      ],
+      "selector": {
+        "capabilities": [
+          "specification"
+        ],
+        "execution_modes": [
+          "direct"
+        ],
+        "file_types": [
+          "specification-markdown"
+        ],
+        "operations": [
+          "draft",
+          "normalize"
+        ],
+        "path_prefixes": [
+          "."
+        ],
+        "technology_profile": "dotnet-backend"
+      },
+      "use_as": "knowledge"
+    },
+    {
+      "authorities": [],
+      "id": "mq-guidance-test-design-common",
+      "package": "engineering-common",
+      "required_for_coverage": false,
+      "required_rule_ids": [],
+      "resources": [
+        "member:bdd/formulation.md",
+        "member:references/GWT-TEST-HANDOFF-CONTRACT.md",
+        "member:references/TEST-DESIGN-HANDOFF-CONTRACT.md"
+      ],
+      "selector": {
+        "capabilities": [
+          "test-design"
+        ],
+        "execution_modes": [
+          "direct"
+        ],
+        "file_types": [
+          "csharp-test",
+          "specification-markdown"
+        ],
+        "operations": [
+          "design",
+          "review"
+        ],
+        "path_prefixes": [
+          "."
+        ],
+        "technology_profile": "dotnet-backend"
+      },
+      "use_as": "knowledge"
+    },
+    {
+      "authorities": [],
+      "id": "mq-guidance-test-design-dotnet",
+      "package": "dotnet",
+      "required_for_coverage": false,
+      "required_rule_ids": [],
+      "resources": [
+        "member:references/policy-rationale.md",
+        "member:testing/test-scenario-review.md",
+        "member:testing/test-spec-guide.md",
+        "member:testing/test-standards.md"
+      ],
+      "selector": {
+        "capabilities": [
+          "test-design"
+        ],
+        "execution_modes": [
+          "direct"
+        ],
+        "file_types": [
+          "csharp-test",
+          "specification-markdown"
+        ],
+        "operations": [
+          "design",
+          "review"
+        ],
+        "path_prefixes": [
+          "."
+        ],
+        "technology_profile": "dotnet-backend"
+      },
+      "use_as": "knowledge"
+    },
+    {
       "authorities": [
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-01; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-01-dotnet-backend",
@@ -56,7 +187,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-01; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-01-engineering-common",
@@ -95,7 +226,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-02; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-02-dotnet-backend",
@@ -143,7 +274,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-02; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-02-engineering-common",
@@ -183,7 +314,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-03; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-03-dotnet-backend",
@@ -230,7 +361,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-03; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-03-engineering-common",
@@ -269,7 +400,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-04; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-04-dotnet-backend",
@@ -316,7 +447,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-04; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-04-engineering-common",
@@ -355,7 +486,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-05; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-05-dotnet-backend",
@@ -402,7 +533,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-05; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-05-engineering-common",
@@ -441,7 +572,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-06; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-06-dotnet-backend",
@@ -488,7 +619,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-06; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-06-engineering-common",
@@ -527,7 +658,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-07; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-07-dotnet-backend",
@@ -575,7 +706,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-07; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-07-engineering-common",
@@ -615,7 +746,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-08; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-08-dotnet-backend",
@@ -663,7 +794,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-08; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-08-engineering-common",
@@ -703,7 +834,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-09; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-09-dotnet-backend",
@@ -750,7 +881,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-09; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-09-engineering-common",
@@ -789,7 +920,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-10; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-10-dotnet-backend",
@@ -837,7 +968,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-10; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-10-engineering-common",
@@ -877,7 +1008,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-11; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-11-dotnet-backend",
@@ -924,7 +1055,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-11; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-11-engineering-common",
@@ -963,7 +1094,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-12; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-12-dotnet-backend",
@@ -1011,7 +1142,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-12; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-12-engineering-common",
@@ -1051,7 +1182,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-13; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-13-dotnet-backend",
@@ -1099,7 +1230,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-13; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-13-engineering-common",
@@ -1139,7 +1270,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-14; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-14-dotnet-backend",
@@ -1188,7 +1319,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-14; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-14-engineering-common",
@@ -1229,7 +1360,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-15; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-15-dotnet-backend",
@@ -1276,7 +1407,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-15; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-15-engineering-common",
@@ -1315,7 +1446,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-16; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-16-dotnet-backend",
@@ -1362,7 +1493,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-16; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-16-engineering-common",
@@ -1401,7 +1532,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-17; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-17-dotnet-backend",
@@ -1448,7 +1579,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-17; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-17-engineering-common",
@@ -1487,7 +1618,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-18; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-18-dotnet-backend",
@@ -1534,7 +1665,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-18; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-18-engineering-common",
@@ -1573,7 +1704,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-19; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-19-dotnet-backend",
@@ -1620,7 +1751,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-19; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-19-engineering-common",
@@ -1659,7 +1790,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-20; complete normative statements for dotnet-backend required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-20-dotnet-backend",
@@ -1707,7 +1838,7 @@
         {
           "path": ".dev/ai-context/TARGET-ENGINEERING-RULES.md",
           "selector": "target knowledge request route mq-route-20; complete normative statements for engineering-common required_rule_ids",
-          "sha256": "8c84d797140df081122af55b60c151a9727d19fab2c80fed5dee5496ad4b0be7"
+          "sha256": "21a821f257986b5729fa416f6f35527368c819fd02cb65a831537c7e74c41312"
         }
       ],
       "id": "mq-route-20-engineering-common",
@@ -1744,9 +1875,9 @@
     }
   ],
   "catalog": {
-    "catalog_sha256": "bcc2456a4f0655c915b1c09b71730cc8c921bf5181ff3516f715e1e4c7c6cfbd",
-    "files_sha256": "061d8f74998e91800b9a159e1827e94a3943fef058031b99f34eb7bc51b41402",
-    "identity": "catalog:1:0.23.1:5616b9236ab15cf41d16e16eca79f9171e039f3d:fc8e6aa4ef496a06587ba748f3da1b309c30c3f33889aaff31bff66f1ff2380d"
+    "catalog_sha256": "3b3b789bc1d46c22aa545cf9506848eadfe5655e4047c0448e719f33d552bbee",
+    "files_sha256": "1332bdbf9b3f9133d6951998adbc8769c981025a626823dc4c6b989fd6853b59",
+    "identity": "catalog:1:0.24.0:67ea9c2a1057a9b4a8826a2fdcfe9bbcbb45b4fe:c22b32acbc3c06496bcd4be20975d927c045c0ea28002996bec96489944768ba"
   },
   "knowledge": [
     "dotnet",

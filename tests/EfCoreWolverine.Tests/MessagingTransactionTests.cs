@@ -44,9 +44,11 @@ public sealed class MessagingTransactionTests(MessagingFixture fixture) : IClass
         await fixture.SendAsync(new DecreaseStockRequested(item.Id, 2), envelopeId);
 
         await fixture.Probe.For(item.Id).Task.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
-        await EventuallyAsync(async () => await fixture.InboxStatusAsync(envelopeId) is null or "Error");
+        await EventuallyAsync(() => fixture.InDeadLettersAsync(envelopeId));
         (await fixture.StockAsync(item.Id)).ShouldBe(10);
-        (await fixture.OutboxCountAsync()).ShouldBe(0);
+        var outgoingId = fixture.Probe.OutgoingIds[item.Id].ShouldHaveSingleItem();
+        outgoingId.ShouldNotBe(Guid.Empty);
+        (await fixture.OutboxCountAsync(outgoingId)).ShouldBe(0);
         var canary = await fixture.SeedAsync(4);
         await fixture.SendAsync(new DecreaseStockRequested(canary.Id, 1), Guid.NewGuid());
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);

@@ -8,8 +8,7 @@ inventoryProvenance:
   inputDigest: 843027e76f49ebee35ec9260f7d0cccc5dd38ceebcf45436be0ede314482abcc
   scope: global.json, MQArchLab.slnx, src/samples/tests csproj and Dockerfiles, both frontend package.json files, docker-compose YAML files
   exclusions: managed package examples, generated build output, local secrets, live services and provider state
-  validationReference: .dev/ai-context/CONTEXT-REFRESH-2026-10-02.md
-  authority: Derived discovery view; source files and adopted target decisions remain authoritative.
+  authority: This digest identifies the original initialization snapshot. Current project membership follows MQArchLab.slnx; the ArchPrecept selection follows src/Directory.Build.props and its AdditionalFiles.
 repository:
   name: dotnet-mq-arch-lab
   mode: existing-repo-with-copied-context
@@ -32,9 +31,9 @@ dotnet:
     - net10.0
   solutions:
     - path: MQArchLab.slnx
-      productProjectCount: 27
+      productProjectCount: 25
       sampleProjectCount: 5
-      testProjectCount: 9
+      testProjectCount: 10
   projects:
     - path: src/BC-Contracts/Lab.BoundedContextContracts.Inventory/Lab.BoundedContextContracts.Inventory.csproj
       kind: contract-library
@@ -44,10 +43,6 @@ dotnet:
       kind: contract-library
     - path: src/BC-Contracts/Lab.BoundedContextContracts.Procurement/Lab.BoundedContextContracts.Procurement.csproj
       kind: contract-library
-    - path: src/BuildingBlocks/Lab.BuildingBlocks.Application/Lab.BuildingBlocks.Application.csproj
-      kind: building-block-library
-    - path: src/BuildingBlocks/Lab.BuildingBlocks.Domains/Lab.BuildingBlocks.Domains.csproj
-      kind: building-block-library
     - path: src/BuildingBlocks/Lab.BuildingBlocks.Integrations/Lab.BuildingBlocks.Integrations.csproj
       kind: building-block-library
     - path: src/Shared/Lab.SharedKernel/Lab.SharedKernel.csproj
@@ -90,6 +85,8 @@ dotnet:
       kind: infrastructure-library
     - path: src/Procurement/Presentation/Procurement.WebApi/Procurement.WebApi.csproj
       kind: web-api
+    - path: tests/CommerceFlow.Tests/CommerceFlow.Tests.csproj
+      kind: test
     - path: tests/SaleProducts.Tests/SaleProducts.Tests.csproj
       kind: test
     - path: tests/SaleProducts.Domains.Tests/SaleProducts.Domains.Tests.csproj
@@ -256,6 +253,15 @@ messaging:
     - .dev/operations/event-catalog.md
     - .dev/operations/mq-topology.md
 technologySelections:
+  - slot: architecture.analyzer
+    value: ArchPrecept.Analyzers.Core 0.1.0
+    status: selected
+    source: repository-evidence
+    evidence:
+      - src/Directory.Build.props
+      - src/archprecept.repository.xml
+      - .dev/guides/archprecept.md
+    reason: The private analyzer package and per-project XML supply architecture diagnostics for src projects. AICF examples remain reference material.
   - slot: testing.mocking
     value: NSubstitute and Moq by test project
     status: selected

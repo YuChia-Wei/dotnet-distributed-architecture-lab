@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.12" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.10.0" />
+    <PackageReference Include="NSubstitute" Version="6.2.0" />
+    <PackageReference Include="xunit.v3.mtp-off" Version="4.0.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.0" PrivateAssets="all" />
+    <Using Include="Xunit" />
+    <None Include="../../docker-compose/sql-script/create_products_table.sql" Link="Schema/products.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../docker-compose/sql-script/create_inventoryitems_table.sql" Link="Schema/inventory.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../docker-compose/sql-script/create_orders_table.sql" Link="Schema/orders.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Product/DomainCore/SaleProducts.Infrastructure/SaleProducts.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Order/DomainCore/SaleOrders.Infrastructure/SaleOrders.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Inventory/Presentation/InventoryControl.WebApi/InventoryControl.WebApi.csproj" />
+    <ProjectReference Include="../../src/Inventory/Presentation/InventoryControl.Consumer/InventoryControl.Consumer.csproj" />
+    <ProjectReference Include="../../src/Procurement/DomainCore/Procurement.Infrastructure/Procurement.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

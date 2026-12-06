@@ -64,6 +64,7 @@
     <Project Path="samples/SupplierMock/SupplierMock.WebApi/SupplierMock.WebApi.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/CommerceFlow.Tests/CommerceFlow.Tests.csproj" />
     <Project Path="tests/EfCoreWolverine.Tests/EfCoreWolverine.Tests.csproj" />
     <Project Path="tests/InventoryControl.Tests/InventoryControl.Tests.csproj" />
     <Project Path="tests/Procurement.Tests/Procurement.Tests.csproj" />

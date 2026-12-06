@@ -6,6 +6,8 @@ Given-When-Then is the minimum standard for every test design and C# test; Arran
 
 The optional [test-spec guide](../../../.ai/core/knowledge/dotnet/testing/test-spec-guide.md) and [Gherkin guide](../../../.ai/core/knowledge/dotnet/testing/gherkin-feature-storage.md) are packaged references; the target choice above governs applicability.
 
+The [commerce operation dependency test spec](cross-domain/commerce-operation-dependencies.test-spec.md) follows one product through purchasing, receipt, reservation and order fulfillment. It maps each history to its executable test and defines the SQLite and messaging boundaries.
+
 ## Purpose
 
 - Preserve what must be verified rather than how to implement it.

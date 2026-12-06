@@ -1,0 +1,35 @@
+# ArchPrecept 0.1.0 在商務系統中的使用方式
+
+本專案以 NuGet 發布的 ArchPrecept 0.1.0 檢查四個業務領域的 .NET 程式。AICF 0.24.0 提供開發與測試 skill 可選讀的 .NET 指引。實際參與編譯的分析器由 MSBuild 載入。[專案設定](../project-config.yaml) · [正式發行說明](https://github.com/YuChia-Wei/ai-collaboration-framework/releases/tag/v0.24.0)
+
+## 從設定追到建置
+
+| 檢查位置 | 在本專案的作用 |
+| --- | --- |
+| [src/Directory.Build.props](../../src/Directory.Build.props) | 在 `src/` 以精確版本 `[0.1.0]` 和 `PrivateAssets="all"` 載入 `ArchPrecept.Analyzers.Core`。CS8032、CS9057、AD0001 與列出的 APDDD 診斷升為建置錯誤。此 props 的目錄範圍是 25 個 production projects。 |
+| [archprecept.repository.xml](../../src/archprecept.repository.xml) | 選取 core、DDD、framework、messaging、event-sourcing、adapters、delivery 與 web-api profiles。檔案明列 UseCase、Handler、RequestContractHandler 等名稱慣例。 |
+| 各層的 `archprecept.project.xml` | 宣告 layer、角色及預期型別。例如 Orders 選取 event-sourced aggregate，Procurement 分別標明 purchase aggregate 與 value object。[Orders](../../src/Order/DomainCore/SaleOrders.Domains/archprecept.project.xml) · [Procurement](../../src/Procurement/DomainCore/Procurement.Domains/archprecept.project.xml) |
+| [AICF installation](../../.ai/project/installation.json) 與 [target rules](../ai-context/TARGET-ENGINEERING-RULES.md) | installation 選取 skill、知識與 binding，target rules 說明適用範圍。維護時沿用上列 NuGet 和 XML 建置路徑。AICF 原生 analyzer、舊版 target validator 及範例模板均不在產品的分析器執行路徑。 |
+
+## 各領域實際採用的契約
+
+| 領域 | 聚合如何建立或還原 | 可觀察的行為 |
+| --- | --- | --- |
+| Products | `Product` 繼承 `AggregateRoot<Guid>`。建立商品 use case 使用正式建構子，Dapper 儲存商品。 | 商品具有可傳給倉管的 ID。新增商品與初始化庫存是兩次操作。[Product](../../src/Product/DomainCore/SaleProducts.Domains/Product.cs) |
+| Inventory | `InventoryItem` 繼承 `AggregateRoot<Guid>`。初始化用 ProductId 和起始數量建立庫存，EF Core 負責重新查詢。 | 收貨依 ReceiptId 入帳，預留依 OperationId 記錄結果。庫存與待送訊息共用各自的本地交易。[庫存規格](../specs/domains/inventory-item/entity/inventory-item-spec.md) |
+| Procurement | `PurchaseIdentity` 是 `IValueObject`，`PurchaseOrder` 實作 `IAggregateRoot<Guid>`。新單走 `Create`，持久化快照走 `Restore`。 | 從已保存的部分收貨狀態重建後，仍能辨識原收貨、拒絕超收並計算剩餘數量。[PurchaseOrder](../../src/Procurement/DomainCore/Procurement.Domains/PurchaseOrder.cs) |
+| Orders | 建構子產生下單事件。`ArchPrecept.Contracts.Domain.EventSourcing` 提供歷史重播與版本確認。Dapper 依 stream 順序還原聚合，交易提交後才確認 pending events。 | 從事件重建商品、數量、金額、狀態與版本。同狀態再出貨一次，事件數保持原值。[Order](../../src/Order/DomainCore/SaleOrders.Domains/Order.cs) · [交易提交](../../src/Order/DomainCore/SaleOrders.Infrastructure/Applications/Repositories/OrderEventCommitter.cs) |
+
+跨服務訊息採用 `ArchPrecept.Contracts.Messaging` 與 `ArchPrecept.Contracts.Application.Messaging`。各服務擁有訊息欄位與序列化格式；供應商 HTTP、Wolverine 路由及資料庫交易仍使用各自的 adapter。[事件目錄](../operations/event-catalog.md)
+
+## 開發時如何驗證
+
+在 repo 根目錄執行以下命令。第一個命令讓編譯器載入 ArchPrecept；第二個檢查四個領域的 Domain 與 Application 組件參考；第三個驗證從建立到重新載入的業務行為。測試專案採 plain xUnit v3。
+
+```powershell
+dotnet build MQArchLab.slnx -c Release
+dotnet test MQArchLab.slnx -c Release --no-build --filter FullyQualifiedName~AssemblyBoundaryTests
+dotnet test tests/CommerceFlow.Tests/CommerceFlow.Tests.csproj -c Release
+```
+
+需要檢查某個專案載入哪個分析器與 XML 時，可使用 `dotnet msbuild src/Order/DomainCore/SaleOrders.Domains/SaleOrders.Domains.csproj -getItem:PackageReference,AdditionalFiles` 檢視求值後的設定。資料庫鎖、交易失敗和實際 broker 投遞另有 PostgreSQL／Kafka 測試入口。[測試執行說明](../../tests/README.md)
