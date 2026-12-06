@@ -57,10 +57,9 @@ The owner documents are [Mapper](../integration/persistence/mapper-standards.md)
 are Framework interpretations and selected examples, not claims that the cited
 authors mandate each .NET method or transaction mechanism.
 
-The [contract cases](../testing/reconstruction-and-projector-cases.md) summarize the optional ArchPrecept
-`0.0.3-preview` behavior from the
-[fixed CT-005 contract](https://github.com/YuChia-Wei/ArchPrecept/blob/fdc1f9ff3934c769047f797803abc8614290e889/docs/product/event-sourcing-contract.md).
-Framework #179 owns actual external integration/version adoption. Package-free
+The [contract cases](../testing/reconstruction-and-projector-cases.md) and
+[stable consumer](../testing/domain-contract-examples.md) distinguish optional
+ArchPrecept `0.1.0` from retained `0.0.3-preview` evidence. Package-free
 and custom-contract implementations remain supported. No knowledge change adds
 Analyzer exception analysis, arbitrary side-effect or interprocedural dataflow
 coverage, an event store, a broker or a universal recovery runtime.
@@ -252,3 +251,168 @@ disabled coverage and not-evaluated results must remain distinguishable.
 ArchPrecept owns its predicate, Rule/Diagnostic/API documentation and preview
 compatibility policy. That lifecycle cannot renumber Framework's released Rule IDs
 or supersede target decisions. This guidance allocates no new normative identity.
+
+## ArchPrecept 0.1.0 optional integration
+
+This .NET-only option uses upstream tag `v0.1.0`, source commit
+[`36cdbb3ec8c68aef769563e10229be2cb74c47cd`](https://github.com/YuChia-Wei/ArchPrecept/tree/36cdbb3ec8c68aef769563e10229be2cb74c47cd).
+The earlier comparison above remains historical source evidence. Framework
+knowledge, Framework tools, generated applications and ArchPrecept each retain
+their own version and ownership. No preset, knowledge installation or skill
+operation implicitly installs or adopts these packages.
+
+### Package selection and provenance
+
+All seven upstream packages use version `0.1.0` and Apache-2.0. The selected
+consumer uses the five Contracts; Analyzer and Templates are independent options.
+The authoritative inventory, dependency/TFM details and feed instructions are
+the fixed [release](https://github.com/YuChia-Wei/ArchPrecept/blob/36cdbb3ec8c68aef769563e10229be2cb74c47cd/docs/releases/0.1.0.md)
+and [package guide](https://github.com/YuChia-Wei/ArchPrecept/blob/36cdbb3ec8c68aef769563e10229be2cb74c47cd/docs/package-usage.md).
+
+| Exact package ID | Purpose and consumer boundary |
+|---|---|
+| `ArchPrecept.Analyzers.Core` | Build-time Roslyn checks, `PrivateAssets="all"`; no Contracts runtime required. Compiler/SDK loading is separate acceptance. |
+| `ArchPrecept.Contracts.Domain` | `DomainEntity<TId>`, `AggregateRoot<TId>`, event source/buffer and value-object contracts; `net8.0`. |
+| `ArchPrecept.Contracts.Domain.EventSourcing` | `EsAggregateRoot<TId>`, `IESAggregateRoot<TId>`; depends on Domain; `net8.0`. |
+| `ArchPrecept.Contracts.Application` | `IAggregateRepository<TAggregate,TId>`, `IQueryRepository`, `Result<T>`, `PageResult<T>`, `IDomainEventDispatcher`; depends on Domain; `net8.0`. |
+| `ArchPrecept.Contracts.Messaging` | `IIntegrationEvent`, `IRequestContract`; transport-neutral data; `net8.0`. |
+| `ArchPrecept.Contracts.Application.Messaging` | `IIntegrationEventPublisher`, `IntegrationMessageDelivery`; depends on Messaging; `net8.0`. |
+| `ArchPrecept.Templates` | SDK generation inputs; generated runtime/build dependencies depend on the selected template/options. |
+
+NuGet.org supports anonymous restore from `https://api.nuget.org/v3/index.json`.
+GitHub Packages uses `https://nuget.pkg.github.com/YuChia-Wei/index.json` with
+external package-read authorization. Keep credentials outside source, generated
+examples and evidence. A NuGet.org pass cannot establish a fresh GitHub Packages
+pass; upstream's SDK 8/10 publication verification is upstream evidence only.
+Framework's [generated consumer](../testing/domain-contract-examples.md) checks
+restore → build → five core tests under SDK 8/net8 and SDK 10/net10, alongside the
+package-free net10 control. Target adoption still needs its actual SDK, NuGet
+configuration and adapter acceptance. Pin `[0.1.0]`, inspect the resolved asset
+graph and package `.nuspec` repository commit/license, and retain package digests.
+Do not treat a successful restore or an unexecuted matrix as API acceptance.
+
+Package license, source provenance, documentation access and permission to
+reproduce methodology material are separate facts. Consume published packages
+without vendoring upstream implementation. Preserve Apache-2.0 license/NOTICE
+obligations when redistributing covered material; read the fixed
+[license](https://github.com/YuChia-Wei/ArchPrecept/blob/36cdbb3ec8c68aef769563e10229be2cb74c47cd/LICENSE)
+and [NOTICE](https://github.com/YuChia-Wei/ArchPrecept/blob/36cdbb3ec8c68aef769563e10229be2cb74c47cd/NOTICE).
+ArchPrecept owns its code,
+rules, HelpLinks and public docs; the [methodology disclosure](https://github.com/YuChia-Wei/ArchPrecept/blob/36cdbb3ec8c68aef769563e10229be2cb74c47cd/docs/product/methodology-references.md)
+distinguishes official author/platform sources, licensed adaptations and original
+summaries. The Framework owner's [#178 provenance acknowledgement](https://github.com/YuChia-Wei/ai-collaboration-framework/issues/178)
+records the course-derived DDD/SbE/BDD background and its ownership boundary;
+it grants no endorsement or rights to reproduce courseware.
+The integration adds original examples and fixed links, not copied course text.
+
+### Public API and responsibility mapping
+
+| Framework concept | Stable public API / selected policy | Boundary and migration |
+|---|---|---|
+| Reconstruct an ES aggregate | `LoadFromHistory(IEnumerable<IDomainEvent>)`, protected `When(IDomainEvent)` | Call after derived initialization; once before new events; no external effects. Failed replay/transition poisons the instance; discard it. |
+| New facts and commit | `Apply`, `DomainEvents`, `Version`, `MarkChangesAsCommitted(int)` | Pending keeps original event references; Version counts committed/replayed events. Caller atomically appends before confirmation. No storage, outbox, concurrency or transaction implementation. |
+| Event observation versus editing | `IDomainEventSource` versus `IDomainEventBuffer` | Stable ES exposes only source; general `AggregateRoot<TId>` has a buffer. Old preview Clear calls must be removed from ES consumers; no universal Clear after reconstruction. |
+| Process-local dispatch | `IDomainEventDispatcher.DispatchAsync(events, ct)` | Application port for in-process handlers; no reliable broker delivery or transaction guarantee. |
+| Publish across boundaries | Application-owned `IIntegrationEventPublisher.PublishAsync(event)` and `(event, delivery)` | Messaging event is data; publisher is a port. The default metadata overload ignores metadata by forwarding to the original method. Adapter must implement deduplication/partition semantics and define cancellation, completion, retries and persistence. No vendor bus or outbox API is implied. |
+| Identity repository / read access | `IAggregateRepository<TAggregate,TId>`, `IQueryRepository` | Query marker supports target DTO ports. Projector may update its owned read store under its own transaction/checkpoint policy; query-only reader has no such write authority. Neither marker proves method-body purity. |
+
+The [stable CT-005 document](https://github.com/YuChia-Wei/ArchPrecept/blob/36cdbb3ec8c68aef769563e10229be2cb74c47cd/docs/product/event-sourcing-contract.md)
+and published XML explain these guards. The stable packages ship XML alongside
+their net8 DLLs. Rule manuals, catalog and HelpLinks use `APDDD` IDs; migrate old
+`DBAxxxx` configuration/suppressions/SARIF filters explicitly. The earlier generic
+mechanical-validation recipe mapping is reference-only, not an executable
+ArchPrecept provider contract or a stable-rule catalog.
+
+### Profiles, roles and observable diagnostics
+
+Use the fixed [Analyzer policy](https://github.com/YuChia-Wei/ArchPrecept/blob/36cdbb3ec8c68aef769563e10229be2cb74c47cd/docs/product/analyzer-policy.md)
+and [catalog](https://github.com/YuChia-Wei/ArchPrecept/blob/36cdbb3ec8c68aef769563e10229be2cb74c47cd/rules/catalog.xml)
+for exact predicates. For example Framework value-object immutable intent maps
+to optional `ddd` Profile / `value-object` role / `APDDD1018`, default Warning.
+Explicit target Rule severity can promote it to Error. Exact custom role mapping
+uses metadata name and actual assembly, carried as an MSBuild AdditionalFile:
+
+```xml
+<ArchPrecept version="1" profiles="ddd" namingConventions="false">
+  <Role name="value-object" metadataName="Sample.Domain.IValue" assembly="Sample.Domain" />
+  <Expected type="Sample.Domain.Price" role="value-object" />
+  <Rule id="APDDD1018" enabled="true" severity="error" />
+</ArchPrecept>
+```
+
+This requires the actual interface/type to exist. Mutable VO state should produce
+APDDD1018; unknown state can produce `not-evaluated`. `APDDD0001` denotes invalid
+configuration; `APDDD0002` reports configured assembly, roles and applicability.
+Capture same-build SARIF and fail compiler-load diagnostics CS8032/CS9057/AD0001.
+No XML means upstream `legacy` defaults and naming conventions, not the example's
+explicit selection. `framework` is an ArchPrecept Profile name, not proof that
+this AI Collaboration Framework is installed or accepted.
+
+For `framework` / `APDDD1016`, built-in dispatcher/publisher or exact custom
+`domain-event-dispatcher`, `integration-event-publisher` and `outbox-port` roles
+can be injected by an identified Use Case. A port that also has an exact forbidden
+bus/transport/Use Case capability remains forbidden. Renaming or inheriting a
+legal port does not hide that capability. A query reader returning a read model
+differs from a projector updating its own read store: do not map the projector
+to query-only to grant write permission. Check each role's actual predicate.
+
+Analyzer-only plus exact custom contracts needs no Contracts runtime packages.
+Package-free/custom implementations retain all applicable Framework guidance
+under their own accepted API. A package restore, clean build, applicability
+summary, zero reported diagnostics and overall DDD/CA/HexArch/SOLID correctness
+are distinct claims. These bounded analyzers do not prove runtime effects,
+storage transactions, deep immutability or complete architecture compliance.
+
+### Bounded consumer observations (2026-12-03)
+
+Framework's generated stable consumer restored anonymously, built with zero
+warnings/errors and executed all five cases under SDK 8.0.428/net8.0 and
+SDK 10.0.404/net10.0. The separate package-free net10 example executed all six
+cases. The stable consumer asset graph contained exactly the five selected
+Contracts at 0.1.0, with only Contracts-to-Contracts dependencies. This is
+Framework consumer evidence, separate from upstream publication verification.
+
+An independent Framework analyzer-only consumer under SDK 10.0.404 used only
+`ArchPrecept.Analyzers.Core [0.1.0]`, `PrivateAssets="all"`, no Contracts and
+`core,framework`, naming conventions off. Exact custom mappings in assembly
+`Custom.Consumer` selected `Demo.IAction` as `use-case`, `Demo.IReader` as
+`projection`, `Demo.IReadStore` as `db-context`, `Demo.ISend` as
+`integration-event-publisher`, `Demo.ILocal` as `domain-event-dispatcher`,
+`Demo.IQueue` as `outbox-port` and `Demo.IVendor` as `bus`.
+APDDD1015 was explicitly disabled to isolate these controls. Legal ports and a
+read-only reader built cleanly; a separate projector writing its owned store
+remained allowed. Injecting `IMixed : ISend, IVendor` produced
+`AP-USECASE-002 / APDDD1016` Error. Having the reader call `SaveChanges` produced
+`AP-PROJECTION-001 / APDDD1013` Warning. Same-build SARIF reported configured
+contract/high-confidence evidence and fixed-source HelpLinks. This validates
+those declared patterns, not arbitrary indirect mutation or runtime purity.
+
+Published upstream reference/custom starters restored, built and ran under
+SDK 8.0.428/net8.0 and SDK 10.0.404/net10.0. Custom mode restored Analyzer only;
+reference mode also restored Domain. A mutable custom VO produced APDDD1018
+Error under starter `core,framework,ddd` with exact marker mapping and explicit
+severity override; restoring the getter-only property built cleanly. These are
+consumer runs of upstream-generated output, not a new Framework generator or
+evidence of IDE interaction. SDK format checking and Framework standalone rename
+preview were checked separately; neither establishes an ArchPrecept adapter.
+
+Anonymous NuGet.org package inspection found Apache-2.0 and the source commit
+above in all seven `.nuspec` files. The following SHA-256 values identify the
+downloaded 0.1.0 artifacts; IDs use the exact names in the inventory above.
+
+| Package | SHA-256 |
+|---|---|
+| Analyzers.Core | `e19c5bfbb951f389302279640144d15b69b0f05b62af88667f1d4df44b79660a` |
+| Contracts.Domain | `bf870d194b3acddfdec239091ed0ed5d7bc7629867ef2ff4b33a88372d15566d` |
+| Contracts.Domain.EventSourcing | `f20e6ee65d44fbbe66abd98629f5c23e023f3b9a4ba49e0d75bbc98f49bd9b9a` |
+| Contracts.Application | `f5509ef751f471d357124f0bfcd9d37f3b0cdb64ed2f140cc7d05b1b4f84f981` |
+| Contracts.Messaging | `4c984177648c79334d2df631c9097e68bfbede210a6e479e8dd4443926d6a870` |
+| Contracts.Application.Messaging | `f48a8cd6c7726b8a529f94305cfacac74c8a1677643e51bf5c42b6757a603703` |
+| Templates | `a5b26bf645ba4408bec6a3003c0aaabc976a60a07ad784ed5524076a24bf7a45` |
+
+Upstream successful publication runs for
+[NuGet.org](https://github.com/YuChia-Wei/ArchPrecept/actions/runs/46551042137)
+and [GitHub Packages](https://github.com/YuChia-Wei/ArchPrecept/actions/runs/46551042114)
+remain upstream publication/feed-matrix evidence. Framework performed no fresh
+credentialed GitHub Packages restore. A published package and tag do not imply a
+GitHub Release object; none was available for `v0.1.0` during this inspection.

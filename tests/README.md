@@ -9,6 +9,18 @@ Tests that open a connection to PostgreSQL, RabbitMQ, Kafka, or another service 
 3. document every required environment variable without committing credentials;
 4. clean up only data uniquely created by that test.
 
+## Four-context business flows
+
+Run the SQLite and in-process messaging suite from the repository root. Each test owns its databases. The deterministic suite requires the .NET SDK and restored NuGet packages.
+
+```powershell
+dotnet test tests/CommerceFlow.Tests/CommerceFlow.Tests.csproj -c Release
+```
+
+Follow the quantities, operation IDs, rejection conditions and per-step assertions in the [commerce operation dependency test spec](../.dev/specs/tests/cross-domain/commerce-operation-dependencies.test-spec.md). The same product passes from supplier receipt to available inventory to a persisted sales order. Real PostgreSQL locking and Kafka delivery have their own profiles.
+
+## External database and messaging profiles
+
 The Inventory PostgreSQL profile is enabled explicitly in PowerShell:
 
 ```powershell

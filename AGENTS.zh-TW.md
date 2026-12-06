@@ -8,7 +8,7 @@
 
 本 repo 是 .NET 分散式商務架構實驗室。Products、Orders、Inventory 與 Procurement 是目前四個業務 bounded context。SupplierSandbox 與 SupplierMock 是外部系統範例；兩個 Vue 前端及 YARP 是現行應用介面。產品事實應核對 `MQArchLab.slnx`、專案檔、原始碼、測試、Compose 與目前 `.dev/` 專案紀錄。`.dev/project-config.yaml` 是產生的 inventory，與上述來源不符時應以來源為準。不得把框架來源 repo 的產品事實帶入本目標。
 
-[安裝選擇](.ai/project/installation.json) 記錄選定的正式版 `0.23.1` packages 與 target bindings；[官方 lock](.ai/framework.lock) 記錄已安裝的 inventory。[目標工程規則](.dev/ai-context/TARGET-ENGINEERING-RULES.md) 持有保留的十四條完整規範、二十條請求路由、四項客製化及目標 Git 邊界。已安裝的 skills 與 common/.NET knowledge 有別於目標採用。Package 或 wrapper 本身不證明規則適用，也不證明驗證通過。官方 lock 由 installer 持有，不得手改。只能使用已儲存的選擇及其已安裝的 Codex、Claude 原名入口。
+[安裝選擇](.ai/project/installation.json) 記錄選定的正式版 `0.24.0` packages 與 target bindings；[官方 lock](.ai/framework.lock) 記錄已安裝的 inventory。[目標工程規則](.dev/ai-context/TARGET-ENGINEERING-RULES.md) 持有保留的十四條完整規範、二十條請求路由、四項客製化及目標 Git 邊界。已安裝的 skills 與 common/.NET knowledge 有別於目標採用。Package 或 wrapper 本身不證明規則適用，也不證明驗證通過。官方 lock 由 installer 持有，不得手改。只能使用已儲存的選擇及其已安裝的 Codex、Claude 原名入口。
 
 Project-owned [實驗性 promotion skill](.ai/project/skills/standards-promotion-experimental/SKILL.md) 僅供明確選定的試驗使用。它不屬於官方 lock 或發布成品，用途與行為驗收仍待完成。[2026-10-04 本機安裝及初始化結果](.dev/workflows/2026-10-04-framework-019-init/results.md) 是具日期的證據，不構成新的整合或推送授權。
 
@@ -18,7 +18,7 @@ Project-owned [實驗性 promotion skill](.ai/project/skills/standards-promotion
 
 - Inventory 使用 EF Core 與其選定的庫存／預留 outbox 邊界。Products 與 Orders 維持 Dapper。Orders 選用 event sourcing。Procurement 與供應商實驗有各自目前的需求及操作指南。
 - 保留具有可辨識 Given-When-Then 語義的純 xUnit v3 測試，以及明確的 BDDfy opt-out。Moq 或 NSubstitute 依各測試專案實際設定選擇。
-- 已退役的 analyzer 與 runtime-validation 專案維持停用。可重用範例、source include 與 template 在本目標另行採用前都是指引。
+- `src/` 的架構診斷使用 ArchPrecept 0.1.0。[ArchPrecept 使用現況](.dev/guides/archprecept.md) 說明 MSBuild 套件、XML 設定與適用範圍。已退役的 AICF analyzer 與 runtime-validation 專案維持停用。可重用範例、source include 與 template 須由本目標明確採用。
 - 保留目標 Issue-first 授權、LF policy、限定目錄的 `.codex/agents` 追蹤、實際 AI 歸屬，以及目標權威所述的唯一歷史 Git 例外。
 
 ## 漸進載入與路由

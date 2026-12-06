@@ -1,6 +1,6 @@
 content_package_version: 1
 id: dotnet
-version: 0.3.5
+version: 0.3.7
 entrypoint: README.md
 members:
 - path: README.md
@@ -1718,7 +1718,7 @@ dependencies:
   required:
   - kind: knowledge
     id: engineering-common
-    version: 0.4.3
+    version: 0.4.4
   optional: []
 references:
 - from: README.md
@@ -1727,6 +1727,14 @@ references:
     package: dotnet
     path: engineering-rule-catalog.yaml
     anchor: null
+  requirement: required
+  on_missing: unavailable
+- from: README.md
+  resource_id: member:README.md
+  target:
+    package: dotnet
+    path: README.md
+    anchor: package-migration
   requirement: required
   on_missing: unavailable
 - from: README.md
@@ -2970,6 +2978,14 @@ references:
   requirement: required
   on_missing: unavailable
 - from: references/policy-rationale.md
+  resource_id: member:testing/domain-contract-examples.md
+  target:
+    package: dotnet
+    path: testing/domain-contract-examples.md
+    anchor: null
+  requirement: required
+  on_missing: unavailable
+- from: references/policy-rationale.md
   resource_id: member:testing/reconstruction-and-projector-cases.md
   target:
     package: dotnet
@@ -3167,6 +3183,14 @@ references:
     package: dotnet
     path: testing/test-standards.md
     anchor: null
+  requirement: required
+  on_missing: unavailable
+- from: testing/domain-contract-examples.md
+  resource_id: member:references/policy-rationale.md
+  target:
+    package: dotnet
+    path: references/policy-rationale.md
+    anchor: archprecept-010-optional-integration
   requirement: required
   on_missing: unavailable
 - from: testing/domain-contract-examples.md
@@ -3449,6 +3473,14 @@ references:
     anchor: null
   requirement: required
   on_missing: unavailable
+- from: tooling/generation/DELIVERY.md
+  resource_id: member:testing/domain-contract-examples.md
+  target:
+    package: dotnet
+    path: testing/domain-contract-examples.md
+    anchor: null
+  requirement: required
+  on_missing: unavailable
 - from: tooling/generation/README.md
   resource_id: member:application-types/web-api/setup.md
   target:
@@ -3463,6 +3495,14 @@ references:
     package: dotnet
     path: architecture/ddd-cqrs/usecase-standards.md
     anchor: null
+  requirement: required
+  on_missing: unavailable
+- from: tooling/generation/README.md
+  resource_id: member:references/policy-rationale.md
+  target:
+    package: dotnet
+    path: references/policy-rationale.md
+    anchor: archprecept-010-optional-integration
   requirement: required
   on_missing: unavailable
 - from: tooling/generation/README.md

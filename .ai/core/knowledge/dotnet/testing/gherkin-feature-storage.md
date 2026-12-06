@@ -11,7 +11,8 @@ including an explicitly selected BDDfy opt-out.
 | Artifact | Location and responsibility |
 | --- | --- |
 | Shared expression and design examples | [Common BDD knowledge](../../engineering-common/bdd/README.md); instructional resources, without executable bindings. |
-| Target scenario design | `.dev/specs/tests/`; source/AC IDs, assertion mapping, boundary, fixture needs and unresolved outcomes. |
+| Product Behavior Scenarios | Target-selected system spec or standalone history; sourced behavior, identities, quantities, documents and legal next actions, owned by spec-author. |
+| Target test design | Target-selected notes or formal Test Spec (`.dev/specs/tests/` is an example); source/scenario IDs, assertion mapping, boundary, fixture needs and unresolved outcomes. A scenario does not require a formal Test Spec. |
 | Official target Gherkin | `tests/Features/`; maintained scenarios linked from the test design. |
 | Step bindings and fixtures | The selected test project; connect steps to the real subject and meaningful assertions. |
 

@@ -16,27 +16,34 @@ When the target adopts this GWT profile, preserve Given-When-Then in test design
 
 ## 1. When to Create a Test Spec
 
-Create a test spec when:
+Create or retain a formal Test Spec for a concrete target or handoff need:
+for example, an adopted document requirement or a verification plan whose risk,
+fixture/environment, method, oracle, coverage and deferred cases need durable
+shared review. BDD/TDD, new use cases, multiple branches or cross-context flows
+do not by themselves require a separate formal file. Concise test-design notes
+can suffice. Preserve a useful existing formal design instead of discarding it.
 
-- A new use case will use BDD or TDD development.
-- A cross-bounded-context flow needs an explicit verification path.
-- A use case has multiple business branches that should be separated into scenarios first.
-- Acceptance criteria must be converted into a test design.
+## 2. Relationship to Product Knowledge
 
-## 2. Order Relative to Production Specs
+System Specifications own scoped general contracts, data semantics, invariants
+and rejection effects. Behavior Scenarios own sourced representative histories,
+including object identities, quantities, documents and next legal actions across
+operations/events. `spec-author` can author either goal directly. Short scenarios
+can be embedded; the product behavior manual is the default human reading view
+linking both. No mandatory duplicate files or authoring sequence follows.
 
-One possible order for an explicitly requested multi-artifact task (not a required
-authoring pipeline):
+`test-designer` adds the engineering verification decisions: risk, boundary,
+level, data, method, independent expected values and observations. Implementation
+adds real calls/assertions; execution supplies authentic results with revision
+and environment. These remain traceable separate claims, never a pass inferred
+from a specification or example.
 
-1. `.dev/requirement/`
-2. `.dev/specs/domains/`
-3. `.dev/specs/tests/`
-4. Test design and test implementation
-
-Exceptions:
-
-- With TDD, a test spec may be created nearly simultaneously with `.dev/specs/domains/`.
-- A test spec must not replace a production spec because they capture different information.
+When normalizing an old Test Spec, classify content paragraph by paragraph.
+Reference an authoritative equivalent for duplicated product contracts only;
+retain useful data, oracle reasoning, risks, failure observations, scenario IDs,
+coverage gaps and original evidence links. A missing equivalent remains explicit
+for the designated decision owner, not deleted or promoted into an accepted rule.
+Preserve old evidence against its original revision when expectations change.
 
 ## 3. Filename Recommendations
 
@@ -75,19 +82,41 @@ When a requirement directly provides or explicitly requests a `.feature` file, o
 ```markdown
 # <Use Case> Test Spec
 
-## Scope
+## Goal, scope and sources
 
-## Related Production Spec
+<Verification goal, included/excluded behavior, requirement/contract IDs,
+source revisions and acceptance status; unresolved authority remains explicit.>
 
-## Scenario List
+## Design reasoning and test level
+
+<Risks, selected boundary and primary level, method and real/controlled
+interactions. Explain what the selected checks can establish.>
+
+## Cases, data and independent expectations
+
+| Case / scenario / step ID | Source rule and independent expected value | Setup / data | Action | Expected observable outcome |
+| --- | --- | --- | --- | --- |
+| <preserved ID> | <sourced value, not production output> | <state / fixture needs> | <operation or justified sequence> | <outcome> |
 
 ## Given-When-Then
 
-## Assertions
+<Retain the adopted GWT form, all supplied outcomes and source/case IDs. A
+rejection-only scope does not require inventing a happy path.>
 
-## Test Level
+## Planned observations
+
+<Map each expected outcome to the designed observation/assertion and independent
+oracle. Distinguish direct state setup from actually exercising preceding steps.>
+
+## Implementation and execution status
+
+<Not implemented / not run unless actual evidence is supplied. Keep real test
+IDs, action/assertion locations, revision, command, environment and original
+results separate from planned coverage; retain failed, blocked and skipped states.>
 
 ## Notes / Deferred Cases
+
+<Coverage gaps, exclusions, facility limitations, unresolved questions and owners.>
 ```
 
 ## 5. Scenario-Writing Rules
@@ -139,16 +168,24 @@ When a use case involves cross-bounded-context or MQ behavior, also record:
 ## 8. Relationship to Skills and Workflows
 
 - The target-selected test-spec root is the documentation owner for test intent; `.dev/specs/tests/` is an example.
-- `test-designer` can convert requirements or specs into scenarios in this area.
+- `test-designer` designs verification cases/scenarios here from requirements or specs; product Behavior Scenarios retain spec-author ownership.
 - `test-designer` should also return a recommended storage category such as `use-cases/`, `integration/`, or `cross-domain/`, subject to the target's selected layout.
 - Subsequent test generation or implementation creates a `.feature` file only when an enablement condition applies, and places it under `tests/Features/` rather than `.dev/specs/tests/`.
 - `.dev/specs/tests/` should preserve assertion notes, coverage gaps, traceability information, and non-Gherkin supplementary details.
 
 ## 9. Minimum Definition of Done
 
-A test spec must at least:
+A selected test spec must cover its actual requested scope:
 
-- Refer to the actual behavior authority: a requirement, accepted contract or production spec when available; retain missing sources as unresolved.
-- Include at least one happy path.
-- Include at least one failure path or edge case.
-- Identify the primary verification level.
+- Bind the actual behavior authority: requirements, accepted contracts or accepted
+  specific examples where target authority permits; missing/conflicting sources
+  remain unresolved for the designated decision owner.
+- Identify risk, selected boundary/primary verification level, data, method,
+  independent expected-value sources and meaningful observations.
+- Preserve scenario/case IDs, traceability, explicit exclusions and deferred cases.
+- Keep implementation and execution references/status separate from design.
+
+There is no fixed happy/failure quota. A request to verify only one rejection
+condition can deliver that complete design without inventing a normal case.
+Include sourced alternatives needed for the accepted scope; an isolated guard
+case cannot establish the cumulative history that its setup bypasses.

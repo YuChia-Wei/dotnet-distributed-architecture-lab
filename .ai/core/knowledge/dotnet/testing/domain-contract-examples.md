@@ -31,7 +31,71 @@ dotnet new aicf-domain-contract-tests --name Sample.DomainContracts --output $ou
 dotnet test (Join-Path $output 'Sample.DomainContracts.csproj') -c Release
 ```
 
-## Optional published ArchPrecept CT-005 example
+## Optional ArchPrecept 0.1.0 consumer
+
+`aicf-ct005-contract-tests` selects the five Contracts packages at exact NuGet
+version `[0.1.0]`. It targets `net8.0` by default; `--Framework net10.0` selects
+the other supported consumer target. Use the corresponding installed SDK and
+runtime. The template does not install an SDK or Analyzer. Package-free and
+custom contracts remain valid; selecting .NET knowledge does not select packages.
+
+The five xUnit cases exercise replay without pending events, repeated-load
+rejection, pending/confirmation, failed replay poisoning, non-ES editable event
+buffers, Application dispatcher/publisher ports without a broker or persistence adapter.
+The publisher test observes the default metadata overload forwarding to the
+single-argument method; it does not establish deduplication or broker delivery.
+Query-reader/projector behavior is checked separately by the linked Analyzer controls.
+See the [stable compatibility mapping](../references/policy-rationale.md#archprecept-010-optional-integration)
+for package identity, API, roles, feed, license and evidence boundaries.
+
+From the isolated template hive above, generate the stable example and use an
+explicit anonymous source configuration. Keep the destination and package cache
+under a caller-selected disposable directory.
+
+```powershell
+$output = Join-Path $work.FullName 'stable-ct005'
+$nugetConfig = Join-Path $work.FullName 'NuGet.Config'
+@'
+<configuration>
+  <packageSources><clear /><add key="nuget.org" value="https://api.nuget.org/v3/index.json" /></packageSources>
+</configuration>
+'@ | Set-Content $nugetConfig
+
+dotnet new aicf-ct005-contract-tests --name Sample.Ct005Contracts --Framework net8.0 --output $output --debug:custom-hive $hive
+$project = Join-Path $output 'Sample.Ct005Contracts.csproj'
+dotnet restore $project --configfile $nugetConfig --packages (Join-Path $work.FullName 'packages') --no-cache
+dotnet build $project -c Release --no-restore
+dotnet test $project -c Release --no-build --no-restore
+```
+
+Generate separately with `--Framework net10.0` under SDK 10 to check that
+consumer target. Inspect `obj/project.assets.json` for exact resolved versions
+and the package dependency closure. The five Contracts packages depend only on
+other selected Contracts, with no broker, ORM, DI, outbox implementation or
+Analyzer dependency; the test runner's own dependencies are separate.
+
+### Migration from the preview example
+
+Previously generated projects remain target-owned. Replace the manual DLL
+references and `RequirePublishedContracts` target with exact stable package
+references from a newly generated example. Remove `PublishedContractsDir`.
+Stable ES implements `IDomainEventSource`, not `IDomainEventBuffer`; the old
+`ClearDomainEvents` call no longer compiles. Assert capability separation instead.
+`LoadFromHistory`, `Apply`, `DomainEvents`, `Version`, `When` and
+`MarkChangesAsCommitted(int)` keep the observed lifecycle behavior. Replay must
+start after derived initialization; a failed transition leaves a poisoned,
+partially changed instance that must be discarded. Storage must atomically append
+the captured batch against the expected revision before confirming its total
+event count. A timeout/unknown append outcome needs caller reconciliation; no
+confirmation should be guessed. These tests simulate confirmation and do not
+prove any event-store transaction.
+
+### Historical 0.0.3-preview evidence
+
+The previous DLL-based template was verified against the following fixed source
+and published artifacts. These observations retain their original version and
+do not establish stable-package validation. Use the historical Framework source
+at `479a70597732dbccc5ae7a47750c7fcb771b3bec` if reproducing that old template.
 
 This template exercises the lifecycle of the fixed
 [CT-005 API](https://github.com/YuChia-Wei/ArchPrecept/blob/fdc1f9ff3934c769047f797803abc8614290e889/docs/product/event-sourcing-contract.md)
@@ -41,7 +105,7 @@ batch, and rejection of reuse after failed replay. The append outcome is
 represented by the caller's confirmation step. Event-store atomicity and
 transport recovery are outside these cases.
 
-Use the .NET 8 runtime and supply the exact published assemblies from
+The historical example used the .NET 8 runtime and exact published assemblies from
 ArchPrecept.Contracts.Domain and ArchPrecept.Contracts.Domain.EventSourcing
 `0.0.3-preview`. The [owner's release record](https://github.com/YuChia-Wei/ArchPrecept/blob/main/docs/releases/0.0.3-preview.md)
 records build source `fdc1f9ff3934c769047f797803abc8614290e889` and the following
@@ -54,16 +118,10 @@ package digests.
 
 The [published build artifact](https://github.com/YuChia-Wei/ArchPrecept/actions/runs/39812215279/artifacts/12441085472)
 has ZIP digest `d07b031ee633859b604f007abd20ecca682104f4a723bfb1a9e552cf01712c7b`.
-Verify the two packages, preserve their licenses, and extract them into
-`domain/` and `eventsourcing/` under an explicit local directory. The generated
-project requires both `lib/net8.0` DLLs and restores the test runner dependencies
+That historical run verified the two packages, preserved their licenses and extracted them into
+`domain/` and `eventsourcing/` under an explicit local directory. The historical
+project required both `lib/net8.0` DLLs and restored the test runner dependencies
 through ordinary NuGet configuration.
 
-Use the isolated hive registered above.
-
-```powershell
-$output = Join-Path $work.FullName 'published-ct005'
-$publishedContracts = (Resolve-Path '<verified-extracted-directory>').Path
-dotnet new aicf-ct005-contract-tests --name Sample.Ct005Contracts --output $output --debug:custom-hive $hive
-dotnet test (Join-Path $output 'Sample.Ct005Contracts.csproj') -c Release "-p:PublishedContractsDir=$publishedContracts"
-```
+The current template uses stable packages; historical DLL inputs are not a
+fallback when a selected stable package cannot be restored.

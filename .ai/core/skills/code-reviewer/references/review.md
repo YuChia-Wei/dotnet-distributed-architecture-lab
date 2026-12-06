@@ -119,6 +119,32 @@ Evaluate material maintainability risks through concrete consequences such as a
 broken ownership boundary or inconsistent duplicated behavior. A different valid
 design, unfamiliar library or style preference is not itself a defect.
 
+## Check upstream guarantees before judging reachability
+
+A supplied cross-step guarantee can rule out a trigger only when its accepted
+business/backend contract and supporting enforcement evidence cover the actual
+entry, path, conditions and reviewed revisions. Cite its guarantee ID, owner
+acceptance, evidence and invalidation conditions. For a bounded static exclusion,
+bind the owner-accepted guarantee to a fixed revision and cite `path:line` for every covered entry's guard and effect. Establish
+that each guard dominates the effect (every route to it passes the guard first),
+its condition matches the claimed trigger, and no covered bypass remains. Label
+this a static conclusion; runtime verification requires separate observed evidence.
+Policy alone, merely locating a guard, front-end-only control, missing owner
+acceptance, mismatched conditions, unknown versions or an untraced entry leave
+the dependent reachability claim unresolved. Retain uncovered batch/alternate
+paths and their supported defects or risks separately.
+
+If an accepted business scope expressly excludes a route, report a scope
+exclusion, not universal runtime impossibility. Where a supported guarantee
+actually excludes the trigger in scope, revise that finding accordingly; retain
+a remaining defense gap only when it has a meaningful supported consequence.
+Do not assign automatic severity labels or suppress real failures on other paths.
+A disposition of protected elsewhere describes bounded protection, not always
+safe. Non-defect needs a contract/path justification; fixed-at-version needs
+actual correction/verification evidence. Record the case/step, guarantee ID,
+revision and recheck condition; new revisions keep their own conclusions while
+prior results remain attached to their original subject.
+
 ## Evaluate tests and other evidence
 
 Compare tests with observable behavior and contracts: relevant assertions, failure

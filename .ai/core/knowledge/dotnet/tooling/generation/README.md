@@ -19,7 +19,7 @@ executables, installation diagnostics and tool version/control guidance.
 | `aicf-class` | One class | C# item |
 | `aicf-interface` | One interface | C# item |
 | `aicf-domain-contract-tests` | xUnit reconstruction example with its own illustrative domain code | .NET 10 |
-| `aicf-ct005-contract-tests` | xUnit example against the published ArchPrecept CT-005 API | .NET 8 with verified external DLLs |
+| `aicf-ct005-contract-tests` | Five xUnit consumer cases against five exact ArchPrecept Contracts 0.1.0 packages | .NET 8 default or `--Framework net10.0` |
 
 `aicf-usecase` emits a fixed interface/implementation/input/output structure.
 It does not read an arbitrary existing interface or derive business behavior
@@ -45,8 +45,9 @@ the reference feature.
 
 The API starters and package-free domain contract example target `net10.0`.
 Item templates emit C# without selecting a project TFM. The optional CT-005
-example targets `net8.0` and requires both published ArchPrecept contract DLLs
-at version `0.0.3-preview` through `PublishedContractsDir`.
+example targets `net8.0` by default or `net10.0` when selected. It restores the
+five published ArchPrecept Contracts at exact version `[0.1.0]`; see the
+[consumer commands and migration](../../testing/domain-contract-examples.md).
 
 Register either an extracted template directory or the packaged `.nupkg` as
 shown in the delivery guide, then use `dotnet new <short-name> --help`.
@@ -77,3 +78,79 @@ For custom native templates, extract the nupkg into a target-owned directory,
 change identity/name/shortName, then register that directory. Template sources
 and `.template.config` are delivered inside the nupkg and can be extracted as a
 complete directory for direct registration without building a new package.
+
+## Optional ArchPrecept provider planning
+
+The upstream [0.1.0 templates manual](https://github.com/YuChia-Wei/ArchPrecept/blob/36cdbb3ec8c68aef769563e10229be2cb74c47cd/docs/templates.md)
+describes `ArchPrecept.Templates@0.1.0`. This mapping is planning under Framework
+#558; #566 has no selected shared provider protocol yet. No Framework adapter,
+automatic provider selection or generic provider platform is supplied here.
+ArchPrecept owns its specialized templates/rules; Framework owns its generic
+templates/tools; the target owns customized sources and generated applications.
+
+| Capability | Actual 0.1.0 surface and inputs | Dependency / missing integration contract |
+|---|---|---|
+| Project | `dotnet new ap-starter -n Shop --framework net8.0 --contracts custom` (or `reference`; net10.0 with SDK 10) | SDK template host at generation time. Output pins Analyzer `[0.1.0]` as private build asset; reference mode also pins Domain. Custom mode has target-owned marker, no Contracts runtime. |
+| Repository config | `ap-repo-config --profiles core,web-api,adapters,delivery --naming-conventions false` | Emits props + XML, not a merge engine. Preview in an empty directory; target merges existing props, CPM and role mappings. |
+| Items | `ap-vo`, `ap-aggregate`, `ap-domain-event`, `ap-repository`, `ap-query-port`, `ap-usecase`, `ap-mapper`, `ap-handler`, `ap-controller`, `ap-boundary-test` | Inspect each `--help` and `--dry-run`. Items need accepted existing types/base/namespace; they do not add all required packages or mapping. Controller needs ASP.NET Core; repository/query need Application when using reference contracts; boundary test needs its test host. |
+| Existing-interface fragment | `ap-execute --input-type Shop.Application.PlaceOrderInput --output-type Shop.Application.PlaceOrderOutput -o snippets` | Writes `ExecuteAsync.txt` with required CancellationToken. Insert manually in the existing interface and implement. Missing required arguments fail. No cursor/AST editing contract. |
+| Format | Native `dotnet format <project> --verify-no-changes --no-restore` | SDK/project operation independent of template provider. Syntax/whitespace result is not architecture acceptance; target selects apply separately. |
+| Analyzer | `ArchPrecept.Analyzers.Core [0.1.0]`, AdditionalFiles + explicit Profile/roles | Published build-time diagnostics; SDK load, config and severity are separate checks. No runtime Contracts dependency required. |
+| Semantic refactoring | No published ArchPrecept operation/parameter/result contract | Unavailable as an ArchPrecept provider. Framework's own RefactorTool preview/apply operations stay independent; successful standalone rename does not establish this integration. |
+| Editor interaction | Rider project/file/live templates; VS Code snippets | Interactive import/reload/expansion/removal remain unshipped/unverified; Rider is not a required dependency. |
+
+Install the selected published nupkg in an isolated native template hive, using
+SDK 8 `ArchPrecept.Templates::0.1.0` or SDK 10
+`ArchPrecept.Templates@0.1.0`, then inspect `dotnet new list ap-` and the selected
+template's `--help`. Do not install the raw upstream source templates: packing
+replaces the package version placeholder. Restore generated projects against
+the explicitly chosen feed; [feed and license boundaries](../../references/policy-rationale.md#archprecept-010-optional-integration)
+also apply here. Inspect template identity/version in the actual package; a
+short name alone is insufficient evidence of provider identity.
+
+Provider keys below were read from the actual 0.1.0 package, not inferred from
+names. Every identity has prefix `ArchPrecept.Templates.`; the suffix column is
+the remaining exact identity. All rows use package version `0.1.0`. `--name`
+selects a valid target identifier; item `--namespace` selects its existing context.
+
+| Short name | Identity suffix | Decisive parameters / context | Output |
+|---|---|---|---|
+| `ap-starter` | `Starter` | `--contracts reference` (default) or `custom`; `--framework net8.0` (default) or `net10.0` | Console project, Domain/Application sample and Analyzer configuration. |
+| `ap-repo-config` | `RepositoryConfiguration` | `--profiles core` default; `--naming-conventions false` default; common project ancestor | `Directory.Build.props`, `archprecept.repository.xml`. |
+| `ap-aggregate` | `Aggregate` | `--namespace`; `--id-type` default `global::System.Guid`; `--base` open generic default Domain `AggregateRoot` | Named aggregate class taking the supplied ID. |
+| `ap-boundary-test` | `AssemblyBoundary` | `--sourceType`, `--forbiddenType` existing public types; optional namespace | xUnit direct assembly-reference boundary test; no transitive graph claim. |
+| `ap-controller` | `Controller` | `--namespace`, `--application` existing UseCase namespace; ASP.NET Core host | Named HTTP controller with request/response conversion. |
+| `ap-domain-event` | `DomainEvent` | `--namespace`; `--contract` default Domain `IDomainEvent` | Named event record with supplied EventId/OccurredOn. |
+| `ap-execute` | `ExecuteMethod` | Required `--input-type`, `--output-type`; existing interface body insertion context | `ExecuteAsync.txt`; required CancellationToken, fully qualified types. |
+| `ap-handler` | `Handler` | `--namespace`, `--application` existing UseCase namespace | Transport command + named thin handler; host wiring remains target-owned. |
+| `ap-mapper` | `Mapper` | `--namespace`, `--source-type`, `--target-type` existing types | Named static mapping skeleton; target supplies pure conversion. |
+| `ap-query-port` | `QueryPort` | `--namespace`, `--model`; `--id-type` default Guid; `--base` default Application `IQueryRepository` | Named DTO read interface. |
+| `ap-repository` | `Repository` | `--namespace`, `--aggregate`; `--id-type` default Guid; `--base` default Application `IAggregateRepository` | Named identity-load/save interface. |
+| `ap-usecase` | `UseCase` | `--namespace`; `--input-type`/`--output-type` default `generate`; `--port`/`--base` default `none` | Interface/implementation and selected Input/Output records; behavior initially unimplemented. |
+| `ap-vo` | `ScalarValueObject` | `--namespace`; `--contracts reference` default or custom; `--marker IDomainValue`, `--scalar decimal` defaults | Named getter-only scalar VO; custom marker must already exist. |
+
+SDK 8.0.428/net8.0 and SDK 10.0.404/net10.0 generated `ap-starter` in both
+reference and custom modes from the downloaded nupkg, then performed anonymous
+restore, build and `run --no-build -- Paper`, observing `Created: Paper`.
+SDK 10 `ap-execute` refused absent parameters (exit 102) and emitted the expected
+text with valid full type names. Native `dotnet format <custom-project>
+--verify-no-changes --no-restore` passed separately. Framework RefactorTool's
+standalone rename preview on that generated custom project produced two file
+changes and no new compiler errors without changing source. ArchPrecept supplies
+neither a rename nor extract-method provider operation; Framework's separate
+rename/extract-method entrypoints retain their own documented scope, preview and
+apply checks. No Rider/VS Code interactive acceptance was performed.
+
+| Selection state | Required observable behavior |
+|---|---|
+| Not selected / declined | Framework's existing native templates, SnippetTool and format/refactor tools remain independently usable; no ArchPrecept installation or rule adoption. |
+| Selected, not installed | Report exact package/version/tool gap and stop that operation; no silent generic fallback. |
+| Selected, incompatible | Fail on unsupported SDK/TFM, unresolved exact packages, bad parameters or failed Analyzer load/configuration; retain diagnostics and repair/reselect explicitly. |
+| Selected, available | Generate from verified package/identity, inspect and compile output; run consumer/API and diagnostic controls for the selected use. This does not establish an adapter that #566 has not defined. |
+| Target customization | Fork identity/name/shortName in a target-owned directory; retain source/version attribution and compare upstream changes before adopting. Never overwrite managed sources or treat custom output as upstream-maintained. |
+
+Future shared integration needs #566 to supply capability IDs, version negotiation,
+parameter/context schemas, preview/apply semantics and failure/results. Framework
+#558 maps those gaps to upstream [#23](https://github.com/YuChia-Wei/ArchPrecept/issues/23)
+and [#28](https://github.com/YuChia-Wei/ArchPrecept/issues/28); those links are
+requirements provenance, not proof of delivered cross-repository adapters.

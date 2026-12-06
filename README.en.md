@@ -181,6 +181,8 @@ The four business APIs use `/api/products`, `/api/orders`, `/api/inventory`, and
 - [.dev/ARCHITECTURE.md](.dev/ARCHITECTURE.md): current product architecture and dependency boundaries
 - [.dev/requirement/distributed-commerce-bounded-context-overview.md](.dev/requirement/distributed-commerce-bounded-context-overview.md): bounded-context requirement baseline
 - [.dev/specs/INDEX.MD](.dev/specs/INDEX.MD): domain and test specs
+- [Commerce operation dependency tests](.dev/specs/tests/cross-domain/commerce-operation-dependencies.test-spec.md) cover order fulfillment, purchase receipts and observable failures across services.
+- [ArchPrecept 0.1.0 usage](.dev/guides/archprecept.md) describes the contracts in each layer, analyzer configuration and verification commands.
 - [Procurement specifications](.dev/specs/domains/procurement/README.md) / [test specifications](.dev/specs/tests/procurement/README.md): purchase state, API, supplier and receipt integration contracts
 - [.dev/specs/current-system-extension.md](.dev/specs/current-system-extension.md): current additions beyond the earlier three-context reconstruction baseline
 - [.dev/operations/context-map.md](.dev/operations/context-map.md): context relationships
@@ -192,7 +194,7 @@ The four business APIs use `/api/products`, `/api/orders`, `/api/inventory`, and
 
 - `AGENTS.md`: canonical agent collaboration guide
 - `.ai/INDEX.MD`: AI package and knowledge index
-- [.ai/project/installation.json](.ai/project/installation.json): stable 0.23.1 package selection and knowledge bindings
+- [.ai/project/installation.json](.ai/project/installation.json): AICF 0.24.0 package selection and knowledge bindings
 - [.ai/framework.lock](.ai/framework.lock): installer-generated inventory of installed resources
 - `.dev/ai-context/TARGET-ENGINEERING-RULES.md`: retained target rules and customizations
 - [.agents/skills/](.agents/skills/) and [.claude/skills/](.claude/skills/): actual runtime entries to use according to the saved installation selection

@@ -39,7 +39,11 @@ public sealed class MessagingFixture : IAsyncLifetime
         {
             services.AddSingleton(Probe);
             services.AddScoped<IStockEventPublisher, FlushProbePublisher>();
-        }, options => options.OnException<InjectedAfterFlushException>().MoveToErrorQueue());
+        }, options =>
+        {
+            options.MetadataRules.Add(Probe);
+            options.OnException<InjectedAfterFlushException>().MoveToErrorQueue();
+        });
         using var startup = new CancellationTokenSource(TimeSpan.FromSeconds(45));
         try
         {
@@ -104,12 +108,23 @@ public sealed class MessagingFixture : IAsyncLifetime
         return (await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))?.ToString();
     }
 
-    public async Task<int> OutboxCountAsync()
+    public async Task<bool> InDeadLettersAsync(Guid id)
     {
         await using var connection = new NpgsqlConnection(Settings.ConnectionString);
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using var command = new NpgsqlCommand(
-            $"SELECT count(*)::int FROM {Settings.MessageSchema}.wolverine_outgoing_envelopes", connection);
+            $"SELECT EXISTS (SELECT 1 FROM {Settings.MessageSchema}.wolverine_dead_letters WHERE id = @id)", connection);
+        command.Parameters.AddWithValue("id", id);
+        return (bool)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
+    }
+
+    public async Task<int> OutboxCountAsync(Guid id)
+    {
+        await using var connection = new NpgsqlConnection(Settings.ConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new NpgsqlCommand(
+            $"SELECT count(*)::int FROM {Settings.MessageSchema}.wolverine_outgoing_envelopes WHERE id = @id", connection);
+        command.Parameters.AddWithValue("id", id);
         return (int)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
     }
 
@@ -149,8 +164,18 @@ public sealed class MessagingFixture : IAsyncLifetime
     }
 }
 
-public sealed class FlushProbe
+public sealed class FlushProbe : IEnvelopeRule
 {
+    public ConcurrentDictionary<Guid, ConcurrentBag<Guid>> OutgoingIds { get; } = new();
+
+    public void Modify(Envelope envelope)
+    {
+        if (envelope.Message is ProductStockDecreasedIntegrationEvent stock)
+        {
+            OutgoingIds.GetOrAdd(stock.InventoryItemId, _ => []).Add(envelope.Id);
+        }
+    }
+
     public ConcurrentDictionary<Guid, bool> RejectAfterFlush { get; } = new();
     public ConcurrentDictionary<Guid, int> Calls { get; } = new();
     public ConcurrentDictionary<Guid, TaskCompletionSource<bool>> Flushed { get; } = new();

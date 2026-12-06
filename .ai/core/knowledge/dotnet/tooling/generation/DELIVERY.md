@@ -112,16 +112,17 @@ in the target project. In the API starters, `--name` changes project names and
 namespaces. Replace the fixed `WorkItem` sample feature as a whole.
 
 The package-free contract example includes its own illustrative domain code.
-The optional `aicf-ct005-contract-tests` example needs the .NET 8 runtime
-and the verified ArchPrecept.Contracts.Domain and
-ArchPrecept.Contracts.Domain.EventSourcing `0.0.3-preview` assemblies. Use the
-[ArchPrecept release record](https://github.com/YuChia-Wei/ArchPrecept/blob/main/docs/releases/0.0.3-preview.md)
-to verify the packages, extract them under `domain/` and `eventsourcing/`
-respectively, then pass their parent directory as `PublishedContractsDir`:
+The optional `aicf-ct005-contract-tests` example uses exact `[0.1.0]` references
+for the five ArchPrecept Contracts packages. It targets .NET 8 by default or
+.NET 10 with `--Framework net10.0`; it does not require manually extracted DLLs.
+Use the [consumer guide](../../testing/domain-contract-examples.md) for anonymous
+restore, build, five core tests, dependency isolation and historical migration.
 
 ```text
-dotnet new aicf-ct005-contract-tests --name Example.Ct005 --output Example.Ct005
-dotnet test Example.Ct005/Example.Ct005.csproj -p:PublishedContractsDir=<verified-extracted-directory>
+dotnet new aicf-ct005-contract-tests --name Example.Ct005 --output Example.Ct005 --Framework net8.0
+dotnet restore Example.Ct005/Example.Ct005.csproj --configfile <anonymous-NuGet.Config>
+dotnet build Example.Ct005/Example.Ct005.csproj -c Release --no-restore
+dotnet test Example.Ct005/Example.Ct005.csproj -c Release --no-build --no-restore
 ```
 
 Use the executable for your RID with `--request request.json`:
