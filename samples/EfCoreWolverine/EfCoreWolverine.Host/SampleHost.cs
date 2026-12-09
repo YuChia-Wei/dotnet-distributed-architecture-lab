@@ -26,6 +26,7 @@ public static class SampleHost
         => Microsoft.Extensions.Hosting.Host.CreateDefaultBuilder()
             .ConfigureServices(services =>
             {
+                services.AddSingleton(TimeProvider.System);
                 services.AddScoped<IAggregateRepository<InventoryItem, Guid>, EfInventoryRepository>();
                 services.AddScoped<IDecreaseStockUseCase, DecreaseStockUseCase>();
                 services.AddScoped<IStockEventPublisher, WolverineStockEventPublisher>();

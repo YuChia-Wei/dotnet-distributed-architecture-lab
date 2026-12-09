@@ -42,6 +42,8 @@
 
 ## Domain Events
 
+The application supplies the occurrence time for each lifecycle operation. The domain event and its outgoing integration event carry that same UTC instant. The order date remains the caller-supplied business date. Historical events retain their stored timestamps on replay.
+
 - `OrderPlacedDomainEvent`
 - `OrderShippedDomainEvent`
 - `OrderDeliveredDomainEvent`

@@ -39,7 +39,7 @@ public interface IDeleteProductUseCase
 /// <summary>
 /// 刪除產品 use case 的預設實作。
 /// </summary>
-public sealed class DeleteProductUseCase(IAggregateRepository<Product, Guid> repository) : IDeleteProductUseCase
+public sealed class DeleteProductUseCase(IAggregateRepository<Product, Guid> repository, TimeProvider clock) : IDeleteProductUseCase
 {
     /// <summary>
     /// 執行刪除產品流程。
@@ -54,7 +54,7 @@ public sealed class DeleteProductUseCase(IAggregateRepository<Product, Guid> rep
             throw new KeyNotFoundException($"Product with ID {input.Id} not found.");
         }
 
-        product.Delete();
+        product.Delete(clock.GetUtcNow());
         await repository.SaveAsync(product, cancellationToken);
     }
 }

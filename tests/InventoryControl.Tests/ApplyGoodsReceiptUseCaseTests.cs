@@ -21,7 +21,7 @@ public sealed class ApplyGoodsReceiptUseCaseTests
         var error = await WhenApplyingInvalidReceipt(store, input);
 
         error.Code.ShouldBe(invalidField < 3 ? "ReceiptIdentityRequired" : "ReceiptQuantityMustBePositive");
-        await store.DidNotReceiveWithAnyArgs().ApplyAndStageAsync(default!, default!, TestContext.Current.CancellationToken);
+        await store.DidNotReceiveWithAnyArgs().ApplyAndStageAsync(default!, default, default!, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -30,17 +30,22 @@ public sealed class ApplyGoodsReceiptUseCaseTests
         var input = new ApplyGoodsReceiptInput(Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7(), 4);
         var output = new ApplyGoodsReceiptOutput(input.ReceiptId, Guid.CreateVersion7(), 9, false);
         var store = Substitute.For<IInventoryGoodsReceiptStore>();
+        var occurredOn = new DateTimeOffset(2025, 8, 24, 11, 12, 13, TimeSpan.Zero);
+        var clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(occurredOn);
         InventoryOutboxMessage? staged = null;
-        store.ApplyAndStageAsync(input, Arg.Any<Func<ApplyGoodsReceiptOutput, InventoryOutboxMessage>>(), Arg.Any<CancellationToken>())
+        store.ApplyAndStageAsync(input, occurredOn, Arg.Any<Func<ApplyGoodsReceiptOutput, InventoryOutboxMessage>>(), Arg.Any<CancellationToken>())
             .Returns(call =>
             {
                 staged = call.Arg<Func<ApplyGoodsReceiptOutput, InventoryOutboxMessage>>()(output);
                 return Task.FromResult(output);
             });
 
-        var actual = await WhenApplyingReceipt(store, input);
+        var actual = await new ApplyGoodsReceiptUseCase(store, clock).ExecuteAsync(input, TestContext.Current.CancellationToken);
 
         ThenMessageShouldCarryReceiptIdentity(actual, output, staged, input);
+        staged!.IntegrationEvent.OccurredOn.ShouldBe(occurredOn.UtcDateTime);
+        clock.Received(1).GetUtcNow();
     }
 
     private static ApplyGoodsReceiptInput GivenInvalidInput(int invalidField, int quantity)
@@ -53,11 +58,7 @@ public sealed class ApplyGoodsReceiptUseCaseTests
     private static Task<InventoryGoodsReceiptException> WhenApplyingInvalidReceipt(
         IInventoryGoodsReceiptStore store, ApplyGoodsReceiptInput input)
         => Should.ThrowAsync<InventoryGoodsReceiptException>(
-            () => new ApplyGoodsReceiptUseCase(store).ExecuteAsync(input, CancellationToken.None));
-
-    private static Task<ApplyGoodsReceiptOutput> WhenApplyingReceipt(
-        IInventoryGoodsReceiptStore store, ApplyGoodsReceiptInput input)
-        => new ApplyGoodsReceiptUseCase(store).ExecuteAsync(input, CancellationToken.None);
+            () => new ApplyGoodsReceiptUseCase(store, TimeProvider.System).ExecuteAsync(input, CancellationToken.None));
 
     private static void ThenMessageShouldCarryReceiptIdentity(
         ApplyGoodsReceiptOutput actual,

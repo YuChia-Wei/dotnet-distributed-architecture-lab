@@ -53,7 +53,8 @@ public interface IInitProductStockUseCase
 /// </summary>
 public class InitProductStockUseCase(
     IInventoryItemDomainRepository repository,
-    IInventoryItemQueryRepository queries) : IInitProductStockUseCase
+    IInventoryItemQueryRepository queries,
+    TimeProvider clock) : IInitProductStockUseCase
 {
     /// <summary>
     /// 執行初始化商品庫存 use case。
@@ -72,7 +73,7 @@ public class InitProductStockUseCase(
             return Result<InitProductStockOutput>.Failure("InventoryItemAlreadyExists");
         }
 
-        var item = new InventoryItem(input.ProductId, input.Stock);
+        var item = new InventoryItem(input.ProductId, input.Stock, clock.GetUtcNow());
 
         await repository.SaveAsync(item, cancellationToken);
 

@@ -1,5 +1,4 @@
 using System.Data;
-using System.Globalization;
 using ArchPrecept.Contracts.Application;
 using Dapper;
 using InventoryControl.Applications.Queries;
@@ -30,26 +29,6 @@ internal sealed class CommerceFlowFixture : IAsyncDisposable
     public CommerceSqliteConnection InventoryDatabase { get; } = new();
     public CommerceSqliteConnection OrdersDatabase { get; } = new();
     public IServiceScope CreateScope() => host!.Services.CreateScope();
-
-    // SQLite returns TEXT for UUID and INTEGER/REAL for NUMERIC. Register these once
-    // in this isolated test assembly so the production Dapper query can bind ProductDto.
-    static CommerceFlowFixture()
-    {
-        SqlMapper.AddTypeHandler(new SqliteGuidHandler());
-        SqlMapper.AddTypeHandler(new SqliteDecimalHandler());
-    }
-
-    private sealed class SqliteGuidHandler : SqlMapper.TypeHandler<Guid>
-    {
-        public override Guid Parse(object value) => Guid.Parse((string)value);
-        public override void SetValue(IDbDataParameter parameter, Guid value) => parameter.Value = value;
-    }
-
-    private sealed class SqliteDecimalHandler : SqlMapper.TypeHandler<decimal>
-    {
-        public override decimal Parse(object value) => Convert.ToDecimal(value, CultureInfo.InvariantCulture);
-        public override void SetValue(IDbDataParameter parameter, decimal value) => parameter.Value = value;
-    }
 
     public async Task StartAsync(CancellationToken ct)
     {
@@ -85,7 +64,7 @@ internal sealed class CommerceFlowFixture : IAsyncDisposable
 
     public Task<CreateProductOutput> CreateProductAsync(string name, decimal price, CancellationToken ct)
     {
-        var create = new CreateProductUseCase(new ProductDomainRepository(products));
+        var create = new CreateProductUseCase(new ProductDomainRepository(products), TimeProvider.System);
         return create.ExecuteAsync(new CreateProductInput(name, "System flow", price), ct);
     }
 
@@ -101,7 +80,7 @@ internal sealed class CommerceFlowFixture : IAsyncDisposable
         var context = scope.ServiceProvider.GetRequiredService<InventoryDbContext>();
         var dispatcher = scope.ServiceProvider.GetRequiredService<IDomainEventDispatcher>();
         var initialize = new InitProductStockUseCase(new InventoryItemDomainRepository(context, dispatcher),
-            new InventoryItemQueryRepository(context));
+            new InventoryItemQueryRepository(context), TimeProvider.System);
         var result = await initialize.ExecuteAsync(new InitProductStockInput(productId, stock), ct);
         Assert.True(result.IsSuccess, result.ErrorMessage);
     }

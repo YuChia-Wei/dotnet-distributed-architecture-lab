@@ -13,6 +13,7 @@ public sealed class DecreaseStockUseCaseTests : IDisposable
 {
     private readonly IAggregateRepository<InventoryItem, Guid> _repository =
         Substitute.For<IAggregateRepository<InventoryItem, Guid>>();
+    private static readonly DateTimeOffset OccurredOn = new(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
     private readonly IStockEventPublisher _publisher = Substitute.For<IStockEventPublisher>();
     private readonly CancellationTokenSource _cancellation = new();
     private readonly List<string> _persistenceOrder = [];
@@ -113,7 +114,7 @@ public sealed class DecreaseStockUseCaseTests : IDisposable
 
     private void Given_inventory_with_stock(int stock)
     {
-        _inventoryItem = new InventoryItem(Guid.NewGuid(), stock);
+        _inventoryItem = new InventoryItem(Guid.NewGuid(), stock, OccurredOn);
         _input = new DecreaseStockInput(_inventoryItem.Id, 1);
         _repository.FindByIdAsync(_inventoryItem.Id, _cancellation.Token)
             .Returns(_inventoryItem);
@@ -165,7 +166,9 @@ public sealed class DecreaseStockUseCaseTests : IDisposable
 
     private async Task When_the_use_case_executes()
     {
-        var useCase = new DecreaseStockUseCase(_repository, _publisher);
+        var clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(OccurredOn);
+        var useCase = new DecreaseStockUseCase(_repository, _publisher, clock);
         _failure = await Record.ExceptionAsync(async () =>
         {
             _output = await useCase.ExecuteAsync(_input, _cancellation.Token);
@@ -191,7 +194,8 @@ public sealed class DecreaseStockUseCaseTests : IDisposable
         integrationEvent.ProductId.ShouldBe(domainEvent.ProductId);
         integrationEvent.DecreasedQuantity.ShouldBe(_input.Quantity);
         integrationEvent.CurrentStock.ShouldBe(domainEvent.CurrentStock);
-        integrationEvent.OccurredOn.ShouldBe(domainEvent.OccurredOn);
+        domainEvent.OccurredOn.ShouldBe(OccurredOn.UtcDateTime);
+        integrationEvent.OccurredOn.ShouldBe(OccurredOn.UtcDateTime);
     }
 
     private async Task Then_the_outbound_calls_receive_the_cancellation_token()

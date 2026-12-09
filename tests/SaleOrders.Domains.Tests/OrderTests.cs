@@ -6,6 +6,8 @@ namespace SaleOrders.Domains.Tests;
 
 public class OrderTests
 {
+    private static readonly DateTimeOffset PlacedAt = new(2026, 2, 12, 9, 0, 0, TimeSpan.FromHours(8));
+    private static readonly DateTimeOffset TransitionAt = PlacedAt.AddHours(1);
     private const string Reason = "operator confirmed the lifecycle change";
 
     [Theory]
@@ -34,6 +36,8 @@ public class OrderTests
         order.Status.ShouldBe(targetStatus);
         var transitionEvent = order.DomainEvents.Last();
         GetReason(transitionEvent).ShouldBe(Reason);
+        transitionEvent.OccurredOn.ShouldBe(TransitionAt.UtcDateTime);
+        transitionEvent.OccurredOn.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Theory]
@@ -128,8 +132,8 @@ public class OrderTests
         var id = Guid.NewGuid();
         var now = DateTime.UtcNow;
         var order = new Order([new OrderPlacedDomainEvent(id, now, 100m, Guid.NewGuid(), "Product", 1, now)]);
-        order.Ship("shipped");
-        order.Deliver("delivered");
+        order.Ship("shipped", TransitionAt);
+        order.Deliver("delivered", TransitionAt.AddHours(1));
         var pending = order.DomainEvents.ToArray();
 
         Should.Throw<InvalidOperationException>(() => order.MarkChangesAsCommitted(2));
@@ -172,14 +176,14 @@ public class OrderTests
     }
 
     private static Order CreateOrder()
-        => new(DateTime.UtcNow, 100m, Guid.CreateVersion7(), "Product", 1);
+        => new(PlacedAt.UtcDateTime, 100m, Guid.CreateVersion7(), "Product", 1, PlacedAt);
 
     private static bool ChangeState(Order order, OrderStatus targetStatus, string reason)
         => targetStatus switch
         {
-            OrderStatus.Cancelled => order.Cancel(reason),
-            OrderStatus.Shipped => order.Ship(reason),
-            OrderStatus.Delivered => order.Deliver(reason),
+            OrderStatus.Cancelled => order.Cancel(reason, TransitionAt),
+            OrderStatus.Shipped => order.Ship(reason, TransitionAt),
+            OrderStatus.Delivered => order.Deliver(reason, TransitionAt),
             _ => throw new ArgumentOutOfRangeException(nameof(targetStatus), targetStatus, null)
         };
 

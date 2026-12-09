@@ -5,6 +5,7 @@ using Lab.BoundedContextContracts.Procurement.IntegrationEvents;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 using Procurement.Applications;
 using Procurement.Domains;
@@ -17,6 +18,7 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
 
+builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(NpgsqlDataSource.Create(connectionString));
 builder.Services.AddScoped<PostgresPurchaseStore>();
 builder.Services.AddScoped<IPurchaseOrderRepository>(sp => sp.GetRequiredService<PostgresPurchaseStore>());

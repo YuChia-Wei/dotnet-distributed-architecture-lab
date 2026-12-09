@@ -44,7 +44,10 @@ public interface IDeliverOrderUseCase
 /// <summary>
 /// 交付訂單 use case 的預設實作。
 /// </summary>
-public class DeliverOrderUseCase(IOrderDomainRepository repository, IOrderEventCommitter committer) : IDeliverOrderUseCase
+public class DeliverOrderUseCase(
+    IOrderDomainRepository repository,
+    IOrderEventCommitter committer,
+    TimeProvider clock) : IDeliverOrderUseCase
 {
     /// <summary>
     /// 執行交付訂單流程。
@@ -55,14 +58,15 @@ public class DeliverOrderUseCase(IOrderDomainRepository repository, IOrderEventC
     {
         var order = await repository.FindByIdAsync(input.OrderId, cancellationToken) ?? throw new KeyNotFoundException($"Order {input.OrderId} not found");
 
-        if (!order.Deliver(input.Reason))
+        var occurredOn = clock.GetUtcNow();
+        if (!order.Deliver(input.Reason, occurredOn))
         {
             return;
         }
 
         await committer.CommitAsync(
             order,
-            [new OrderDelivered(order.Id, input.Reason)],
+            [new OrderDelivered(order.Id, input.Reason, occurredOn.UtcDateTime)],
             cancellationToken);
     }
 }

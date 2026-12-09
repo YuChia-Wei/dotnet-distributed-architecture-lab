@@ -1,4 +1,5 @@
 using ArchPrecept.Contracts.Application;
+using Moq;
 using SaleProducts.Applications.Dtos;
 using SaleProducts.Applications.Queries;
 using SaleProducts.Applications.UseCases;
@@ -12,21 +13,31 @@ namespace SaleProducts.Tests;
 /// </summary>
 public class ProductUseCasesTests
 {
-    /// <summary>
-    /// 驗證刪除產品 use case 會呼叫 aggregate 刪除邏輯並保存結果。
-    /// </summary>
     [Fact]
-    public async Task DeleteUseCase_UsesAggregateDelete_AndSave()
+    public async Task ProductCommands_RecordTheTimeOfEachOperation()
     {
-        var product = new Product("N", "D", 1m);
-        product.ClearDomainEvents();
-        var repository = new FakeProductRepository(product);
-        var useCase = new DeleteProductUseCase(repository);
+        var createdAt = new DateTimeOffset(2026, 1, 5, 12, 0, 0, TimeSpan.Zero);
+        var updatedAt = createdAt.AddHours(2);
+        var deletedAt = createdAt.AddDays(1);
+        var clock = new Mock<TimeProvider>();
+        clock.SetupSequence(c => c.GetUtcNow()).Returns(createdAt).Returns(updatedAt).Returns(deletedAt);
+        var repository = new FakeProductRepository();
+        var cancellation = TestContext.Current.CancellationToken;
 
-        await useCase.ExecuteAsync(new DeleteProductInput(product.Id), CancellationToken.None);
+        var created = await new CreateProductUseCase(repository, clock.Object)
+            .ExecuteAsync(new CreateProductInput("N", "D", 1m), cancellation);
+        await new UpdateProductUseCase(repository, clock.Object)
+            .ExecuteAsync(new UpdateProductInput(created.Id, "Updated", "D", 2m), cancellation);
+        await new DeleteProductUseCase(repository, clock.Object)
+            .ExecuteAsync(new DeleteProductInput(created.Id), cancellation);
 
-        Assert.Contains(product.DomainEvents, e => e is ProductDeleted);
-        Assert.Equal(1, repository.SaveCalls);
+        var product = Assert.IsType<Product>(await repository.FindByIdAsync(created.Id, cancellation));
+        Assert.Collection(product.DomainEvents,
+            e => Assert.Equal(createdAt.UtcDateTime, Assert.IsType<ProductCreated>(e).OccurredOn),
+            e => Assert.Equal(updatedAt.UtcDateTime, Assert.IsType<ProductUpdated>(e).OccurredOn),
+            e => Assert.Equal(deletedAt.UtcDateTime, Assert.IsType<ProductDeleted>(e).OccurredOn));
+        Assert.Equal(3, repository.SaveCalls);
+        clock.Verify(c => c.GetUtcNow(), Times.Exactly(3));
     }
 
     /// <summary>
@@ -69,15 +80,6 @@ public class ProductUseCasesTests
     private sealed class FakeProductRepository : IAggregateRepository<Product, Guid>
     {
         private readonly Dictionary<Guid, Product> _products = new();
-
-        /// <summary>
-        /// 初始化假儲存庫並載入種子產品。
-        /// </summary>
-        /// <param name="seed">初始產品資料。</param>
-        public FakeProductRepository(Product seed)
-        {
-            _products[seed.Id] = seed;
-        }
 
         /// <summary>
         /// 取得儲存動作被呼叫的次數。

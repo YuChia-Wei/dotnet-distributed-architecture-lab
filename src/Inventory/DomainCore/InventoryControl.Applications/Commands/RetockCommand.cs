@@ -56,7 +56,8 @@ public interface IRestockUseCase
 public class RestockUseCase(
     IInventoryItemDomainRepository repository,
     IInventoryItemQueryRepository queries,
-    IInventoryStockOutbox outbox) : IRestockUseCase
+    IInventoryStockOutbox outbox,
+    TimeProvider clock) : IRestockUseCase
 {
     /// <summary>
     /// 執行退貨回補 use case。
@@ -78,7 +79,8 @@ public class RestockUseCase(
         }
 
         var expectedStock = inventoryItem.Stock;
-        var stockResult = inventoryItem.Restock(input.Quantity);
+        var occurredOn = clock.GetUtcNow();
+        var stockResult = inventoryItem.Restock(input.Quantity, occurredOn);
 
         if (!stockResult.IsSuccess)
         {
@@ -93,7 +95,8 @@ public class RestockUseCase(
                     inventoryItem.Id,
                     input.ProductId,
                     input.Quantity,
-                    inventoryItem.Stock),
+                    inventoryItem.Stock,
+                    occurredOn.UtcDateTime),
                 new IntegrationMessageDelivery(Guid.CreateVersion7(), input.ProductId.ToString("N"))),
             cancellationToken);
 

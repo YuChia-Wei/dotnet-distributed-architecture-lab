@@ -37,6 +37,8 @@
 
 ## Domain Events
 
+Each create, update or delete operation supplies one occurrence time to the aggregate. Its domain event carries that instant as UTC.
+
 - `ProductCreated`
 - `ProductUpdated`
 - `ProductDeleted`

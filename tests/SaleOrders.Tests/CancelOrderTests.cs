@@ -27,8 +27,12 @@ public class CancelOrderTests
     public async Task when_cancel_order_then_status_updated_and_event_published()
     {
         // Arrange
-        var order = new Order(DateTime.UtcNow, 100m, Guid.NewGuid(), "P", 1);
+        var placedAt = new DateTimeOffset(2026, 7, 14, 9, 0, 0, TimeSpan.Zero);
+        var order = new Order(placedAt.UtcDateTime, 100m, Guid.NewGuid(), "P", 1, placedAt);
         var orderId = order.Id;
+        var cancelledAt = placedAt.AddHours(2);
+        var clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(cancelledAt);
 
         var configuration = new ConfigurationRoot(new List<IConfigurationProvider>());
 
@@ -50,6 +54,7 @@ public class CancelOrderTests
                                        opts.Discovery.IncludeAssembly(typeof(SaleOrders.Applications.ServiceCollectionExtensions).Assembly);
 
                                        // register app services
+                                       opts.Services.AddSingleton(clock);
                                        opts.Services.AddApplicationServices();
                                        opts.Services.AddInfrastructureServices(configuration);
 
@@ -65,12 +70,14 @@ public class CancelOrderTests
 
         // Assert
         order.Status.ShouldBe(OrderStatus.Cancelled);
+        order.DomainEvents.Last().OccurredOn.ShouldBe(cancelledAt.UtcDateTime);
         await committer.Received(1).CommitAsync(
                 Arg.Is<Order>(o => o.Id == orderId),
                 Arg.Is<IReadOnlyCollection<IIntegrationEvent>>(events =>
                     events.Count == 1 &&
                     events.Single().GetType() == typeof(OrderCancelled) &&
-                    ((OrderCancelled)events.Single()).Reason == "customer request"),
+                    ((OrderCancelled)events.Single()).Reason == "customer request" &&
+                    events.Single().OccurredOn == cancelledAt.UtcDateTime),
                 Arg.Any<CancellationToken>());
     }
 
@@ -78,14 +85,15 @@ public class CancelOrderTests
     [Fact]
     public async Task given_cancelled_order_when_cancelled_again_then_commit_is_skipped()
     {
-        var order = new Order(DateTime.UtcNow, 100m, Guid.NewGuid(), "P", 1);
-        order.Cancel("initial cancellation");
+        var placedAt = new DateTimeOffset(2026, 7, 14, 9, 0, 0, TimeSpan.Zero);
+        var order = new Order(placedAt.UtcDateTime, 100m, Guid.NewGuid(), "P", 1, placedAt);
+        order.Cancel("initial cancellation", placedAt.AddHours(2));
         order.MarkChangesAsCommitted(2);
 
         var repository = Substitute.For<IOrderDomainRepository>();
         repository.FindByIdAsync(order.Id, Arg.Any<CancellationToken>()).Returns(order);
         var committer = Substitute.For<IOrderEventCommitter>();
-        var useCase = new CancelOrderUseCase(repository, committer);
+        var useCase = new CancelOrderUseCase(repository, committer, TimeProvider.System);
 
         await useCase.ExecuteAsync(new CancelOrderInput(order.Id, "duplicate request"), CancellationToken.None);
 

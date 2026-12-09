@@ -40,7 +40,7 @@ Aggregate-focused verification for `Order` lifecycle transitions and domain even
   - an existing order in any different state
   - a non-blank transition reason
 - When:
-  - `Order.Ship(reason)` is invoked
+  - `Order.Ship(reason, occurredOn)` is invoked
 - Then:
   - status becomes `Shipped`
   - an `OrderShippedDomainEvent` is recorded
@@ -52,7 +52,7 @@ Aggregate-focused verification for `Order` lifecycle transitions and domain even
   - an existing order in any different state
   - a non-blank transition reason
 - When:
-  - `Order.Deliver(reason)` is invoked
+  - `Order.Deliver(reason, occurredOn)` is invoked
 - Then:
   - status becomes `Delivered`
   - an `OrderDeliveredDomainEvent` is recorded
@@ -64,7 +64,7 @@ Aggregate-focused verification for `Order` lifecycle transitions and domain even
   - an existing order in any different state
   - a non-blank transition reason
 - When:
-  - `Order.Cancel(reason)` is invoked
+  - `Order.Cancel(reason, occurredOn)` is invoked
 - Then:
   - status becomes `Cancelled`
   - an `OrderCancelledDomainEvent` is recorded

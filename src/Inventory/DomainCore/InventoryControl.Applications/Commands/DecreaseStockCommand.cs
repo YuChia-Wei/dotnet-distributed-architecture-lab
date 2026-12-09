@@ -56,7 +56,8 @@ public interface IDecreaseStockUseCase
 public class DecreaseStockUseCase(
     IInventoryItemDomainRepository repository,
     IInventoryItemQueryRepository queries,
-    IInventoryStockOutbox outbox) : IDecreaseStockUseCase
+    IInventoryStockOutbox outbox,
+    TimeProvider clock) : IDecreaseStockUseCase
 {
     /// <summary>
     /// 執行扣除庫存 use case。
@@ -78,7 +79,8 @@ public class DecreaseStockUseCase(
         }
 
         var expectedStock = inventoryItem.Stock;
-        var stockResult = inventoryItem.DecreaseStock(input.Quantity);
+        var occurredOn = clock.GetUtcNow();
+        var stockResult = inventoryItem.DecreaseStock(input.Quantity, occurredOn);
 
         if (!stockResult.IsSuccess)
         {
@@ -93,7 +95,8 @@ public class DecreaseStockUseCase(
                     inventoryItem.Id,
                     input.ProductId,
                     input.Quantity,
-                    inventoryItem.Stock),
+                    inventoryItem.Stock,
+                    occurredOn.UtcDateTime),
                 new IntegrationMessageDelivery(Guid.CreateVersion7(), input.ProductId.ToString("N"))),
             cancellationToken);
 

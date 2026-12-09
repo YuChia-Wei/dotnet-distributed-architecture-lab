@@ -51,15 +51,7 @@ public sealed class PostgresPurchaseStore(NpgsqlDataSource dataSource) :
         => PostgresPurchaseReader.ReadByIdAsync(dataSource, id, cancellationToken);
 
     /// <inheritdoc />
-    public Task<PurchaseOrder> ApplyOutcomeAsync(Guid id, SupplierOrderOutcome outcome,
-        CancellationToken cancellationToken) => ChangeSubmissionAsync(id,
-        order => order.ApplySupplierOutcome(outcome.Accepted, outcome.SupplierOrderId, DateTimeOffset.UtcNow), cancellationToken);
-
-    /// <inheritdoc />
-    public Task<PurchaseOrder> MarkUnknownAsync(Guid id, CancellationToken cancellationToken) =>
-        ChangeSubmissionAsync(id, order => order.MarkUnknown(DateTimeOffset.UtcNow), cancellationToken);
-
-    private async Task<PurchaseOrder> ChangeSubmissionAsync(Guid id, Action<PurchaseOrder> decide,
+    public async Task<PurchaseOrder> CommitAsync(Guid id, Action<PurchaseOrder> decide,
         CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);

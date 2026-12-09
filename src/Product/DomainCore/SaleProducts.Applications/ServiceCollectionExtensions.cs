@@ -1,6 +1,7 @@
 using SaleProducts.Applications.Queries;
 using SaleProducts.Applications.UseCases;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace SaleProducts.Applications;
 
@@ -16,6 +17,7 @@ public static class ServiceCollectionExtensions
     /// <returns>更新後的服務集合。</returns>
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
+        services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<IProductQueryService, ProductQueryService>();
         services.AddScoped<ICreateProductUseCase, CreateProductUseCase>();
         services.AddScoped<IUpdateProductUseCase, UpdateProductUseCase>();

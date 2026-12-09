@@ -80,7 +80,8 @@ public interface IPlaceOrderUseCase
 /// </summary>
 public class PlaceOrderUseCase(
     IOrderEventCommitter committer,
-    IInventoryGateway inventoryGateway) : IPlaceOrderUseCase
+    IInventoryGateway inventoryGateway,
+    TimeProvider clock) : IPlaceOrderUseCase
 {
     /// <summary>
     /// 執行下單流程並建立訂單。
@@ -92,7 +93,8 @@ public class PlaceOrderUseCase(
         PlaceOrderInput input,
         CancellationToken cancellationToken)
     {
-        var order = new Order(input.OrderDate, input.TotalAmount, input.ProductId, input.ProductName, input.Quantity);
+        var occurredOn = clock.GetUtcNow();
+        var order = new Order(input.OrderDate, input.TotalAmount, input.ProductId, input.ProductName, input.Quantity, occurredOn);
 
         var reserveInventoryResponseContract = await inventoryGateway.ReserveAsync(new ReserveInventoryRequestContract
         {
@@ -108,7 +110,7 @@ public class PlaceOrderUseCase(
 
         await committer.CommitAsync(
             order,
-            [new OrderPlaced(order.Id, order.ProductId, order.ProductName, order.Quantity)],
+            [new OrderPlaced(order.Id, order.ProductId, order.ProductName, order.Quantity, occurredOn.UtcDateTime)],
             cancellationToken);
 
         return Result<PlaceOrderOutput>.Success(new PlaceOrderOutput(order.Id));

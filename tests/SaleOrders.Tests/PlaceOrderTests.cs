@@ -20,6 +20,9 @@ public sealed class PlaceOrderTests
         // Given
         var operationId = Guid.CreateVersion7();
         var productId = Guid.CreateVersion7();
+        var occurredOn = new DateTimeOffset(2026, 7, 17, 14, 30, 0, TimeSpan.Zero);
+        var clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(occurredOn);
         var input = new PlaceOrderInput(
             operationId,
             new DateTime(2026, 7, 14, 0, 0, 0, DateTimeKind.Utc),
@@ -35,7 +38,7 @@ public sealed class PlaceOrderTests
                    Arg.Any<CancellationToken>())
                .Returns(new ReserveInventoryResponseContract { Result = true });
         var committer = Substitute.For<IOrderEventCommitter>();
-        var useCase = new PlaceOrderUseCase(committer, gateway);
+        var useCase = new PlaceOrderUseCase(committer, gateway, clock);
 
         // When
         var result = await useCase.ExecuteAsync(input, CancellationToken.None);
@@ -43,13 +46,16 @@ public sealed class PlaceOrderTests
         // Then
         result.IsSuccess.ShouldBeTrue();
         result.Value.ShouldNotBeNull();
+        clock.Received(1).GetUtcNow();
         await committer.Received(1).CommitAsync(
             Arg.Is<Order>(order =>
                 order.Id == result.Value.OrderId &&
                 order.ProductId == productId &&
-                order.Quantity == 3),
+                order.Quantity == 3 &&
+                order.OrderDate == input.OrderDate &&
+                order.DomainEvents.Single().OccurredOn == occurredOn.UtcDateTime),
             Arg.Is<IReadOnlyCollection<IIntegrationEvent>>(events =>
-                IsExpectedOrderPlaced(events, result.Value.OrderId, productId, 3)),
+                IsExpectedOrderPlaced(events, result.Value.OrderId, productId, 3, occurredOn.UtcDateTime)),
             Arg.Any<CancellationToken>());
     }
 
@@ -67,7 +73,7 @@ public sealed class PlaceOrderTests
                    Arg.Any<CancellationToken>())
                .Returns(new ReserveInventoryResponseContract { Result = false });
         var committer = Substitute.For<IOrderEventCommitter>();
-        var useCase = new PlaceOrderUseCase(committer, gateway);
+        var useCase = new PlaceOrderUseCase(committer, gateway, TimeProvider.System);
 
         // When
         var result = await useCase.ExecuteAsync(input, CancellationToken.None);
@@ -83,12 +89,14 @@ public sealed class PlaceOrderTests
         IReadOnlyCollection<IIntegrationEvent> events,
         Guid orderId,
         Guid productId,
-        int quantity)
+        int quantity,
+        DateTime occurredOn)
     {
         var placed = events.SingleOrDefault() as OrderPlaced;
         return events.Count == 1 &&
                placed?.OrderId == orderId &&
                placed.ProductId == productId &&
-               placed.Quantity == quantity;
+               placed.Quantity == quantity &&
+               placed.OccurredOn == occurredOn && placed.OccurredOn.Kind == DateTimeKind.Utc;
     }
 }

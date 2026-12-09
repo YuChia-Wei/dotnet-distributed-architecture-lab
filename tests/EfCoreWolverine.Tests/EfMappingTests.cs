@@ -20,9 +20,9 @@ public sealed class EfMappingTests
     public async Task Given_a_tracked_aggregate_when_repository_saves_then_changes_remain_pending_without_database_io()
     {
         await using var db = GivenAContextWithoutConnecting();
-        var item = new InventoryItem(Guid.NewGuid(), 10);
+        var item = new InventoryItem(Guid.NewGuid(), 10, DateTimeOffset.UnixEpoch);
         db.Attach(item);
-        item.DecreaseStock(2);
+        item.DecreaseStock(2, DateTimeOffset.UnixEpoch);
 
         await new EfInventoryRepository(db).SaveAsync(item, TestContext.Current.CancellationToken);
 
@@ -37,7 +37,7 @@ public sealed class EfMappingTests
     {
         await using var db = GivenAContextWithoutConnecting();
         await Should.ThrowAsync<InvalidOperationException>(() => new EfInventoryRepository(db)
-            .SaveAsync(new InventoryItem(Guid.NewGuid(), 10), TestContext.Current.CancellationToken));
+            .SaveAsync(new InventoryItem(Guid.NewGuid(), 10, DateTimeOffset.UnixEpoch), TestContext.Current.CancellationToken));
     }
 
     private static InventoryDbContext GivenAContextWithoutConnecting()

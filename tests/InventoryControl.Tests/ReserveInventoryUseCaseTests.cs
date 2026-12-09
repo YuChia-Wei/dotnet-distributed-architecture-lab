@@ -42,7 +42,7 @@ public sealed class ReserveInventoryUseCaseTests
         var repository = new InMemoryInventoryReservationRepository();
         var productId = Guid.CreateVersion7();
         repository.Seed(Guid.CreateVersion7(), productId, 1);
-        var useCase = new ReserveInventoryUseCase(repository);
+        var useCase = new ReserveInventoryUseCase(repository, TimeProvider.System);
 
         // When
         var result = await useCase.ExecuteAsync(
@@ -62,7 +62,7 @@ public sealed class ReserveInventoryUseCaseTests
     {
         // Given
         var repository = new InMemoryInventoryReservationRepository();
-        var useCase = new ReserveInventoryUseCase(repository);
+        var useCase = new ReserveInventoryUseCase(repository, TimeProvider.System);
         var operationId = Guid.CreateVersion7();
         var productId = Guid.CreateVersion7();
         repository.Seed(Guid.CreateVersion7(), productId, 5);
@@ -98,7 +98,7 @@ public sealed class ReserveInventoryUseCaseTests
                 Arg.Any<Func<InventoryReservationOutcome, InventoryOutboxMessage>>(),
                 Arg.Any<CancellationToken>())
             .Returns(_ => Task.FromException<InventoryReservationOutcome>(expected));
-        var useCase = new ReserveInventoryUseCase(outbox);
+        var useCase = new ReserveInventoryUseCase(outbox, TimeProvider.System);
 
         // When
         var actual = await Should.ThrowAsync<InventoryReservationTransientException>(() =>
@@ -124,7 +124,10 @@ public sealed class ReserveInventoryUseCaseTests
         var operationId = Guid.CreateVersion7();
         var productId = Guid.CreateVersion7();
         repository.Seed(Guid.CreateVersion7(), productId, 5);
-        var useCase = new ReserveInventoryUseCase(repository);
+        var occurredOn = new DateTimeOffset(2025, 8, 24, 4, 30, 0, TimeSpan.Zero);
+        var clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(occurredOn);
+        var useCase = new ReserveInventoryUseCase(repository, clock);
 
         // When
         var result = await useCase.ExecuteAsync(
@@ -136,6 +139,7 @@ public sealed class ReserveInventoryUseCaseTests
         repository.GetStock(productId).ShouldBe(3);
         var staged = repository.GetStagedMessages().ShouldHaveSingleItem();
         staged.IntegrationEvent.ShouldBeOfType<ProductStockDecreasedIntegrationEvent>();
+        staged.IntegrationEvent.OccurredOn.ShouldBe(occurredOn.UtcDateTime);
         staged.Delivery.MessageId.ShouldBe(operationId);
         staged.Delivery.PartitionKey.ShouldBe(productId.ToString("N"));
     }
@@ -148,7 +152,7 @@ public sealed class ReserveInventoryUseCaseTests
         var operationId = Guid.CreateVersion7();
         var productId = Guid.CreateVersion7();
         repository.Seed(Guid.CreateVersion7(), productId, 5);
-        var useCase = new ReserveInventoryUseCase(repository);
+        var useCase = new ReserveInventoryUseCase(repository, TimeProvider.System);
         var input = new ReserveInventoryInput(operationId, productId, 2);
         await useCase.ExecuteAsync(input, CancellationToken.None);
 
@@ -189,7 +193,7 @@ public sealed class ReserveInventoryUseCaseTests
     {
         // Given
         var outbox = Substitute.For<IInventoryReservationOutbox>();
-        var useCase = new ReserveInventoryUseCase(outbox);
+        var useCase = new ReserveInventoryUseCase(outbox, TimeProvider.System);
 
         // When
         var result = await useCase.ExecuteAsync(input, CancellationToken.None);

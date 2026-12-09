@@ -172,12 +172,12 @@ public sealed class InventoryIntegrationOutboxRelayTests
     private static async Task<CompletedReservation> GivenCompletedReservation(
         InventoryPostgresDatabase database, int initialStock, int quantity)
     {
-        var item = new InventoryItem(Guid.CreateVersion7(), initialStock);
+        var item = new InventoryItem(Guid.CreateVersion7(), initialStock, DateTimeOffset.UnixEpoch);
         await using var context = database.CreateContext();
         context.InventoryItems.Add(item);
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
         var input = new ReserveInventoryInput(Guid.CreateVersion7(), item.ProductId, quantity);
-        var outcome = await new ReserveInventoryUseCase(new PostgresInventoryReservationRepository(context))
+        var outcome = await new ReserveInventoryUseCase(new PostgresInventoryReservationRepository(context), TimeProvider.System)
             .ExecuteAsync(input, TestContext.Current.CancellationToken);
         outcome.IsSuccess.ShouldBeTrue();
         outcome.WasAlreadyProcessed.ShouldBeFalse();
@@ -219,7 +219,7 @@ public sealed class InventoryIntegrationOutboxRelayTests
         InventoryPostgresDatabase database, ServiceProvider services, ReserveInventoryInput input)
     {
         await using var context = database.CreateContext();
-        var outcome = await new ReserveInventoryUseCase(new PostgresInventoryReservationRepository(context))
+        var outcome = await new ReserveInventoryUseCase(new PostgresInventoryReservationRepository(context), TimeProvider.System)
             .ExecuteAsync(input, TestContext.Current.CancellationToken);
         var stagedMessages = await context.OutboxMessages.CountAsync(TestContext.Current.CancellationToken);
         await WhenRelaying(services, cancellationToken: TestContext.Current.CancellationToken);

@@ -16,6 +16,7 @@ public sealed class PostgresInventoryGoodsReceiptStore(
     /// <summary>提交收貨、庫存增加及來源 outbox，或回傳既有收貨結果。</summary>
     public async Task<ApplyGoodsReceiptOutput> ApplyAndStageAsync(
         ApplyGoodsReceiptInput input,
+        DateTimeOffset occurredOn,
         Func<ApplyGoodsReceiptOutput, InventoryOutboxMessage> successfulMessageFactory,
         CancellationToken cancellationToken)
     {
@@ -47,7 +48,7 @@ public sealed class PostgresInventoryGoodsReceiptStore(
             }
 
             var expectedStock = item.Stock;
-            item.IncreaseStock(input.Quantity);
+            item.IncreaseStock(input.Quantity, occurredOn);
             context.DetachInventoryItem(item.Id);
             var affected = await context.InventoryItems
                 .Where(row => row.Id == item.Id && row.Stock == expectedStock)

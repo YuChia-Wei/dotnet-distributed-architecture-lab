@@ -32,6 +32,8 @@
 
 ## Domain Events
 
+Each stock adjustment receives an occurrence time from its application operation. The stock event and its corresponding integration event retain the same UTC instant.
+
 - `StockIncreased`
 - `StockDecreased`
 - `StockReturned`

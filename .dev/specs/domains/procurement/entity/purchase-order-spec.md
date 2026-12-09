@@ -22,6 +22,8 @@ Type: entity. Source-reconciled at `179b3e12bb1e5f1c67cee3158ccd414bd9a8b6a5` on
 | CreatedAt / UpdatedAt | DateTimeOffset; application supplies UTC; receipts use millisecond UTC precision |
 | Receipts | Read-only view of owned GoodsReceipt(ReceiptId, PurchaseOrderId, ProductId, Quantity, ReceivedAt) |
 
+The application timestamps the initial reservation when it creates the purchase. After the supplier responds or a submission becomes indeterminate, it timestamps the resulting transition against the locked current order. A duplicate receipt retains its original received time.
+
 Creation validates the identity before I/O. `invalid_identity`, `invalid_sku`, and `invalid_purchase` report the corresponding constraint failure. Restore hydrates stored fields directly; it is not an additional validation or event replay operation. Storage/query snapshots must therefore come from the trusted persistence adapter.
 
 ## State transitions

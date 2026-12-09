@@ -48,7 +48,8 @@ public interface IReserveInventoryUseCase
 }
 
 public sealed class ReserveInventoryUseCase(
-    IInventoryReservationOutbox outbox) : IReserveInventoryUseCase
+    IInventoryReservationOutbox outbox,
+    TimeProvider clock) : IReserveInventoryUseCase
 {
     public async Task<ReserveInventoryOutput> ExecuteAsync(
         ReserveInventoryInput input,
@@ -69,6 +70,7 @@ public sealed class ReserveInventoryUseCase(
             return Invalid(input.OperationId, "QuantityMustBePositive");
         }
 
+        var occurredOn = clock.GetUtcNow();
         var outcome = await outbox.ReserveAndStageAsync(
             input.OperationId,
             input.ProductId,
@@ -78,7 +80,8 @@ public sealed class ReserveInventoryUseCase(
                     successfulOutcome.InventoryItemId!.Value,
                     successfulOutcome.ProductId,
                     successfulOutcome.Quantity,
-                    successfulOutcome.RemainingStock!.Value),
+                    successfulOutcome.RemainingStock!.Value,
+                    occurredOn.UtcDateTime),
                 new IntegrationMessageDelivery(
                     successfulOutcome.OperationId,
                     successfulOutcome.ProductId.ToString("N"))),

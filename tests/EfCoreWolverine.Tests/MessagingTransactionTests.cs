@@ -100,8 +100,8 @@ public sealed class MessagingTransactionTests(MessagingFixture fixture) : IClass
         await using var second = fixture.NewDb();
         var firstItem = await first.InventoryItems.SingleAsync(x => x.Id == item.Id, TestContext.Current.CancellationToken);
         var secondItem = await second.InventoryItems.SingleAsync(x => x.Id == item.Id, TestContext.Current.CancellationToken);
-        firstItem.DecreaseStock(2);
-        secondItem.DecreaseStock(3);
+        firstItem.DecreaseStock(2, DateTimeOffset.UnixEpoch);
+        secondItem.DecreaseStock(3, DateTimeOffset.UnixEpoch);
 
         await first.SaveChangesAsync(TestContext.Current.CancellationToken);
 

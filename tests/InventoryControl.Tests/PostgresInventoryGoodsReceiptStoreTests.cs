@@ -28,6 +28,7 @@ public sealed class PostgresInventoryGoodsReceiptStoreTests
         var replay = await new PostgresInventoryGoodsReceiptStore(
             replayContext, Substitute.For<IDomainEventDispatcher>()).ApplyAndStageAsync(
                 input,
+                DateTimeOffset.UnixEpoch,
                 _ => throw new InvalidOperationException("Replay must not create an event."),
                 CancellationToken.None);
 
@@ -121,8 +122,9 @@ public sealed class PostgresInventoryGoodsReceiptStoreTests
         var error = await Record.ExceptionAsync(() => new PostgresInventoryGoodsReceiptStore(
             context, Substitute.For<IDomainEventDispatcher>()).ApplyAndStageAsync(
                 input,
+                DateTimeOffset.UnixEpoch,
                 outcome => new InventoryOutboxMessage(
-                    new ProductStockIncreasedIntegrationEvent(item.Id, input.ProductId, input.Quantity, outcome.ResultingStock),
+                    new ProductStockIncreasedIntegrationEvent(item.Id, input.ProductId, input.Quantity, outcome.ResultingStock, DateTime.UnixEpoch),
                     new IntegrationMessageDelivery(input.ReceiptId, new string('x', 65))),
                 CancellationToken.None));
         ThenFailure(error, "ReceiptStorageUnavailable");
@@ -152,7 +154,7 @@ public sealed class PostgresInventoryGoodsReceiptStoreTests
 
     private static async Task<InventoryItem> GivenStock(InventoryPostgresDatabase database, int stock, Guid? productId = null)
     {
-        var item = new InventoryItem(productId ?? Guid.CreateVersion7(), stock);
+        var item = new InventoryItem(productId ?? Guid.CreateVersion7(), stock, DateTimeOffset.UnixEpoch);
         await using var context = database.CreateContext();
         context.InventoryItems.Add(item);
         await context.SaveChangesAsync();
@@ -169,7 +171,7 @@ public sealed class PostgresInventoryGoodsReceiptStoreTests
     {
         await using var context = database.CreateContext();
         return await new ApplyGoodsReceiptUseCase(new PostgresInventoryGoodsReceiptStore(
-            context, Substitute.For<IDomainEventDispatcher>())).ExecuteAsync(input, CancellationToken.None);
+            context, Substitute.For<IDomainEventDispatcher>()), TimeProvider.System).ExecuteAsync(input, CancellationToken.None);
     }
 
     private static async Task<Exception?> WhenApplyingWithError(InventoryPostgresDatabase database, ApplyGoodsReceiptInput input)
