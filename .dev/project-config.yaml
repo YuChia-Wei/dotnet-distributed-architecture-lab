@@ -254,14 +254,14 @@ messaging:
     - .dev/operations/mq-topology.md
 technologySelections:
   - slot: architecture.analyzer
-    value: ArchPrecept.Analyzers.Core 0.1.0
+    value: ArchPrecept.Analyzers.Core 0.2.0-preview.1
     status: selected
     source: repository-evidence
     evidence:
       - src/Directory.Build.props
       - src/archprecept.repository.xml
       - .dev/guides/archprecept.md
-    reason: The private analyzer package and per-project XML supply architecture diagnostics for src projects. AICF examples remain reference material.
+    reason: This trial branch evaluates the preview against the adopted 0.1.0 baseline using the existing analyzer settings and per-project XML. AICF examples remain reference material.
   - slot: testing.mocking
     value: NSubstitute and Moq by test project
     status: selected

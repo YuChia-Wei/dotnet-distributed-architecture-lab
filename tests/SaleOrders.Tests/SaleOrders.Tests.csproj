@@ -10,8 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="ArchPrecept.Contracts.Application.Messaging" Version="[0.1.0]" />
-    <PackageReference Include="ArchPrecept.Contracts.Messaging" Version="[0.1.0]" />
+    <PackageReference Include="ArchPrecept.Contracts.Application.Messaging" Version="[0.2.0-preview.1]" />
+    <PackageReference Include="ArchPrecept.Contracts.Messaging" Version="[0.2.0-preview.1]" />
     <PackageReference Include="coverlet.collector" Version="10.0.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

@@ -6,7 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../src/Inventory/DomainCore/InventoryControl.Domains/InventoryControl.Domains.csproj" />
-    <PackageReference Include="ArchPrecept.Contracts.Application" Version="[0.1.0]" />
+    <PackageReference Include="ArchPrecept.Contracts.Application" Version="[0.2.0-preview.1]" />
     <ProjectReference Include="../../../src/BC-Contracts/Lab.BoundedContextContracts.Inventory/Lab.BoundedContextContracts.Inventory.csproj" />
   </ItemGroup>
 </Project>
