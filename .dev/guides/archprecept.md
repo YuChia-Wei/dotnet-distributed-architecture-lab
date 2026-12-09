@@ -1,6 +1,6 @@
 # ArchPrecept 在商務系統中的使用方式
 
-這個試驗分支將四個業務領域使用的 ArchPrecept 從 0.1.0 升到 `0.2.0-preview.1`。兩版使用相同的 XML、診斷嚴重性與產品程式碼。[試驗結果](../workflows/2026-12-09-archprecept-preview/results.md)
+這個試驗分支將四個業務領域使用的 ArchPrecept 從 0.1.0 升到 `0.2.0-preview.1`。初次比較在相同程式上找出 7 處聚合自行取時。後續修正改由應用層傳入業務時間，沿用原本的 XML 與診斷嚴重性。[安裝與比較結果](../workflows/2026-12-09-archprecept-preview/results.md) · [修正後的架構審查](../assessments/ASM-20261209-001/report.md)
 
 AICF 0.24.1 提供開發與測試 skill 可選讀的 .NET 指引。實際參與編譯的分析器由 MSBuild 載入。[專案設定](../project-config.yaml) · [正式發行說明](https://github.com/YuChia-Wei/ai-collaboration-framework/releases/tag/v0.24.1)
 

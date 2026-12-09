@@ -1,0 +1,21 @@
+schema_version: "1.0"
+assessment_id: "ASM-20261209-001"
+commit_search_id: "ASM-20261209-001"
+assessment_type: "code-review"
+title: "ArchPrecept preview business-time remediation and architecture review"
+owner_skill: "code-reviewer"
+status: "final"
+report: "report.md"
+artifact_branch: "experiment/archprecept-0.2.0-preview.1"
+base_branch: "main"
+subject_ref:
+  repository: "YuChia-Wei/dotnet-distributed-architecture-lab"
+  branch: "experiment/archprecept-0.2.0-preview.1"
+  commit: "e20cd0871321e3aabca9985ccfc044525f001d5a"
+scope:
+  included:
+    - "Four commerce contexts, application-supplied time, event persistence and replay"
+    - "Direct callers, EF Core and Wolverine sample, and regression tests"
+relations:
+  workflow_refs:
+    - ".dev/workflows/2026-12-09-archprecept-preview/results.md"

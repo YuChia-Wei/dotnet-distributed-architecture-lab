@@ -37,3 +37,7 @@
 ## 服務回歸
 
 以獨立 PostgreSQL 與 Kafka 啟用外部測試設定，再執行 `dotnet test MQArchLab.slnx -c Release --no-build`。10 份 TRX 合計 **233 通過、0 失敗、0 略過**，包含 6 個跨領域商務流程與 16 個 EF Core／Wolverine 案例。[測試設定](../../../tests/README.md) · [EF Core／Wolverine 範例](../../../samples/EfCoreWolverine/README.md)
+
+## 業務時間修正與審查
+
+`e20cd08` 將業務時間移交應用層，包含庫存事件及採購狀態轉換的取時路徑。沿用相同的分析器與設定重新建置，7 個 APDDD1029 警告歸零。完整服務回歸增至 235 項，全部通過。[固定版本審查與架構評分](../../assessments/ASM-20261209-001/report.md)

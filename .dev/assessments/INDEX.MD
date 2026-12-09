@@ -9,6 +9,7 @@
 
 | Assessment | Title | Type | Owner | Status | Subject Commit | Updated | Report |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [`ASM-20261209-001`](ASM-20261209-001/assessment.yaml) | ArchPrecept preview business-time remediation and architecture review | `code-review` | `code-reviewer` | `final` | `e20cd0871321e3aabca9985ccfc044525f001d5a` | `2026-12-09` | [report](ASM-20261209-001/report.md) |
 | [`ASM-20260907-001`](ASM-20260907-001/assessment.yaml) | v0.16.0 closeout evidence defect baseline | `ai-context-audit` | `ai-context-auditor` | `final` | `0a3fac7ce225802983249fcdb576cdf8ef40738e` | `2026-09-07T07:12:18+08:00` | [report](ASM-20260907-001/report.md) |
 | [`ASM-20260907-002`](ASM-20260907-002/assessment.yaml) | Independent verification of v0.16.0 closeout evidence repair | `ai-context-verification` | `ai-context-auditor` | `final` | `c53dc84050685761b801bb992fae6101828b01e2` | `2026-09-07T07:24:42+08:00` | [report](ASM-20260907-002/report.md) |
 | [`ASM-20260830-003`](ASM-20260830-003/assessment.yaml) | v0.15.1 six-file patch and final-transaction precondition verification | `ai-context-verification` | `ai-context-auditor` | `final` | `911b85f599e4f263aff2a6c68ac173d6ad6747bd` | `2026-08-30T22:36:06+08:00` | [report](ASM-20260830-003/report.md) |
