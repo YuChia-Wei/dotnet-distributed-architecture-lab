@@ -120,7 +120,10 @@ resources:
   path: engineering-rule-catalog.yaml
   kind: rule-catalog
   rule_ids:
+  - AGGREGATE-CLOCK-001
   - AGGREGATE-ES-001
+  - AGGREGATE-MUTATION-001
+  - AGGREGATE-PURITY-001
   - ARCH-UOW-001
   - CONTRACT-SEMANTICS-001
   - DELETE-PURGE-001
@@ -247,6 +250,9 @@ resources:
   path: architecture/ddd-cqrs/aggregate-standards.md
   kind: normative-rule
   rule_ids:
+  - AGGREGATE-CLOCK-001
+  - AGGREGATE-MUTATION-001
+  - AGGREGATE-PURITY-001
   - DELETE-SOFT-001
   capabilities:
   - architecture
@@ -2050,6 +2056,22 @@ references:
   requirement: required
   on_missing: unavailable
 - from: architecture/ddd-cqrs/aggregate-standards.md
+  resource_id: member:core/design-by-contract.md
+  target:
+    package: dotnet
+    path: core/design-by-contract.md
+    anchor: contract-categories
+  requirement: required
+  on_missing: unavailable
+- from: architecture/ddd-cqrs/aggregate-standards.md
+  resource_id: member:ddd/tactical-design.md
+  target:
+    package: engineering-common
+    path: ddd/tactical-design.md
+    anchor: place-a-decision-with-its-business-owner
+  requirement: required
+  on_missing: unavailable
+- from: architecture/ddd-cqrs/aggregate-standards.md
   resource_id: member:integration/persistence/mapper-standards.md
   target:
     package: dotnet
@@ -2066,6 +2088,14 @@ references:
   requirement: required
   on_missing: unavailable
 - from: architecture/ddd-cqrs/aggregate-standards.md
+  resource_id: member:integration/persistence/mapper-standards.md
+  target:
+    package: dotnet
+    path: integration/persistence/mapper-standards.md
+    anchor: validated-current-state-snapshots
+  requirement: required
+  on_missing: unavailable
+- from: architecture/ddd-cqrs/aggregate-standards.md
   resource_id: member:integration/persistence/repository-standards.md
   target:
     package: dotnet
@@ -2079,6 +2109,14 @@ references:
     package: dotnet
     path: references/policy-rationale.md
     anchor: factory-retained-policy-and-unresolved-justification
+  requirement: required
+  on_missing: unavailable
+- from: architecture/ddd-cqrs/aggregate-standards.md
+  resource_id: member:references/policy-rationale.md
+  target:
+    package: dotnet
+    path: references/policy-rationale.md
+    anchor: supplied-time-and-rule-ownership
   requirement: required
   on_missing: unavailable
 - from: architecture/ddd-cqrs/aggregate-standards.md
@@ -2938,6 +2976,14 @@ references:
   requirement: required
   on_missing: unavailable
 - from: references/policy-rationale.md
+  resource_id: member:architecture/ddd-cqrs/aggregate-standards.md
+  target:
+    package: dotnet
+    path: architecture/ddd-cqrs/aggregate-standards.md
+    anchor: supplied-time-values
+  requirement: required
+  on_missing: unavailable
+- from: references/policy-rationale.md
   resource_id: member:architecture/ddd-cqrs/overview.md
   target:
     package: dotnet
@@ -2951,6 +2997,14 @@ references:
     package: dotnet
     path: architecture/ddd-cqrs/usecase-standards.md
     anchor: null
+  requirement: required
+  on_missing: unavailable
+- from: references/policy-rationale.md
+  resource_id: member:ddd/tactical-design.md
+  target:
+    package: engineering-common
+    path: ddd/tactical-design.md
+    anchor: place-a-decision-with-its-business-owner
   requirement: required
   on_missing: unavailable
 - from: references/policy-rationale.md

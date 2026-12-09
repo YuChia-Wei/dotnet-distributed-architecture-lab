@@ -115,6 +115,125 @@ state through the selected rehydration/replay protocol, not command methods.
   idempotency/query protocol before retry or local acknowledgement. Do not blindly
   resend, clear pending or infer durable success from a local method.
 
+Current-state reconstruction uses a dedicated validated snapshot/rehydration
+constructor or restoration entry, never creation commands or public setters.
+Validate supported schema and historical invariant compatibility, nondefault
+identities, valid statuses, required child state and cross-field completeness.
+Copy mutable supplied state; no command-usable partial instance escapes failure.
+Do not rerun today's creation eligibility or produce new effects/events. A
+static `Rehydrate` belongs to restoration, not the creation-factory restriction.
+ES replay/snapshot-plus-tail remains a separate selected protocol.
+
+## Validated Current-State Snapshots
+
+`MAP-EVENTS-001` owns the no-new-facts restoration contract above. A dedicated
+rehydration constructor or `Rehydrate(snapshot)` can implement it without public
+setters. Static restoration is outside the Aggregate profile's restriction on
+static creation factories. Visibility is a target choice: `internal` and friend
+assemblies narrow access but do not validate data. A public entry must be safe.
+
+This bounded state-based example selects schema 1, three statuses, a required
+nonempty line collection, unique product IDs, positive quantities and a persisted
+delivery day of 1–31. A target could have a stricter new-subscription rule of
+1–28; restoration does not rewrite an accepted day 31. These are illustrative
+historical data contracts, not universal subscription rules or ORM configuration.
+
+```csharp
+public enum DeliveryStatus { Active, Paused, Cancelled }
+public sealed record LineSnapshot(Guid ProductId, int Quantity);
+public sealed record DeliverySnapshot(int SchemaVersion, Guid Id, Guid MemberId,
+    DeliveryStatus Status, int DeliveryDay, DateOnly ContractEndDate,
+    IReadOnlyList<LineSnapshot> Lines);
+
+public sealed class DeliverySubscription
+{
+    private readonly List<Line> _lines;
+    private DeliverySubscription(DeliverySnapshot state, List<Line> lines)
+    {
+        Id = state.Id;
+        MemberId = state.MemberId;
+        Status = state.Status;
+        DeliveryDay = state.DeliveryDay;
+        ContractEndDate = state.ContractEndDate;
+        _lines = lines;
+    }
+    public Guid Id { get; }
+    public Guid MemberId { get; }
+    public DeliveryStatus Status { get; private set; }
+    public int DeliveryDay { get; }
+    public DateOnly ContractEndDate { get; }
+    public IReadOnlyList<LineSnapshot> Lines =>
+        _lines.Select(line => line.ToSnapshot()).ToArray(); // detached values
+
+    public static DeliverySubscription Rehydrate(DeliverySnapshot state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        if (state.SchemaVersion != 1)
+            throw new NotSupportedException("Unsupported delivery state schema.");
+        if (state.Id == Guid.Empty || state.MemberId == Guid.Empty
+            || !Enum.IsDefined(state.Status)
+            || state.DeliveryDay is < 1 or > 31
+            || state.ContractEndDate == default
+            || state.Lines is null || state.Lines.Count == 0)
+            throw new InvalidDataException("Incomplete delivery state.");
+
+        var lines = new List<Line>();
+        var products = new HashSet<Guid>();
+        foreach (var snapshot in state.Lines)
+        {
+            if (snapshot is null || !products.Add(snapshot.ProductId))
+                throw new InvalidDataException("Missing or duplicate delivery line.");
+            lines.Add(Line.Restore(snapshot)); // child validates its local state
+        }
+        // No commands, clock reads, I/O or new events. Nothing escapes on failure.
+        return new DeliverySubscription(state, lines);
+    }
+    public void ChangeQuantity(Guid productId, int quantity)
+    {
+        if (Status != DeliveryStatus.Active)
+            throw new InvalidOperationException("Only active subscriptions can change.");
+        var line = _lines.SingleOrDefault(item => item.ProductId == productId)
+            ?? throw new InvalidOperationException("Product is not subscribed.");
+        line.ChangeQuantity(quantity); // local rule belongs to the child
+    }
+    public DeliverySnapshot ToSnapshot() => new(1, Id, MemberId, Status,
+        DeliveryDay, ContractEndDate, Lines);
+
+    private sealed class Line
+    {
+        private Line(Guid productId, int quantity)
+        {
+            ProductId = productId;
+            Quantity = quantity;
+        }
+        public Guid ProductId { get; }
+        public int Quantity { get; private set; }
+        public static Line Restore(LineSnapshot state)
+        {
+            if (state.ProductId == Guid.Empty || state.Quantity <= 0)
+                throw new InvalidDataException("Invalid persisted delivery line.");
+            return new Line(state.ProductId, state.Quantity);
+        }
+        public void ChangeQuantity(int quantity)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+            Quantity = quantity;
+        }
+        public LineSnapshot ToSnapshot() => new(ProductId, Quantity);
+    }
+}
+```
+
+This example exposes only restoration; a creation constructor would separately
+enforce current creation rules. Do not add an empty public constructor to enable
+initializers. Materialize the persistence representation first, then call the
+controlled entry in memory. Validate the actual provider/version if choosing
+ORM constructor/backing-field materialization; a snippet cannot prove translation.
+Check complete round trips, invalid/default identities, unsupported status/schema,
+missing/invalid children, no new events/effects and failure exposing no instance.
+An ES snapshot plus tail needs its selected version/history protocol; this
+current-state example does not replace ES replay.
+
 ## Selected Optional Display Degradation
 
 Only explicitly selected, dispensable display fields that cannot affect invariants

@@ -1,6 +1,6 @@
 # ArchPrecept 0.1.0 在商務系統中的使用方式
 
-本專案以 NuGet 發布的 ArchPrecept 0.1.0 檢查四個業務領域的 .NET 程式。AICF 0.24.0 提供開發與測試 skill 可選讀的 .NET 指引。實際參與編譯的分析器由 MSBuild 載入。[專案設定](../project-config.yaml) · [正式發行說明](https://github.com/YuChia-Wei/ai-collaboration-framework/releases/tag/v0.24.0)
+本專案以 NuGet 發布的 ArchPrecept 0.1.0 檢查四個業務領域的 .NET 程式。AICF 0.24.1 提供開發與測試 skill 可選讀的 .NET 指引。實際參與編譯的分析器由 MSBuild 載入。[專案設定](../project-config.yaml) · [正式發行說明](https://github.com/YuChia-Wei/ai-collaboration-framework/releases/tag/v0.24.1)
 
 ## 從設定追到建置
 

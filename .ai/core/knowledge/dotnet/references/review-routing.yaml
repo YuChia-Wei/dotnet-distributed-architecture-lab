@@ -57,6 +57,14 @@ routes:
   canonical_references:
   - ../architecture/ddd-cqrs/aggregate-standards.md
   finding_rules:
+  - finding_tag: domain-mutation-purity-and-time
+    applies_when: The target adopted the encapsulated domain Aggregate/Entity profile for this aggregate.
+    references:
+    - ../architecture/ddd-cqrs/aggregate-standards.md
+    rule_ids:
+    - AGGREGATE-CLOCK-001
+    - AGGREGATE-MUTATION-001
+    - AGGREGATE-PURITY-001
   - finding_tag: event-sourced-state-mutation
     applies_when: The aggregate is event-sourced by type hierarchy or an explicit target contract.
     references:
@@ -97,6 +105,14 @@ routes:
   canonical_references:
   - ../architecture/ddd-cqrs/aggregate-standards.md
   finding_rules:
+  - finding_tag: domain-mutation-purity-and-time
+    applies_when: The target adopted the encapsulated domain Aggregate/Entity profile for this entity.
+    references:
+    - ../architecture/ddd-cqrs/aggregate-standards.md
+    rule_ids:
+    - AGGREGATE-CLOCK-001
+    - AGGREGATE-MUTATION-001
+    - AGGREGATE-PURITY-001
   - finding_tag: contract-semantics
     applies_when: A precondition or invariant is under review.
     references:

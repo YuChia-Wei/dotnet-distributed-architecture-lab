@@ -119,6 +119,43 @@ Evaluate material maintainability risks through concrete consequences such as a
 broken ownership boundary or inconsistent duplicated behavior. A different valid
 design, unfamiliar library or style preference is not itself a defect.
 
+## Bounded Domain Behavior Review
+
+When the requested subject contains a domain model, inspect these paths against
+accepted target rules; this checklist does not adopt DDD or a .NET profile.
+Use the selected knowledge protocol for specialist rule coverage. A method name
+or analyzer diagnostic alone does not prove semantic enforcement.
+
+- Follow caller-side `Can*`/`Is*`/`Has*` checks into the command. Does the command
+  enforce the same precondition on every entry path, including direct/batch calls?
+- Locate each predicate/calculation's owner: entity/child/value object for owned
+  rules (including supplied external values), policy for cross-owner decisions,
+  validator for request shape and Query for display-only calculations. Does the
+  application visibly acquire external facts, or does a selected domain service
+  use an explicit port without hiding I/O inside an entity?
+- Check external mutation routes, collection aliases and mutable children. Does
+  the root protect aggregate invariants while children enforce local rules?
+  Do immutable facts and every construction path preserve valid state, including
+  any `init` usage, rather than relying solely on `required` or access labels?
+- Follow every failure after the first mutation. Can a later child/input/event
+  check leave root/child state or pending events changed? Postcondition exceptions
+  and transactions do not automatically roll back the in-memory object.
+- Check time acquisition once at the application entry, supplied domain values,
+  explicit effective dates/timezones and coherent event occurrence timestamps.
+- Compare repeated status lists and predicates. Do names/comments match behavior,
+  and do apparently equivalent predicates have one meaning without divergence?
+- Inspect finite transition tables against all supported source states, including
+  accepted, rejected and specified no-op outcomes, state/child/event assertions
+  and duplicate/missing-row detection. Expected outcomes need accepted rules.
+- Trace reconstruction through a dedicated validated snapshot/constructor/replay
+  entry. Reject invalid identities/defaults, partial required state and usable
+  failed instances. Check historical compatibility separately from current
+  creation eligibility, no new effects/events and no public-setter bypass.
+
+Report only supported defects with the triggering path and impact. A legitimate
+alternative design, unavailable selected coverage or an unresolved business rule
+is not automatically a finding. No speculative analyzer mapping is required.
+
 ## Check upstream guarantees before judging reachability
 
 A supplied cross-step guarantee can rule out a trigger only when its accepted

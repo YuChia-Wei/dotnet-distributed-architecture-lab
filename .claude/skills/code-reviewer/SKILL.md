@@ -5,7 +5,7 @@ description: "Review selected code, a diff or concrete implementation guidance f
 
 # code-reviewer
 
-Claude entry for `code-reviewer@0.2.21`: read [the installed skill](../../../.ai/core/skills/code-reviewer/SKILL.md).
+Claude entry for `code-reviewer@0.2.22`: read [the installed skill](../../../.ai/core/skills/code-reviewer/SKILL.md).
 Resolve its [metadata](../../../.ai/core/skills/code-reviewer/skill-package.yaml) with the installed skill directory
 as the explicit `package_root`.
 

@@ -1,6 +1,6 @@
 metadata_version: 4
 id: code-reviewer
-version: 0.2.21
+version: 0.2.22
 delivery_status: implemented
 entrypoint: SKILL.md
 dependencies:

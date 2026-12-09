@@ -183,7 +183,7 @@ dotnet test MQArchLab.slnx
 - [.dev/requirement/distributed-commerce-bounded-context-overview.md](.dev/requirement/distributed-commerce-bounded-context-overview.md)：bounded-context requirement baseline
 - [.dev/specs/INDEX.MD](.dev/specs/INDEX.MD)：domain 與 test specs
 - [商務操作流程與相依測試](.dev/specs/tests/cross-domain/commerce-operation-dependencies.test-spec.md) 涵蓋訂單履約、採購收貨，以及跨服務失敗時的可觀察結果。
-- [ArchPrecept 0.1.0 使用現況](.dev/guides/archprecept.md) 列出各層採用的契約、分析器設定與檢查方式。
+- [ArchPrecept 使用現況](.dev/guides/archprecept.md) 列出各層採用的契約、分析器設定與檢查方式。
 - [Procurement 正式規格](.dev/specs/domains/procurement/README.md)／[測試規格](.dev/specs/tests/procurement/README.md)：採購狀態、API、供應商與收貨整合契約
 - [.dev/specs/current-system-extension.md](.dev/specs/current-system-extension.md)：現況相對於三 context 重建基線的擴充邊界
 - [.dev/operations/context-map.md](.dev/operations/context-map.md)：context relationships
@@ -195,7 +195,7 @@ dotnet test MQArchLab.slnx
 
 - `AGENTS.md`：canonical agent collaboration guide
 - `.ai/INDEX.MD`：AI package 與 knowledge 索引
-- [.ai/project/installation.json](.ai/project/installation.json)：AICF 0.24.0 的套件選擇與知識綁定
+- [.ai/project/installation.json](.ai/project/installation.json)：AICF 0.24.1 的套件選擇與知識綁定
 - [.ai/framework.lock](.ai/framework.lock)：installer 產生的已安裝資源清冊
 - `.dev/ai-context/TARGET-ENGINEERING-RULES.md`：保留的目標規則與客製化
 - [.agents/skills/](.agents/skills/)、[.claude/skills/](.claude/skills/)：依安裝選擇使用實際 runtime 入口

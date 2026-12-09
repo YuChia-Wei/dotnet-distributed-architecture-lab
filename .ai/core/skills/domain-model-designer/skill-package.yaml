@@ -1,6 +1,6 @@
 metadata_version: 4
 id: domain-model-designer
-version: 0.1.14
+version: 0.1.15
 delivery_status: implemented
 entrypoint: SKILL.md
 dependencies:

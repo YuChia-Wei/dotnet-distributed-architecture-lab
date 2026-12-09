@@ -1,5 +1,21 @@
 # Methodology sources and selected .NET policies
 
+## Supplied Time and Rule Ownership
+
+An entity can reason about time without obtaining now. Supplying one operation
+timestamp makes cutoff behavior repeatable and prevents separate reads crossing
+midnight. A past effective business date for a rerun is distinct from the event's
+occurrence timestamp; timezone selection belongs to the application boundary.
+Pure technical audit stamping can belong to infrastructure when it has no domain
+meaning. See the [clock rule](../architecture/ddd-cqrs/aggregate-standards.md#supplied-time-values).
+
+An external value parameter does not transfer a rule away from its owner.
+Shipment-price calculation using supplied prices and owned quantities remains
+domain behavior when it decides charging; a page-only savings total belongs to
+Query. Cross-aggregate policy may use an explicit domain port under a selected
+architecture, but entities neither acquire dependencies nor hide external work.
+See the [ownership guide](../../engineering-common/ddd/tactical-design.md#place-a-decision-with-its-business-owner).
+
 This is explanatory guidance for the retained .NET policies, not a new Rule ID,
 Analyzer catalog or target adoption record. The linked owner documents retain
 their contracts and existing registration status. Reading, installing or updating

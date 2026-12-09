@@ -14,7 +14,7 @@ ordering:
   array_contents: retain declared source order
 catalog_digest:
   algorithm: sha256
-  value: ed69c3981d09911062560d0f42a6259bd26c29e586d1cbebc8d3914c5fc75ffb
+  value: 7897c2a1e4cedfbafceb3e8a23892aef22e5ef6716e8fb49ef7f1ce60aabca5e
   canonicalization: UTF-8 encoding of compact JSON with Unicode preserved, object keys sorted by Unicode code
     point, array order preserved, and exactly one terminal LF; the complete catalog_digest field is excluded
     from the input.
@@ -26,6 +26,75 @@ constraints: []
 constraint_policy: No existing constraint IDs are registered for these rules. This catalog fabricates no constraints;
   a future constraint requires an explicitly allocated stable constraint_id.
 rules:
+- rule_id: AGGREGATE-CLOCK-001
+  kind: normative-rule
+  semantic_owner:
+    path: architecture/ddd-cqrs/aggregate-standards.md
+    anchor: '### Supplied time values'
+  catalog_projection:
+    path: engineering-rule-catalog.yaml
+    selector:
+      rule_id: AGGREGATE-CLOCK-001
+  domain: domain-time
+  strength: invariant
+  scope: dotnet-backend
+  applicability:
+    text: target adopts the encapsulated domain Aggregate/Entity profile
+    selectors:
+      capability:
+        state: unconstrained-by-source
+        values: []
+      execution_mode:
+        state: unconstrained-by-source
+        values: []
+      technology_profile:
+        state: fixed-profile
+        values:
+        - dotnet-backend
+      file_type:
+        state: unconstrained-by-source
+        values: []
+  override_policy: forbidden
+  decision_evidence: null
+  derived_consumers:
+  - references/review-routing.yaml
+  status: active
+  source_file_sha256: 0f38716326cf8fba0882f97669bd780ba33b6510996eab4b36276082522c33bf
+  normative_text_sha256: d2cdbf9fb55ea739d5190d313979b196327d8e5fb5e58bee374f59c1c552d6fe
+  normative_text: |
+    ### Supplied time values
+
+    Rule ID: `AGGREGATE-CLOCK-001`.
+
+    Entities do not read ambient clocks (`DateTime.Now`/`UtcNow`/`Today`,
+    `DateTimeOffset.Now`/`UtcNow`, `DateProvider.Now`) or query/store a clock or
+    `TimeProvider`. Pass `DateOnly`, `DateTimeOffset` or a meaningful business-time
+    value instead. An existing clock method parameter is a migration case to
+    replace with a value, not the pattern for a new command.
+
+    The application/batch entry obtains now once for the operation and supplies it
+    consistently. Distinguish the effective business date (including a rerun for a
+    past date), its selected business timezone, and event occurrence time. Do not
+    derive a business date from the host's implicit timezone. Infrastructure may
+    stamp purely technical audit fields when they do not decide business behavior;
+    that does not replace a required domain event timestamp or effective date.
+    Complex calendar logic can use supplied holiday data or a pure domain calendar
+    with already-loaded data; it must not hide clock reads or I/O.
+
+    ```csharp
+    // Application boundary; businessZone and clock are application dependencies.
+    var occurredOn = clock.GetUtcNow(); // one observation for this operation
+    var effectiveOn = command.EffectiveOn
+        ?? DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(occurredOn, businessZone).DateTime);
+    subscription.RequestRenewal(effectiveOn, occurredOn);
+
+    // Entity predicates can use time without deciding what "now" means.
+    public bool IsExpiredOn(DateOnly asOf) => ContractEndDate < asOf;
+    ```
+
+    See [policy rationale](../../references/policy-rationale.md#supplied-time-and-rule-ownership)
+    and the [ownership decision guide](../../../engineering-common/ddd/tactical-design.md#place-a-decision-with-its-business-owner)
+    for business calculations, single-value classification and Query-only display.
 - rule_id: AGGREGATE-ES-001
   kind: normative-rule
   semantic_owner:
@@ -141,6 +210,115 @@ rules:
     source_normative_text_sha256: 262144bbec5431033e252c4c128025a5563f13f2d6c5610e86d51f7c19b4e4a3
     semantic_change: false
     target_adoption: not-implied
+- rule_id: AGGREGATE-MUTATION-001
+  kind: normative-rule
+  semantic_owner:
+    path: architecture/ddd-cqrs/aggregate-standards.md
+    anchor: '### Controlled mutation'
+  catalog_projection:
+    path: engineering-rule-catalog.yaml
+    selector:
+      rule_id: AGGREGATE-MUTATION-001
+  domain: aggregate-mutation
+  strength: invariant
+  scope: dotnet-backend
+  applicability:
+    text: target adopts the encapsulated domain Aggregate/Entity profile
+    selectors:
+      capability:
+        state: unconstrained-by-source
+        values: []
+      execution_mode:
+        state: unconstrained-by-source
+        values: []
+      technology_profile:
+        state: fixed-profile
+        values:
+        - dotnet-backend
+      file_type:
+        state: unconstrained-by-source
+        values: []
+  override_policy: forbidden
+  decision_evidence: null
+  derived_consumers:
+  - references/review-routing.yaml
+  status: active
+  source_file_sha256: 0f38716326cf8fba0882f97669bd780ba33b6510996eab4b36276082522c33bf
+  normative_text_sha256: 0c9e079af052cd677bd7513c264532c78541d80921f88e2e6175525555876e7a
+  normative_text: |
+    ### Controlled mutation
+
+    Rule ID: `AGGREGATE-MUTATION-001`.
+
+    External mutation enters through the root's business commands, never public or
+    assembly-wide setters, mutable collection aliases or publicly mutable children.
+    The root protects aggregate-wide invariants and invokes child methods for their
+    local rules; it does not replace a child with an anemic bag of fields. A domain
+    service can call root commands but cannot write root/child fields directly.
+
+    | Property meaning | Permitted shape and obligation |
+    | --- | --- |
+    | Identity or a fact immutable after creation | Get-only, or restricted `init` when every exposed construction path validates completeness and cross-field invariants. `required` only checks assignment at compile time; it does not validate null/default/invalid values. |
+    | Business state that changes during a lifecycle | Private setter or private backing field, changed only by the owning behavior. `init` cannot implement a transition. |
+    | Persisted version or other reconstruction state | Restore through a controlled reconstruction entry, without making setters public or adding an initialization bypass. |
+
+    Use business verbs such as `RequestPause`, not a renamed `SetStatus`. Return a
+    read-only wrapper, immutable values or snapshots for collections; merely typing
+    a mutable `List<T>` as `IReadOnlyCollection<T>` does not prevent a cast back.
+    Likewise, `internal` child commands are assembly-wide access, not root-only
+    enforcement: choose nesting/access boundaries or a verified target convention
+    that prevents bypasses. Child methods enforce their own local constraints.
+    Tests and persistence code do not gain permission to manufacture invalid usable
+    entities through object initializers. An existing initializer-based migration
+    needs explicit target scope and a replacement plan, not a universal exception.
+- rule_id: AGGREGATE-PURITY-001
+  kind: normative-rule
+  semantic_owner:
+    path: architecture/ddd-cqrs/aggregate-standards.md
+    anchor: '### Domain purity'
+  catalog_projection:
+    path: engineering-rule-catalog.yaml
+    selector:
+      rule_id: AGGREGATE-PURITY-001
+  domain: domain-purity
+  strength: invariant
+  scope: dotnet-backend
+  applicability:
+    text: target adopts the encapsulated domain Aggregate/Entity profile
+    selectors:
+      capability:
+        state: unconstrained-by-source
+        values: []
+      execution_mode:
+        state: unconstrained-by-source
+        values: []
+      technology_profile:
+        state: fixed-profile
+        values:
+        - dotnet-backend
+      file_type:
+        state: unconstrained-by-source
+        values: []
+  override_policy: forbidden
+  decision_evidence: null
+  derived_consumers:
+  - references/review-routing.yaml
+  status: active
+  source_file_sha256: 0f38716326cf8fba0882f97669bd780ba33b6510996eab4b36276082522c33bf
+  normative_text_sha256: a89e22f600124c4c5701157ac60695875bee835f70dc6d46df5ebd97fc51308e
+  normative_text: |
+    ### Domain purity
+
+    Rule ID: `AGGREGATE-PURITY-001`.
+
+    Entities and value objects perform no infrastructure I/O and hold no injected
+    repository, DbContext, HTTP client, logger, message bus or service locator.
+    Their constructors accept domain facts, not service dependencies. Do not hide
+    I/O behind an interface or an asynchronous entity method. Pure domain values
+    and already-loaded domain policy inputs are not infrastructure services.
+    The application acquires external facts and coordinates persistence/effects.
+    A cross-aggregate domain service/policy follows the explicit-port boundary in
+    [tactical ownership](../../../engineering-common/ddd/tactical-design.md#place-a-decision-with-its-business-owner).
 - rule_id: ARCH-UOW-001
   kind: normative-rule
   semantic_owner:
@@ -287,8 +465,8 @@ rules:
   - references/review-routing.yaml
   - testing/test-standards.md
   status: active
-  source_file_sha256: 7a604334c2a4560417e614c57ba0e9ab2c62665bced466b56352303d0163cc60
-  normative_text_sha256: 45292a7bbc1fc9e6d4e845aa660681efda68e0e2394cecf1c6c2c76ebf3814f7
+  source_file_sha256: 2bbe59c26ffe02fdaf92648f825234433e41e255f98d64008cd22ab1cd07d33c
+  normative_text_sha256: f8722820847181a8b9379c34e0832a2606f2001cf8b418ccc757e8da99849ccc
   normative_text: |
     ## Contract Categories
 
@@ -297,6 +475,20 @@ rules:
       operation.
     - An invariant must hold for every externally observable valid Aggregate or
       Entity state.
+
+    Commands enforce their own preconditions on every entry path. A caller may use
+    `Can*`/`Is*`/`Has*` for feedback, but that answer is not authorization to skip the
+    command's checks. Reuse the same domain predicate rather than maintaining a
+    different caller-side rule. A command valid from every state needs an explicit
+    business justification, not an arbitrary guard merely to look validated.
+
+    Validate all inputs, required loaded state, child-local rules and aggregate-wide
+    conditions before committing mutation. A rejected command preserves all root
+    and child state and the entire pending-event collection. Checking after changing
+    one child is insufficient when a later child can reject. Prepare and validate a
+    candidate change, or use another verified atomic mechanism when checks cannot
+    all precede mutation. A postcondition exception does not roll back state/events;
+    do not catch it and continue saving a partially changed aggregate.
   relocation_provenance:
     source_identity:
       path: .ai/assets/tech-stacks/dotnet-backend/standards/DESIGN-BY-CONTRACT.md
@@ -413,7 +605,7 @@ rules:
   - integration/persistence/mapper-standards.md
   - references/review-routing.yaml
   status: active
-  source_file_sha256: 13199853ade6aa058c45b08d680ef79575e1e42328ca22f57f7427db0644e2a0
+  source_file_sha256: 0f38716326cf8fba0882f97669bd780ba33b6510996eab4b36276082522c33bf
   normative_text_sha256: 5e5370bef9fae1d46a6df8518ab380422368a25d7bb0ca00affc1af3f726cfa7
   normative_text: |
     ### 0. Soft-Delete Default Profile
@@ -503,8 +695,8 @@ rules:
   - integration/persistence/mapper-standards.md
   - references/review-routing.yaml
   status: active
-  source_file_sha256: d9e79d6ba6dc1462f2bf5a51e1eeb0d31376eb3becce493c541ff2b1e97574b6
-  normative_text_sha256: e67976723bb52de47525674fef9e3fac1851bf27729f5a31350f8ccb4a5d26f5
+  source_file_sha256: b8bea8be6836c3d322a22e6b7ed7be0b8f31b047bfd063861fceca67f7dd39b4
+  normative_text_sha256: 761fc614825ee37a4a1f1328ed479e8d8eab0d2f00a992989af663aac9ec2368
   normative_text: |
     ### Pending Domain Events After Reconstruction
 
@@ -529,6 +721,15 @@ rules:
       requires storage-side reconciliation using the selected operation identity or
       idempotency/query protocol before retry or local acknowledgement. Do not blindly
       resend, clear pending or infer durable success from a local method.
+
+    Current-state reconstruction uses a dedicated validated snapshot/rehydration
+    constructor or restoration entry, never creation commands or public setters.
+    Validate supported schema and historical invariant compatibility, nondefault
+    identities, valid statuses, required child state and cross-field completeness.
+    Copy mutable supplied state; no command-usable partial instance escapes failure.
+    Do not rerun today's creation eligibility or produce new effects/events. A
+    static `Rehydrate` belongs to restoration, not the creation-factory restriction.
+    ES replay/snapshot-plus-tail remains a separate selected protocol.
   relocation_provenance:
     source_identity:
       path: .ai/assets/tech-stacks/dotnet-backend/standards/coding-standards/mapper-standards.md
@@ -752,7 +953,7 @@ rules:
   - testing/profile-based-testing.md
   - testing/test-standards.md
   status: active
-  source_file_sha256: ef48f4dca5af6d63afced986469c5f17e082d66c45c8ae70fbee936acc0dca27
+  source_file_sha256: 9b3d3c53068802827c3e5b535289ca2b761242e1dcf1386c8bddf6ed15e87c41
   normative_text_sha256: b969fc0b217b1d55fbd3933e49dd9e313501aeb98c88225015df1a0592ccb91d
   normative_text: |
     ### 3. Use GWT; Default to BDDfy
@@ -894,7 +1095,7 @@ rules:
   - testing/profile-based-testing.md
   - testing/test-standards.md
   status: active
-  source_file_sha256: ef48f4dca5af6d63afced986469c5f17e082d66c45c8ae70fbee936acc0dca27
+  source_file_sha256: 9b3d3c53068802827c3e5b535289ca2b761242e1dcf1386c8bddf6ed15e87c41
   normative_text_sha256: b969fc0b217b1d55fbd3933e49dd9e313501aeb98c88225015df1a0592ccb91d
   normative_text: |
     ### 3. Use GWT; Default to BDDfy
@@ -1039,7 +1240,7 @@ rules:
   - testing/profile-based-testing.md
   - testing/test-standards.md
   status: active
-  source_file_sha256: ef48f4dca5af6d63afced986469c5f17e082d66c45c8ae70fbee936acc0dca27
+  source_file_sha256: 9b3d3c53068802827c3e5b535289ca2b761242e1dcf1386c8bddf6ed15e87c41
   normative_text_sha256: 2c19a84c144f1a39b3cd719a6d9cfc2e9ce7a4ac52124d32e6e50a8bf22d6cd8
   normative_text: |
     ### 6. Mocking Library Selection
