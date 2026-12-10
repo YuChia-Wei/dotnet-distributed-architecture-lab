@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="ArchPrecept.Contracts.Messaging" Version="[0.2.0-preview.1]" />
+    <PackageReference Include="ArchPrecept.Contracts.Messaging" Version="[0.2.0]" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
     <PackageReference Include="WolverineFx.Kafka" Version="6.36.0" />
     <PackageReference Include="WolverineFx.RuntimeCompilation" Version="6.36.0" />

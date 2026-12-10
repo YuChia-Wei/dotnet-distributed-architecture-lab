@@ -14,7 +14,7 @@ ordering:
   array_contents: retain declared source order
 catalog_digest:
   algorithm: sha256
-  value: 7897c2a1e4cedfbafceb3e8a23892aef22e5ef6716e8fb49ef7f1ce60aabca5e
+  value: 1540d872db4604e55061dcb832878abfad24c197b876384ce86452e6da54eec7
   canonicalization: UTF-8 encoding of compact JSON with Unicode preserved, object keys sorted by Unicode code
     point, array order preserved, and exactly one terminal LF; the complete catalog_digest field is excluded
     from the input.
@@ -59,8 +59,8 @@ rules:
   derived_consumers:
   - references/review-routing.yaml
   status: active
-  source_file_sha256: 0f38716326cf8fba0882f97669bd780ba33b6510996eab4b36276082522c33bf
-  normative_text_sha256: d2cdbf9fb55ea739d5190d313979b196327d8e5fb5e58bee374f59c1c552d6fe
+  source_file_sha256: 5bab123334d5d6d3bffb58ca4f79be7a1fdc5f3dbbd26e34760db5e13b659309
+  normative_text_sha256: 6eb91640ebe29cb787d0be3c0c3558295cd51ea80b5f23ab1b6261155f9a3c09
   normative_text: |
     ### Supplied time values
 
@@ -72,18 +72,30 @@ rules:
     value instead. An existing clock method parameter is a migration case to
     replace with a value, not the pattern for a new command.
 
-    The application/batch entry obtains now once for the operation and supplies it
-    consistently. Distinguish the effective business date (including a rerun for a
-    past date), its selected business timezone, and event occurrence time. Do not
-    derive a business date from the host's implicit timezone. Infrastructure may
-    stamp purely technical audit fields when they do not decide business behavior;
-    that does not replace a required domain event timestamp or effective date.
+    When a business fact needs "now", the application observes the clock once at
+    the decision that establishes that fact. Supply the same instant to its state
+    change, domain event and any outbox event representing that occurrence.
+    An effective business date can come from the command, including a rerun for a
+    past date. When deriving a date, use the selected business timezone.
+    Infrastructure may separately stamp a technical write time for audit.
     Complex calendar logic can use supplied holiday data or a pure domain calendar
     with already-loaded data; it must not hide clock reads or I/O.
 
+    - **Place an order.** Preserve the requested `OrderDate`. Use `OccurredOn` for
+      the placement event and its integration event. A store's write timestamp
+      describes persistence; replay reads the occurrence time from the saved event.
+    - **Record a supplier outcome.** Persist the initial purchase reservation with
+      its own time. After the remote call, the adapter locks and loads the current
+      row. The application decision then observes the time for the separately
+      persisted outcome and supplies it to the aggregate. A timestamp supplied by
+      the supplier, if required, describes the supplier's own observation.
+    - **Replay a goods receipt.** On first receipt, persist `ReceivedAt` at the
+      precision required by the receipt contract. On redelivery of the same
+      receipt, return its saved time without taking a new observation.
+
     ```csharp
     // Application boundary; businessZone and clock are application dependencies.
-    var occurredOn = clock.GetUtcNow(); // one observation for this operation
+    var occurredOn = clock.GetUtcNow(); // the renewal decision
     var effectiveOn = command.EffectiveOn
         ?? DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(occurredOn, businessZone).DateTime);
     subscription.RequestRenewal(effectiveOn, occurredOn);
@@ -243,7 +255,7 @@ rules:
   derived_consumers:
   - references/review-routing.yaml
   status: active
-  source_file_sha256: 0f38716326cf8fba0882f97669bd780ba33b6510996eab4b36276082522c33bf
+  source_file_sha256: 5bab123334d5d6d3bffb58ca4f79be7a1fdc5f3dbbd26e34760db5e13b659309
   normative_text_sha256: 0c9e079af052cd677bd7513c264532c78541d80921f88e2e6175525555876e7a
   normative_text: |
     ### Controlled mutation
@@ -304,7 +316,7 @@ rules:
   derived_consumers:
   - references/review-routing.yaml
   status: active
-  source_file_sha256: 0f38716326cf8fba0882f97669bd780ba33b6510996eab4b36276082522c33bf
+  source_file_sha256: 5bab123334d5d6d3bffb58ca4f79be7a1fdc5f3dbbd26e34760db5e13b659309
   normative_text_sha256: a89e22f600124c4c5701157ac60695875bee835f70dc6d46df5ebd97fc51308e
   normative_text: |
     ### Domain purity
@@ -605,7 +617,7 @@ rules:
   - integration/persistence/mapper-standards.md
   - references/review-routing.yaml
   status: active
-  source_file_sha256: 0f38716326cf8fba0882f97669bd780ba33b6510996eab4b36276082522c33bf
+  source_file_sha256: 5bab123334d5d6d3bffb58ca4f79be7a1fdc5f3dbbd26e34760db5e13b659309
   normative_text_sha256: 5e5370bef9fae1d46a6df8518ab380422368a25d7bb0ca00affc1af3f726cfa7
   normative_text: |
     ### 0. Soft-Delete Default Profile

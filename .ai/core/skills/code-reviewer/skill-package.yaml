@@ -1,6 +1,6 @@
 metadata_version: 4
 id: code-reviewer
-version: 0.2.22
+version: 0.2.24
 delivery_status: implemented
 entrypoint: SKILL.md
 dependencies:
@@ -43,7 +43,7 @@ knowledge_consumption:
   on_missing: unavailable
 - id: dotnet-review
   package: dotnet
-  version: 0.3.7
+  version: 0.3.9
   operations:
   - review
   resources:

@@ -24,7 +24,7 @@ Procurement 透過固定 HTTP profile 呼叫外部供應商；收貨提交後才
 
 Inventory 正式路徑使用 **EF Core**；Products、Orders 與 Procurement 使用 **Dapper**，可對照兩種資料存取實作。Inventory 的既有資料表、庫存預留防重與 source outbox 交易保持相容。學習入口見 [Inventory EF Core 指南](.dev/operations/inventory-efcore.md)。
 
-四個商務 bounded context 採用 nuget.org 的 ArchPrecept `0.1.0`。Products 與 Inventory 使用套件的聚合與領域事件契約，Procurement 使用聚合身分與值物件介面，Orders 另採事件溯源，在 PostgreSQL 交易提交後才確認事件版本。跨服務訊息與發佈器共用套件契約。執行 `dotnet build MQArchLab.slnx -c Release` 會一併檢查產品程式的架構規則。[架構與分析器設定](.dev/ARCHITECTURE.md) · [資料庫測試](tests/README.md)
+四個商務 bounded context 採用 nuget.org 的 ArchPrecept `0.2.0`。Products 與 Inventory 使用套件的聚合與領域事件契約，Procurement 使用聚合身分與值物件介面，Orders 另採事件溯源，在 PostgreSQL 交易提交後才確認事件版本。跨服務訊息與發佈器共用套件契約。執行 `dotnet build MQArchLab.slnx -c Release` 會一併檢查產品程式的架構規則。[架構與分析器設定](.dev/ARCHITECTURE.md) · [資料庫測試](tests/README.md)
 
 [EF Core + Wolverine 交易範例](samples/EfCoreWolverine/README.md) 示範 Aggregate Repository、Use Case、原生 inbox／outbox 與共同交易，附獨立 PostgreSQL／Kafka 環境及操作指令。
 
@@ -195,7 +195,7 @@ dotnet test MQArchLab.slnx
 
 - `AGENTS.md`：canonical agent collaboration guide
 - `.ai/INDEX.MD`：AI package 與 knowledge 索引
-- [.ai/project/installation.json](.ai/project/installation.json)：AICF 0.24.1 的套件選擇與知識綁定
+- [.ai/project/installation.json](.ai/project/installation.json)：AICF 0.24.2 的套件選擇與知識綁定
 - [.ai/framework.lock](.ai/framework.lock)：installer 產生的已安裝資源清冊
 - `.dev/ai-context/TARGET-ENGINEERING-RULES.md`：保留的目標規則與客製化
 - [.agents/skills/](.agents/skills/)、[.claude/skills/](.claude/skills/)：依安裝選擇使用實際 runtime 入口

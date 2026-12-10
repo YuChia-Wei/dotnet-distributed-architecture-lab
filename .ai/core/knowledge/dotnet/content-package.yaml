@@ -1,6 +1,6 @@
 content_package_version: 1
 id: dotnet
-version: 0.3.7
+version: 0.3.9
 entrypoint: README.md
 members:
 - path: README.md
@@ -94,6 +94,12 @@ members:
 - path: tooling/on-demand-mechanical-validation/README.md
   kind: knowledge
 - path: tooling/on-demand-mechanical-validation/diagnostic-mapping.yaml
+  kind: knowledge
+- path: tooling/on-demand-mechanical-validation/examples/aggregate-clock/ClockExample.csproj.template
+  kind: knowledge
+- path: tooling/on-demand-mechanical-validation/examples/aggregate-clock/OrderClockAnalyzer.cs.template
+  kind: knowledge
+- path: tooling/on-demand-mechanical-validation/examples/aggregate-clock/OrderClockTests.cs.template
   kind: knowledge
 - path: tooling/on-demand-mechanical-validation/provider-contract.schema.yaml
   kind: knowledge
@@ -1429,6 +1435,39 @@ resources:
   - review
   - review-draft
   - review-semantics
+  technology_profile: dotnet-backend
+- id: member:tooling/on-demand-mechanical-validation/examples/aggregate-clock/ClockExample.csproj.template
+  path: tooling/on-demand-mechanical-validation/examples/aggregate-clock/ClockExample.csproj.template
+  kind: knowledge
+  rule_ids: []
+  capabilities:
+  - implementation
+  - test-design
+  operations:
+  - design
+  - implement
+  technology_profile: dotnet-backend
+- id: member:tooling/on-demand-mechanical-validation/examples/aggregate-clock/OrderClockAnalyzer.cs.template
+  path: tooling/on-demand-mechanical-validation/examples/aggregate-clock/OrderClockAnalyzer.cs.template
+  kind: knowledge
+  rule_ids: []
+  capabilities:
+  - implementation
+  - test-design
+  operations:
+  - design
+  - implement
+  technology_profile: dotnet-backend
+- id: member:tooling/on-demand-mechanical-validation/examples/aggregate-clock/OrderClockTests.cs.template
+  path: tooling/on-demand-mechanical-validation/examples/aggregate-clock/OrderClockTests.cs.template
+  kind: knowledge
+  rule_ids: []
+  capabilities:
+  - implementation
+  - test-design
+  operations:
+  - design
+  - implement
   technology_profile: dotnet-backend
 - id: member:tooling/on-demand-mechanical-validation/provider-contract.schema.yaml
   path: tooling/on-demand-mechanical-validation/provider-contract.schema.yaml
@@ -3244,7 +3283,7 @@ references:
   target:
     package: dotnet
     path: references/policy-rationale.md
-    anchor: archprecept-010-optional-integration
+    anchor: archprecept-020-domain-integration
   requirement: required
   on_missing: unavailable
 - from: testing/domain-contract-examples.md
@@ -3832,6 +3871,30 @@ references:
   requirement: required
   on_missing: unavailable
 - from: tooling/on-demand-mechanical-validation/recipe-manifest.yaml
+  resource_id: member:tooling/on-demand-mechanical-validation/examples/aggregate-clock/ClockExample.csproj.template
+  target:
+    package: dotnet
+    path: tooling/on-demand-mechanical-validation/examples/aggregate-clock/ClockExample.csproj.template
+    anchor: null
+  requirement: required
+  on_missing: unavailable
+- from: tooling/on-demand-mechanical-validation/recipe-manifest.yaml
+  resource_id: member:tooling/on-demand-mechanical-validation/examples/aggregate-clock/OrderClockAnalyzer.cs.template
+  target:
+    package: dotnet
+    path: tooling/on-demand-mechanical-validation/examples/aggregate-clock/OrderClockAnalyzer.cs.template
+    anchor: null
+  requirement: required
+  on_missing: unavailable
+- from: tooling/on-demand-mechanical-validation/recipe-manifest.yaml
+  resource_id: member:tooling/on-demand-mechanical-validation/examples/aggregate-clock/OrderClockTests.cs.template
+  target:
+    package: dotnet
+    path: tooling/on-demand-mechanical-validation/examples/aggregate-clock/OrderClockTests.cs.template
+    anchor: null
+  requirement: required
+  on_missing: unavailable
+- from: tooling/on-demand-mechanical-validation/recipe-manifest.yaml
   resource_id: member:tooling/on-demand-mechanical-validation/provider-contract.schema.yaml
   target:
     package: dotnet
@@ -3908,6 +3971,30 @@ references:
   target:
     package: dotnet
     path: tooling/on-demand-mechanical-validation/diagnostic-mapping.yaml
+    anchor: null
+  requirement: required
+  on_missing: unavailable
+- from: tooling/on-demand-mechanical-validation/recipes/analyzer-project.md
+  resource_id: member:tooling/on-demand-mechanical-validation/examples/aggregate-clock/ClockExample.csproj.template
+  target:
+    package: dotnet
+    path: tooling/on-demand-mechanical-validation/examples/aggregate-clock/ClockExample.csproj.template
+    anchor: null
+  requirement: required
+  on_missing: unavailable
+- from: tooling/on-demand-mechanical-validation/recipes/analyzer-project.md
+  resource_id: member:tooling/on-demand-mechanical-validation/examples/aggregate-clock/OrderClockAnalyzer.cs.template
+  target:
+    package: dotnet
+    path: tooling/on-demand-mechanical-validation/examples/aggregate-clock/OrderClockAnalyzer.cs.template
+    anchor: null
+  requirement: required
+  on_missing: unavailable
+- from: tooling/on-demand-mechanical-validation/recipes/analyzer-project.md
+  resource_id: member:tooling/on-demand-mechanical-validation/examples/aggregate-clock/OrderClockTests.cs.template
+  target:
+    package: dotnet
+    path: tooling/on-demand-mechanical-validation/examples/aggregate-clock/OrderClockTests.cs.template
     anchor: null
   requirement: required
   on_missing: unavailable

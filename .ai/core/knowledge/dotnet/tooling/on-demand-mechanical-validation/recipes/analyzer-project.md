@@ -2,14 +2,46 @@
 
 Evidence tier: `reference-only`.
 
-This recipe supplies no analyzer project, selected provider delivery, SDK,
-Roslyn version, test framework, package source, compatibility result, or
-execution result. Use it only after a target owner records a bounded diagnostic
-subset from [`../diagnostic-mapping.yaml`](../diagnostic-mapping.yaml) in the
-[`../templates/provider-selection.template.yaml`](../templates/provider-selection.template.yaml)
-shape.
+## Run the aggregate clock example
 
-## Copy Bounded Starting Templates
+To explore `AGGREGATE-CLOCK-001` before choosing a provider, materialize the
+[test project](../examples/aggregate-clock/ClockExample.csproj.template),
+[analyzer](../examples/aggregate-clock/OrderClockAnalyzer.cs.template) and
+[cases](../examples/aggregate-clock/OrderClockTests.cs.template) in a new
+directory. The example uses .NET 10, Roslyn 5.0.0 and xUnit. From this
+`recipes` directory, run in PowerShell with an SDK that can test .NET 10:
+
+```powershell
+$exampleDir = New-Item -ItemType Directory -Path (Read-Host 'New example directory') -ErrorAction Stop
+Get-ChildItem -File ../examples/aggregate-clock/*.template | ForEach-Object {
+    Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $exampleDir.FullName $_.BaseName)
+}
+dotnet test (Join-Path $exampleDir.FullName 'ClockExample.csproj') --logger 'console;verbosity=detailed'
+```
+
+Choose a fresh directory outside managed files for the destination when using
+an installed copy. The three tests compile a sample and run the analyzer in
+memory. They check the example warning `EXCLOCK001` at the exact
+`System.DateTime.UtcNow` access in `Sales.Order`, a clock read in the
+application with a supplied value in the same order type, and an unrelated
+property named `UtcNow`. The analyzer binds the BCL property and the selected
+type by symbol. Other aggregates and clock APIs require their own selection.
+The positive test prints the Roslyn diagnostic with its source location.
+The harness supplies the analyzer instance directly. Roslyn's analyzer-authoring
+checks may also report RS1001 (compiler discovery) and RS2008 (release tracking)
+while building this test-only project.
+
+Review the business path separately. A domain event DTO default can take a
+second observation; a parameterless UUIDv7 factory can embed another instant.
+Trace whether an adapter forwards an established time or chooses the business
+time itself. Pure audit and delivery identifiers have their own semantics.
+The tests cannot establish which writes represent separate business facts or
+whether replay preserves a stored time.
+
+## Start a target-owned analyzer
+
+Record the bounded diagnostic subset from [the reference mapping](../diagnostic-mapping.yaml)
+in the [selection template](../templates/provider-selection.template.yaml).
 
 Copy these files into a target-owned path only after the target records its
 selection decision:

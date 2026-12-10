@@ -43,6 +43,15 @@ materials:
   analyzer_project_recipe:
     path: "recipes/analyzer-project.md"
     evidence_tier: "reference-only"
+  clock_example_project:
+    path: "examples/aggregate-clock/ClockExample.csproj.template"
+    evidence_tier: "reference-only"
+  clock_example_analyzer:
+    path: "examples/aggregate-clock/OrderClockAnalyzer.cs.template"
+    evidence_tier: "reference-only"
+  clock_example_tests:
+    path: "examples/aggregate-clock/OrderClockTests.cs.template"
+    evidence_tier: "reference-only"
   analyzer_severity_recipe:
     path: "recipes/analyzer-severity.editorconfig.snippet"
     evidence_tier: "reference-only"

@@ -140,8 +140,10 @@ or analyzer diagnostic alone does not prove semantic enforcement.
 - Follow every failure after the first mutation. Can a later child/input/event
   check leave root/child state or pending events changed? Postcondition exceptions
   and transactions do not automatically roll back the in-memory object.
-- Check time acquisition once at the application entry, supplied domain values,
-  explicit effective dates/timezones and coherent event occurrence timestamps.
+- Identify the fact each time value describes. Does the application observe
+  now once at that fact's decision point, share it with its events, and reuse
+  the saved time on replay? Check effective dates/timezones and technical audit
+  stamps against their separate meanings.
 - Compare repeated status lists and predicates. Do names/comments match behavior,
   and do apparently equivalent predicates have one meaning without divergence?
 - Inspect finite transition tables against all supported source states, including

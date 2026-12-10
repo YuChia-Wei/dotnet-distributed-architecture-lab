@@ -7,8 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="ArchPrecept.Contracts.Application.Messaging" Version="[0.2.0-preview.1]" />
-    <PackageReference Include="ArchPrecept.Contracts.Messaging" Version="[0.2.0-preview.1]" />
+    <PackageReference Include="ArchPrecept.Contracts.Application.Messaging" Version="[0.2.0]" />
+    <PackageReference Include="ArchPrecept.Contracts.Messaging" Version="[0.2.0]" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.12" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.12" />
@@ -18,7 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\InventoryControl.Applications\InventoryControl.Applications.csproj" />
-    <PackageReference Include="ArchPrecept.Contracts.Application" Version="[0.2.0-preview.1]" />
+    <PackageReference Include="ArchPrecept.Contracts.Application" Version="[0.2.0]" />
   </ItemGroup>
 
 </Project>

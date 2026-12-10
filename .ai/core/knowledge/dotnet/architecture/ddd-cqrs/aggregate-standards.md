@@ -238,18 +238,30 @@ Entities do not read ambient clocks (`DateTime.Now`/`UtcNow`/`Today`,
 value instead. An existing clock method parameter is a migration case to
 replace with a value, not the pattern for a new command.
 
-The application/batch entry obtains now once for the operation and supplies it
-consistently. Distinguish the effective business date (including a rerun for a
-past date), its selected business timezone, and event occurrence time. Do not
-derive a business date from the host's implicit timezone. Infrastructure may
-stamp purely technical audit fields when they do not decide business behavior;
-that does not replace a required domain event timestamp or effective date.
+When a business fact needs "now", the application observes the clock once at
+the decision that establishes that fact. Supply the same instant to its state
+change, domain event and any outbox event representing that occurrence.
+An effective business date can come from the command, including a rerun for a
+past date. When deriving a date, use the selected business timezone.
+Infrastructure may separately stamp a technical write time for audit.
 Complex calendar logic can use supplied holiday data or a pure domain calendar
 with already-loaded data; it must not hide clock reads or I/O.
 
+- **Place an order.** Preserve the requested `OrderDate`. Use `OccurredOn` for
+  the placement event and its integration event. A store's write timestamp
+  describes persistence; replay reads the occurrence time from the saved event.
+- **Record a supplier outcome.** Persist the initial purchase reservation with
+  its own time. After the remote call, the adapter locks and loads the current
+  row. The application decision then observes the time for the separately
+  persisted outcome and supplies it to the aggregate. A timestamp supplied by
+  the supplier, if required, describes the supplier's own observation.
+- **Replay a goods receipt.** On first receipt, persist `ReceivedAt` at the
+  precision required by the receipt contract. On redelivery of the same
+  receipt, return its saved time without taking a new observation.
+
 ```csharp
 // Application boundary; businessZone and clock are application dependencies.
-var occurredOn = clock.GetUtcNow(); // one observation for this operation
+var occurredOn = clock.GetUtcNow(); // the renewal decision
 var effectiveOn = command.EffectiveOn
     ?? DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(occurredOn, businessZone).DateTime);
 subscription.RequestRenewal(effectiveOn, occurredOn);
