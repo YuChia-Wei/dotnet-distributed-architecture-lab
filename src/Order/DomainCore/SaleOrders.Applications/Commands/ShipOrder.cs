@@ -44,7 +44,10 @@ public interface IShipOrderUseCase
 /// <summary>
 /// 發貨訂單 use case 的預設實作。
 /// </summary>
-public class ShipOrderUseCase(IOrderDomainRepository repository, IOrderEventCommitter committer) : IShipOrderUseCase
+public class ShipOrderUseCase(
+    IOrderDomainRepository repository,
+    IOrderEventCommitter committer,
+    TimeProvider clock) : IShipOrderUseCase
 {
     /// <summary>
     /// 執行發貨訂單流程。
@@ -55,14 +58,15 @@ public class ShipOrderUseCase(IOrderDomainRepository repository, IOrderEventComm
     {
         var order = await repository.FindByIdAsync(input.OrderId, cancellationToken) ?? throw new KeyNotFoundException($"Order {input.OrderId} not found");
 
-        if (!order.Ship(input.Reason))
+        var occurredOn = clock.GetUtcNow();
+        if (!order.Ship(input.Reason, occurredOn))
         {
             return;
         }
 
         await committer.CommitAsync(
             order,
-            [new OrderShipped(order.Id, input.Reason)],
+            [new OrderShipped(order.Id, input.Reason, occurredOn.UtcDateTime)],
             cancellationToken);
     }
 }

@@ -66,7 +66,7 @@ public sealed class MessagingFixture : IAsyncLifetime
 
     public async Task<InventoryItem> SeedAsync(int stock)
     {
-        var item = new InventoryItem(Guid.NewGuid(), stock);
+        var item = new InventoryItem(Guid.NewGuid(), stock, DateTimeOffset.UnixEpoch);
         await using var db = NewDb();
         db.InventoryItems.Add(item);
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);

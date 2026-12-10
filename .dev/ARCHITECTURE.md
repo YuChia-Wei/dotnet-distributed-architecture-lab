@@ -26,7 +26,7 @@ The repository is a distributed commerce lab composed of Products, Orders, Inven
 Shared boundaries:
 
 - `src/BC-Contracts/` owns cross-context request/reply contracts and integration events.
-- The four business contexts use the ArchPrecept 0.1.0 Domain, Application and messaging packages for applicable contracts. `src/BuildingBlocks/Lab.BuildingBlocks.Integrations/` owns the lab’s transport configuration and diagnostic messages. Cross-context payload types and their serialization remain producer-owned.
+- The four business contexts use the ArchPrecept Domain, Application and messaging packages for applicable contracts. `src/BuildingBlocks/Lab.BuildingBlocks.Integrations/` owns the lab’s transport configuration and diagnostic messages. Cross-context payload types and their serialization remain producer-owned.
 - `src/Shared/Lab.SharedKernel/` is currently an empty placeholder project for deliberately shared domain concepts; it owns no implemented concepts yet.
 
 ## Context Project Shape
@@ -104,7 +104,7 @@ The repository defines seven product hosts:
 
 - `MQArchLab.slnx` contains 25 production projects, five sample projects and ten xUnit test projects. Six cover individual business contexts, three exercise supplier and EF Core/Wolverine samples, and CommerceFlow.Tests follows a single product through purchase, receipt, reservation and fulfillment.
 - `InventoryControl.Tests` owns Inventory command/reservation tests. Its real PostgreSQL checks are explicitly opt-in and skipped during ordinary test runs.
-- All projects under `src/` load the private `ArchPrecept.Analyzers.Core` 0.1.0 package during ordinary builds. Repository conventions and per-project layer and role declarations let the analyzer select applicable rules. Orders treats direct state writes outside its event transition as build errors under `APDDD1009`. Run `dotnet build MQArchLab.slnx -c Release`. [ArchPrecept usage guide](guides/archprecept.md) · [Build settings](../src/Directory.Build.props) · [Repository rules](../src/archprecept.repository.xml) · [Orders domain configuration](../src/Order/DomainCore/SaleOrders.Domains/archprecept.project.xml)
+- All projects under `src/` load the private `ArchPrecept.Analyzers.Core` package pinned in `src/Directory.Build.props` during ordinary builds. Repository conventions and per-project layer and role declarations let the analyzer select applicable rules. Orders treats direct state writes outside its event transition as build errors under `APDDD1009`. Run `dotnet build MQArchLab.slnx -c Release`. [ArchPrecept usage guide](guides/archprecept.md) · [Build settings](../src/Directory.Build.props) · [Repository rules](../src/archprecept.repository.xml) · [Orders domain configuration](../src/Order/DomainCore/SaleOrders.Domains/archprecept.project.xml)
 - Each business context checks the direct references of its compiled Domain and Application assemblies against the four Infrastructure assemblies and persistence/transport libraries. Run `dotnet test MQArchLab.slnx -c Release --filter FullyQualifiedName~AssemblyBoundaryTests`. [Assembly boundary tests](../tests/Shared/AssemblyBoundaryTests.cs)
 - `SaleOrders.Tests` includes an opt-in PostgreSQL case for appending a shipment and rejecting a stale writer. [Test setup](../tests/README.md)
 - The target-owned analyzer and runtime-validation projects were retired by the owner-approved v0.9 AI-context upgrade and are absent from the repository and solution.

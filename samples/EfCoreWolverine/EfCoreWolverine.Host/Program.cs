@@ -28,7 +28,7 @@ public static class Program
                 await db.Database.MigrateAsync();
                 var stock = int.Parse(configuration["stock"] ?? "10");
                 ArgumentOutOfRangeException.ThrowIfNegative(stock);
-                var item = new InventoryItem(Guid.NewGuid(), stock);
+                var item = new InventoryItem(Guid.NewGuid(), stock, TimeProvider.System.GetUtcNow());
                 db.InventoryItems.Add(item);
                 await db.SaveChangesAsync();
                 Console.WriteLine(JsonSerializer.Serialize(new { item.Id, item.ProductId, item.Stock }));

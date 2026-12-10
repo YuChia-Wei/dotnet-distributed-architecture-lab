@@ -5,12 +5,13 @@ namespace InventoryControl.Domains.DomainEvents;
 
 public class StockIncreased : IDomainEvent
 {
-    public StockIncreased(Guid inventoryItemId, Guid productId, int increasedQuantity, int currentStock)
+    public StockIncreased(Guid inventoryItemId, Guid productId, int increasedQuantity, int currentStock, DateTime occurredOn)
     {
         this.InventoryItemId = inventoryItemId;
         this.ProductId = productId;
         this.IncreasedQuantity = increasedQuantity;
         this.CurrentStock = currentStock;
+        this.OccurredOn = occurredOn;
     }
 
     public Guid EventId { get; init; } = Guid.NewGuid();
@@ -24,5 +25,5 @@ public class StockIncreased : IDomainEvent
     /// <summary>
     /// 事件發生的時間
     /// </summary>
-    public DateTime OccurredOn { get; init; } = DateTime.UtcNow;
+    public DateTime OccurredOn { get; init; }
 }

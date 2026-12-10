@@ -8,14 +8,28 @@ public sealed class PurchaseScenarios
 {
     private readonly PurchaseIdentity identity = new(Guid.NewGuid(), Guid.NewGuid(), "REAL-001", 10, 100m, "TWD", "direct");
     private readonly InMemoryCommitter store = new();
+    private readonly TestClock clock = new();
     private readonly ISupplierGateway supplier = Substitute.For<ISupplierGateway>();
 
     // P01 / AC01: the real use case persists the original key and records the verified provider outcome.
     [Fact, Trait("Scenario", "P01")]
     public async Task Accepted_purchase_uses_original_client_key()
     {
-        GivenSupplierAccepts("vendor-42");
+        var reservedAt = clock.Now;
+        var responseAt = reservedAt.AddMinutes(2);
+        var decisionAt = responseAt.AddSeconds(1);
+        supplier.SubmitAsync(identity, Arg.Any<CancellationToken>()).Returns(_ =>
+        {
+            Assert.Equal(reservedAt, store.Current!.CreatedAt);
+            clock.Now = responseAt;
+            return Task.FromResult(new SupplierOrderOutcome(true, "vendor-42"));
+        });
+        store.AfterSubmissionLock = () => clock.Now = decisionAt;
+
         var result = await WhenCreatingPurchase(identity);
+
+        Assert.Equal(reservedAt, result.Order.CreatedAt);
+        Assert.Equal(decisionAt, result.Order.UpdatedAt);
         ThenPurchaseIsAccepted(result, "vendor-42");
         await ThenSupplierReceivedOriginalIdentity(identity);
     }
@@ -97,10 +111,20 @@ public sealed class PurchaseScenarios
     {
         GivenSupplierAccepts("vendor-42");
         var created = await WhenCreatingPurchase(identity);
-        var receipt = await new ReceiveGoodsUseCase(store).ExecuteAsync(
-            new ReceiveGoodsInput(created.Order.Id, Guid.NewGuid(), 4), CancellationToken.None);
+        var receiptTime = new DateTimeOffset(2026, 4, 3, 10, 0, 0, 123, TimeSpan.Zero);
+        clock.Now = receiptTime.AddTicks(4567);
+        var useCase = new ReceiveGoodsUseCase(store, clock);
+        var input = new ReceiveGoodsInput(created.Order.Id, Guid.NewGuid(), 4);
+
+        var receipt = await useCase.ExecuteAsync(input, CancellationToken.None);
+        clock.Now = receiptTime.AddDays(1);
+        var replay = await useCase.ExecuteAsync(input, CancellationToken.None);
+
         Assert.Equal(TimeSpan.Zero, receipt.Receipt.ReceivedAt.Offset);
-        Assert.Equal(0, receipt.Receipt.ReceivedAt.Ticks % TimeSpan.TicksPerMillisecond);
+        Assert.Equal(receiptTime, receipt.Receipt.ReceivedAt);
+        Assert.Equal(receipt.Receipt.ReceivedAt, receipt.Order.UpdatedAt);
+        Assert.False(replay.Created);
+        Assert.Equal(receiptTime, replay.Receipt.ReceivedAt);
     }
 
     // P07 / AC01: invalid payloads fail before either port is called.
@@ -133,7 +157,7 @@ public sealed class PurchaseScenarios
     private void GivenSupplierAcceptsLocallyThenTransportFails() =>
         supplier.SubmitAsync(Arg.Any<PurchaseIdentity>(), Arg.Any<CancellationToken>()).Returns(_ =>
         {
-            store.ApplyOutcomeAsync(store.Current!.Id, new SupplierOrderOutcome(true, "vendor-race"), CancellationToken.None);
+            store.CommitAsync(store.Current!.Id, order => order.ApplySupplierOutcome(true, "vendor-race", clock.Now), CancellationToken.None);
             return Task.FromException<SupplierOrderOutcome>(new SupplierGatewayException("supplier_timeout", "timeout"));
         });
     private void GivenSupplierSubmitIsUnavailableAndLookupIsAbsent()
@@ -145,13 +169,13 @@ public sealed class PurchaseScenarios
     }
 
     private Task<CreatePurchaseOutput> WhenCreatingPurchase(PurchaseIdentity input) =>
-        new CreatePurchaseUseCase(store, store, supplier).ExecuteAsync(new CreatePurchaseInput(input), CancellationToken.None);
+        new CreatePurchaseUseCase(store, store, supplier, clock).ExecuteAsync(new CreatePurchaseInput(input), CancellationToken.None);
     private Task<PurchaseOrderResponse> WhenReconcilingPurchase(Guid id) =>
-        new ReconcilePurchaseUseCase(store, store, supplier).ExecuteAsync(new ReconcilePurchaseInput(id), CancellationToken.None);
+        new ReconcilePurchaseUseCase(store, store, supplier, clock).ExecuteAsync(new ReconcilePurchaseInput(id), CancellationToken.None);
     private ValueTask<Exception?> WhenCreatingConflictingPurchase(PurchaseIdentity input) =>
         Record.ExceptionAsync(() => WhenCreatingPurchase(input));
     private ValueTask<Exception?> WhenReceivingRejectedOrder(PurchaseOrderResponse order) =>
-        Record.ExceptionAsync(() => new ReceiveGoodsUseCase(store).ExecuteAsync(
+        Record.ExceptionAsync(() => new ReceiveGoodsUseCase(store, clock).ExecuteAsync(
             new ReceiveGoodsInput(order.Id, Guid.NewGuid(), 1), CancellationToken.None));
 
     private static void ThenPurchaseIsAccepted(CreatePurchaseOutput result, string vendorId)
@@ -201,6 +225,12 @@ public sealed class PurchaseScenarios
         await supplier.DidNotReceive().SubmitAsync(Arg.Any<PurchaseIdentity>(), Arg.Any<CancellationToken>());
     }
 
+    private sealed class TestClock : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = new(2026, 4, 3, 9, 0, 0, TimeSpan.Zero);
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
     private sealed class InMemoryCommitter : IPurchaseOrderRepository, IPurchaseCreationCommitter,
         IPurchaseSubmissionCommitter, IGoodsReceiptCommitter
     {
@@ -212,15 +242,12 @@ public sealed class PurchaseScenarios
             if (Current is null) { Current = candidate; return Task.FromResult(new CreateCommittedPurchase(candidate, true)); }
             return Task.FromResult(new CreateCommittedPurchase(Current, false));
         }
-        public Task<PurchaseOrder> ApplyOutcomeAsync(Guid id, SupplierOrderOutcome outcome, CancellationToken cancellationToken)
+        public Action? AfterSubmissionLock { get; set; }
+        public Task<PurchaseOrder> CommitAsync(Guid id, Action<PurchaseOrder> decide, CancellationToken cancellationToken)
         {
-            Current!.ApplySupplierOutcome(outcome.Accepted, outcome.SupplierOrderId, DateTimeOffset.UtcNow);
-            return Task.FromResult(Current);
-        }
-        public Task<PurchaseOrder> MarkUnknownAsync(Guid id, CancellationToken cancellationToken)
-        {
-            Current!.MarkUnknown(DateTimeOffset.UtcNow);
-            return Task.FromResult(Current);
+            AfterSubmissionLock?.Invoke();
+            decide(Current!);
+            return Task.FromResult(Current!);
         }
         public Task<ReceiptCommitResult> CommitAsync(Guid purchaseOrderId, Guid receiptId,
             Func<PurchaseOrder, ReceiptCommitResult> decide, CancellationToken cancellationToken) =>

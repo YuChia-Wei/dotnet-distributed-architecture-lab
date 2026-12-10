@@ -7,8 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="ArchPrecept.Contracts.Application.Messaging" Version="[0.1.0]" />
-    <PackageReference Include="ArchPrecept.Contracts.Messaging" Version="[0.1.0]" />
+    <PackageReference Include="ArchPrecept.Contracts.Application.Messaging" Version="[0.2.0]" />
+    <PackageReference Include="ArchPrecept.Contracts.Messaging" Version="[0.2.0]" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
   </ItemGroup>
@@ -17,7 +17,7 @@
     <ProjectReference Include="..\..\..\BC-Contracts\Lab.BoundedContextContracts.Inventory\Lab.BoundedContextContracts.Inventory.csproj" />
     <ProjectReference Include="..\..\..\BC-Contracts\Lab.BoundedContextContracts.Orders\Lab.BoundedContextContracts.Orders.csproj" />
     <ProjectReference Include="..\InventoryControl.Domains\InventoryControl.Domains.csproj" />
-    <PackageReference Include="ArchPrecept.Contracts.Application" Version="[0.1.0]" />
+    <PackageReference Include="ArchPrecept.Contracts.Application" Version="[0.2.0]" />
   </ItemGroup>
 
 </Project>

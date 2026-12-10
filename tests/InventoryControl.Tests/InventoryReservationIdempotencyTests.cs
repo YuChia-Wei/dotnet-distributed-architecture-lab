@@ -15,7 +15,7 @@ public sealed class InventoryReservationIdempotencyTests
         var operationId = Guid.CreateVersion7();
         var productId = Guid.CreateVersion7();
         repository.Seed(Guid.CreateVersion7(), productId, 5);
-        var useCase = new ReserveInventoryUseCase(repository);
+        var useCase = new ReserveInventoryUseCase(repository, TimeProvider.System);
 
         var first = await useCase.ExecuteAsync(
             new ReserveInventoryInput(operationId, productId, 2), CancellationToken.None);
@@ -36,7 +36,7 @@ public sealed class InventoryReservationIdempotencyTests
         var operationId = Guid.CreateVersion7();
         var productId = Guid.CreateVersion7();
         repository.Seed(Guid.CreateVersion7(), productId, 5);
-        var useCase = new ReserveInventoryUseCase(repository);
+        var useCase = new ReserveInventoryUseCase(repository, TimeProvider.System);
 
         await useCase.ExecuteAsync(
             new ReserveInventoryInput(operationId, productId, 2), CancellationToken.None);
@@ -55,7 +55,7 @@ public sealed class InventoryReservationIdempotencyTests
         var repository = new InMemoryInventoryReservationRepository();
         var operationId = Guid.CreateVersion7();
         var productId = Guid.CreateVersion7();
-        var useCase = new ReserveInventoryUseCase(repository);
+        var useCase = new ReserveInventoryUseCase(repository, TimeProvider.System);
 
         var first = await useCase.ExecuteAsync(
             new ReserveInventoryInput(operationId, productId, 2), CancellationToken.None);
@@ -73,7 +73,7 @@ public sealed class InventoryReservationIdempotencyTests
     public async Task given_a_successful_replay_when_the_event_is_staged_then_delivery_identity_is_stable()
     {
         var repository = new InMemoryInventoryReservationRepository();
-        var useCase = new ReserveInventoryUseCase(repository);
+        var useCase = new ReserveInventoryUseCase(repository, TimeProvider.System);
         var operationId = Guid.CreateVersion7();
         var productId = Guid.CreateVersion7();
         repository.Seed(Guid.CreateVersion7(), productId, 5);
@@ -105,7 +105,7 @@ public sealed class InventoryReservationIdempotencyTests
     {
         var repository = new InMemoryInventoryReservationRepository();
         repository.Seed(Guid.CreateVersion7(), input.ProductId, initialStock);
-        var result = await new ReserveInventoryUseCase(repository).ExecuteAsync(input, TestContext.Current.CancellationToken);
+        var result = await new ReserveInventoryUseCase(repository, TimeProvider.System).ExecuteAsync(input, TestContext.Current.CancellationToken);
         result.IsSuccess.ShouldBeTrue();
         return repository;
     }
@@ -150,7 +150,7 @@ public sealed class InventoryReservationIdempotencyTests
         repository.Seed(Guid.CreateVersion7(), productId, 5);
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        var useCase = new ReserveInventoryUseCase(repository);
+        var useCase = new ReserveInventoryUseCase(repository, TimeProvider.System);
 
         await Should.ThrowAsync<OperationCanceledException>(() =>
             useCase.ExecuteAsync(

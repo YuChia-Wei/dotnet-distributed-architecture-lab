@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using SaleOrders.Applications.UseCases;
 
 namespace SaleOrders.Applications;
@@ -15,6 +16,7 @@ public static class ServiceCollectionExtensions
     /// <returns>更新後的服務集合。</returns>
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
+        services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<IPlaceOrderUseCase, PlaceOrderUseCase>();
         services.AddScoped<ICancelOrderUseCase, CancelOrderUseCase>();
         services.AddScoped<IShipOrderUseCase, ShipOrderUseCase>();

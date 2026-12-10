@@ -1,9 +1,9 @@
 # Target-Selected On-Demand Mechanical Validation
 
-This directory is reference-only material. It is not an executable validation
-provider, package, project, or activation record. The framework ships no
-compilable analyzer or runtime-validation project and selects no .NET SDK on
-behalf of a target repository.
+This directory contains reference material. The framework ships templates
+and selects no .NET SDK on behalf of a target repository. To run the bounded
+aggregate clock example, follow the [analyzer project recipe](recipes/analyzer-project.md).
+Its local test project exists only after the reader copies the templates.
 
 ## Default State
 
@@ -46,8 +46,8 @@ selection; none is shipped here.
 | [`templates/minimal-diagnostic-analyzer.cs.template`](templates/minimal-diagnostic-analyzer.cs.template) | `reference-only` | A bounded target-owned analyzer starting point; it contains no selected diagnostic behavior. |
 | [`templates/minimal-diagnostic-analyzer-test.cs.template`](templates/minimal-diagnostic-analyzer-test.cs.template) | `reference-only` | A target-owned GWT test starting point with unresolved target test/harness choices. |
 | [`templates/code-fix-decision.md`](templates/code-fix-decision.md) | `reference-only` | Records a target decision to decline, defer, or implement any code fix; no fix is supplied here. |
-| [`diagnostic-mapping.yaml`](diagnostic-mapping.yaml) | `reference-only` | Preserves DBA1001-DBA1017 enforcement labels and semantic-source pointers; it does not prove an implementation. |
-| [`recipes/analyzer-project.md`](recipes/analyzer-project.md) | `reference-only` | Describes target-owned adoption from the templates without choosing provider delivery, SDK, Roslyn, or test versions. |
+| [`diagnostic-mapping.yaml`](diagnostic-mapping.yaml) | `reference-only` | Maps optional ArchPrecept 0.2.0 Entity diagnostics to the rules they partially check and identifies obligations for domain review. Earlier DBA labels remain reference material. |
+| [`recipes/analyzer-project.md`](recipes/analyzer-project.md) | `reference-only` | Runs an isolated aggregate clock example with explicit dependencies and describes how a target selects its own production analyzer and versions. |
 | [`recipes/analyzer-severity.editorconfig.snippet`](recipes/analyzer-severity.editorconfig.snippet) | `reference-only` | Preserves the former severity baseline as an editable target decision. |
 | [`recipes/projection-registration-test.md`](recipes/projection-registration-test.md) | `reference-only` | Preserves the marker-based EF model-registration test pattern without a framework runtime library. |
 

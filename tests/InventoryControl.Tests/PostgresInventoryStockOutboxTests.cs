@@ -70,7 +70,7 @@ public sealed class PostgresInventoryStockOutboxTests
 
     private static async Task<InventoryItem> GivenStock(InventoryPostgresDatabase database, int stock)
     {
-        var item = new InventoryItem(Guid.CreateVersion7(), stock);
+        var item = new InventoryItem(Guid.CreateVersion7(), stock, DateTimeOffset.UnixEpoch);
         await using var context = database.CreateContext();
         context.InventoryItems.Add(item);
         await context.SaveChangesAsync();
@@ -91,10 +91,11 @@ public sealed class PostgresInventoryStockOutboxTests
 
     private static async Task<Exception?> WhenIncreasingStock(InventoryDbContext context, InventoryItem item, int quantity, int expectedStock, Guid messageId, string partitionKey)
     {
-        item.IncreaseStock(quantity);
+        var occurredOn = DateTimeOffset.UnixEpoch;
+        item.IncreaseStock(quantity, occurredOn);
         var adapter = new PostgresInventoryStockOutbox(context, Substitute.For<IDomainEventDispatcher>());
         return await Record.ExceptionAsync(() => adapter.SaveAndStageAsync(item, expectedStock,
-            new InventoryOutboxMessage(new ProductStockIncreasedIntegrationEvent(item.Id, item.ProductId, quantity, item.Stock),
+            new InventoryOutboxMessage(new ProductStockIncreasedIntegrationEvent(item.Id, item.ProductId, quantity, item.Stock, occurredOn.UtcDateTime),
                 new IntegrationMessageDelivery(messageId, partitionKey)), CancellationToken.None));
     }
 

@@ -44,7 +44,10 @@ public interface ICancelOrderUseCase
 /// <summary>
 /// 取消訂單 use case 的預設實作。
 /// </summary>
-public class CancelOrderUseCase(IOrderDomainRepository repository, IOrderEventCommitter committer) : ICancelOrderUseCase
+public class CancelOrderUseCase(
+    IOrderDomainRepository repository,
+    IOrderEventCommitter committer,
+    TimeProvider clock) : ICancelOrderUseCase
 {
     /// <summary>
     /// 執行取消訂單流程。
@@ -55,14 +58,15 @@ public class CancelOrderUseCase(IOrderDomainRepository repository, IOrderEventCo
     {
         var order = await repository.FindByIdAsync(input.OrderId, cancellationToken) ?? throw new KeyNotFoundException($"Order {input.OrderId} not found");
 
-        if (!order.Cancel(input.Reason))
+        var occurredOn = clock.GetUtcNow();
+        if (!order.Cancel(input.Reason, occurredOn))
         {
             return;
         }
 
         await committer.CommitAsync(
             order,
-            [new OrderCancelled(order.Id, input.Reason)],
+            [new OrderCancelled(order.Id, input.Reason, occurredOn.UtcDateTime)],
             cancellationToken);
     }
 }

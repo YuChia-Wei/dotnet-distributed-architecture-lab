@@ -109,10 +109,8 @@ public interface IPurchaseCreationCommitter
 /// <summary>供應商狀態的本地條件式提交埠。</summary>
 public interface IPurchaseSubmissionCommitter
 {
-    /// <summary>提交已驗證的供應商結果，不覆寫已確定的相反結果。</summary>
-    Task<PurchaseOrder> ApplyOutcomeAsync(Guid id, SupplierOrderOutcome outcome, CancellationToken cancellationToken);
-    /// <summary>只將未確定的訂單標示為結果未知。</summary>
-    Task<PurchaseOrder> MarkUnknownAsync(Guid id, CancellationToken cancellationToken);
+    /// <summary>鎖定並載入目前聚合後執行供應商結果決策，提交該決策產生的狀態。</summary>
+    Task<PurchaseOrder> CommitAsync(Guid id, Action<PurchaseOrder> decide, CancellationToken cancellationToken);
 }
 
 /// <summary>收貨交易內的聚合決策與來源 outbox 提交結果。</summary>
@@ -155,13 +153,13 @@ public sealed class ListPurchasesUseCase(IPurchaseOrderQueries queries)
 
 /// <summary>保留本地冪等身分後送單的入站用例。</summary>
 public sealed class CreatePurchaseUseCase(IPurchaseCreationCommitter creation,
-    IPurchaseSubmissionCommitter submission, ISupplierGateway supplier)
+    IPurchaseSubmissionCommitter submission, ISupplierGateway supplier, TimeProvider clock)
     : IOperationUseCase<CreatePurchaseInput, CreatePurchaseOutput>
 {
     /// <inheritdoc />
     public async Task<CreatePurchaseOutput> ExecuteAsync(CreatePurchaseInput input, CancellationToken cancellationToken)
     {
-        var candidate = PurchaseOrder.Create(Guid.NewGuid(), input.Identity, DateTimeOffset.UtcNow);
+        var candidate = PurchaseOrder.Create(Guid.NewGuid(), input.Identity, clock.GetUtcNow());
         var persisted = await creation.CreateOrGetAsync(candidate, cancellationToken);
         persisted.Order.RequireIdentity(input.Identity);
         if (persisted.Order.State is not (PurchaseOrderState.PendingSubmission or PurchaseOrderState.SubmissionUnknown))
@@ -171,7 +169,9 @@ public sealed class CreatePurchaseUseCase(IPurchaseCreationCommitter creation,
         {
             // 供應商只收到原始 key；不在 HTTP 層自動重送 POST。
             var result = await supplier.SubmitAsync(input.Identity, cancellationToken);
-            var order = await submission.ApplyOutcomeAsync(persisted.Order.Id, result, CancellationToken.None);
+            var order = await submission.CommitAsync(persisted.Order.Id,
+                current => current.ApplySupplierOutcome(result.Accepted, result.SupplierOrderId, clock.GetUtcNow()),
+                CancellationToken.None);
             return new CreatePurchaseOutput(PurchaseOrderResponse.From(order), persisted.Created);
         }
         catch (SupplierGatewayException ex) when (ex.Code is "supplier_identity_conflict" or "supplier_business_rejection")
@@ -180,20 +180,22 @@ public sealed class CreatePurchaseUseCase(IPurchaseCreationCommitter creation,
         }
         catch (SupplierGatewayException)
         {
-            var order = await submission.MarkUnknownAsync(persisted.Order.Id, CancellationToken.None);
+            var order = await submission.CommitAsync(persisted.Order.Id, MarkUnknown, CancellationToken.None);
             return new CreatePurchaseOutput(PurchaseOrderResponse.From(order), persisted.Created);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            await submission.MarkUnknownAsync(persisted.Order.Id, CancellationToken.None);
+            await submission.CommitAsync(persisted.Order.Id, MarkUnknown, CancellationToken.None);
             throw;
         }
     }
+
+    private void MarkUnknown(PurchaseOrder current) => current.MarkUnknown(clock.GetUtcNow());
 }
 
 /// <summary>以原路徑查單並保留已確定結果的入站用例。</summary>
 public sealed class ReconcilePurchaseUseCase(IPurchaseOrderRepository repository,
-    IPurchaseSubmissionCommitter submission, ISupplierGateway supplier)
+    IPurchaseSubmissionCommitter submission, ISupplierGateway supplier, TimeProvider clock)
     : IOperationUseCase<ReconcilePurchaseInput, PurchaseOrderResponse>
 {
     /// <inheritdoc />
@@ -204,10 +206,15 @@ public sealed class ReconcilePurchaseUseCase(IPurchaseOrderRepository repository
         try
         {
             var found = await supplier.LookupAsync(order.Identity, cancellationToken);
-            if (found.Kind == SupplierLookupKind.Found && found.Outcome is not null)
-                return PurchaseOrderResponse.From(await submission.ApplyOutcomeAsync(order.Id, found.Outcome, cancellationToken));
+            if (found.Kind == SupplierLookupKind.Found && found.Outcome is { } outcome)
+            {
+                var updated = await submission.CommitAsync(order.Id,
+                    current => current.ApplySupplierOutcome(outcome.Accepted, outcome.SupplierOrderId, clock.GetUtcNow()),
+                    cancellationToken);
+                return PurchaseOrderResponse.From(updated);
+            }
             return PurchaseOrderResponse.From(order.State is PurchaseOrderState.PendingSubmission or PurchaseOrderState.SubmissionUnknown
-                ? await submission.MarkUnknownAsync(order.Id, cancellationToken) : order);
+                ? await submission.CommitAsync(order.Id, MarkUnknown, cancellationToken) : order);
         }
         catch (SupplierGatewayException ex) when (ex.Code == "supplier_identity_conflict" ||
             ex.Code == "supplier_invalid_response" &&
@@ -218,13 +225,15 @@ public sealed class ReconcilePurchaseUseCase(IPurchaseOrderRepository repository
         catch (SupplierGatewayException)
         {
             return PurchaseOrderResponse.From(order.State is PurchaseOrderState.PendingSubmission or PurchaseOrderState.SubmissionUnknown
-                ? await submission.MarkUnknownAsync(order.Id, CancellationToken.None) : order);
+                ? await submission.CommitAsync(order.Id, MarkUnknown, CancellationToken.None) : order);
         }
     }
+
+    private void MarkUnknown(PurchaseOrder current) => current.MarkUnknown(clock.GetUtcNow());
 }
 
 /// <summary>登錄實際收到的貨品並產生同交易來源事件。</summary>
-public sealed class ReceiveGoodsUseCase(IGoodsReceiptCommitter committer)
+public sealed class ReceiveGoodsUseCase(IGoodsReceiptCommitter committer, TimeProvider clock)
     : IOperationUseCase<ReceiveGoodsInput, ReceiveGoodsOutput>
 {
     /// <inheritdoc />
@@ -236,7 +245,7 @@ public sealed class ReceiveGoodsUseCase(IGoodsReceiptCommitter committer)
         {
             var prior = order.Receipts.FirstOrDefault(x => x.ReceiptId == input.ReceiptId);
             // PostgreSQL timestamptz stores microseconds; millisecond UTC precision preserves exact replay/event identity.
-            var receivedAt = DateTimeOffset.FromUnixTimeMilliseconds(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            var receivedAt = prior?.ReceivedAt ?? DateTimeOffset.FromUnixTimeMilliseconds(clock.GetUtcNow().ToUnixTimeMilliseconds());
             var receipt = order.Receive(input.ReceiptId, input.Quantity, receivedAt);
             return new ReceiptCommitResult(order, receipt, prior is null);
         }, cancellationToken);

@@ -19,7 +19,7 @@ executables, installation diagnostics and tool version/control guidance.
 | `aicf-class` | One class | C# item |
 | `aicf-interface` | One interface | C# item |
 | `aicf-domain-contract-tests` | xUnit reconstruction example with its own illustrative domain code | .NET 10 |
-| `aicf-ct005-contract-tests` | Five xUnit consumer cases against five exact ArchPrecept Contracts 0.1.0 packages | .NET 8 default or `--Framework net10.0` |
+| `aicf-ct005-contract-tests` | Five xUnit consumer cases against five exact ArchPrecept Contracts 0.2.0 packages | .NET 8 default or `--Framework net10.0` |
 
 `aicf-usecase` emits a fixed interface/implementation/input/output structure.
 It does not read an arbitrary existing interface or derive business behavior
@@ -46,7 +46,7 @@ the reference feature.
 The API starters and package-free domain contract example target `net10.0`.
 Item templates emit C# without selecting a project TFM. The optional CT-005
 example targets `net8.0` by default or `net10.0` when selected. It restores the
-five published ArchPrecept Contracts at exact version `[0.1.0]`; see the
+five published ArchPrecept Contracts at exact version `[0.2.0]`; see the
 [consumer commands and migration](../../testing/domain-contract-examples.md).
 
 Register either an extracted template directory or the packaged `.nupkg` as

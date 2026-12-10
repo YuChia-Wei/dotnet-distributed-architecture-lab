@@ -5,7 +5,7 @@ description: "Explore, design or review a bounded domain model using business la
 
 # domain-model-designer
 
-Claude entry for `domain-model-designer@0.1.14`: read [the installed skill](../../../.ai/core/skills/domain-model-designer/SKILL.md).
+Claude entry for `domain-model-designer@0.1.17`: read [the installed skill](../../../.ai/core/skills/domain-model-designer/SKILL.md).
 Resolve its [metadata](../../../.ai/core/skills/domain-model-designer/skill-package.yaml) with the installed skill directory
 as the explicit `package_root`.
 

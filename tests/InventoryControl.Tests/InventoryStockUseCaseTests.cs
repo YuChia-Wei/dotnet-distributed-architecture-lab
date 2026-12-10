@@ -12,16 +12,42 @@ namespace InventoryControl.Tests;
 /// <summary>Broker-free GWT coverage for high-risk Inventory mutations.</summary>
 public sealed class InventoryStockUseCaseTests
 {
+    private static readonly DateTimeOffset OccurredOn = new(2025, 8, 23, 12, 10, 30, TimeSpan.Zero);
+    private readonly TimeProvider clock = Substitute.For<TimeProvider>();
+
+    public InventoryStockUseCaseTests()
+    {
+        clock.GetUtcNow().Returns(OccurredOn);
+    }
+
+    [Fact]
+    public async Task given_a_new_product_when_stock_is_initialized_then_its_uuid_encodes_the_operation_time()
+    {
+        var productId = Guid.NewGuid();
+        var (repository, queries) = RepositoriesReturning(productId, null);
+        var useCase = new InitProductStockUseCase(repository, queries, clock);
+        var ct = TestContext.Current.CancellationToken;
+        // RFC 9562 encodes the Unix millisecond timestamp in the first 48 bits of a UUIDv7.
+        var expectedPrefix = OccurredOn.ToUnixTimeMilliseconds().ToString("x12", System.Globalization.CultureInfo.InvariantCulture);
+
+        var result = await useCase.ExecuteAsync(new InitProductStockInput(productId, 8), ct);
+
+        Assert.True(result.IsSuccess);
+        await repository.Received(1).SaveAsync(Arg.Is<InventoryItem>(item =>
+            item.Id.Version == 7 && item.Id.ToString("N").StartsWith(expectedPrefix, StringComparison.Ordinal)), ct);
+        clock.Received(1).GetUtcNow();
+    }
+
     /// <summary>Available stock is persisted and announced after a successful decrease.</summary>
     [Fact]
     public async Task given_sufficient_stock_when_stock_is_decreased_then_state_and_event_are_staged()
     {
         // Given
         var productId = Guid.CreateVersion7();
-        var item = new InventoryItem(productId, 10);
+        var item = new InventoryItem(productId, 10, OccurredOn);
         var (repository, queries) = RepositoriesReturning(productId, item);
         var outbox = OutboxAcceptingMessages();
-        var useCase = new DecreaseStockUseCase(repository, queries, outbox);
+        var useCase = new DecreaseStockUseCase(repository, queries, outbox, clock);
 
         // When
         var result = await useCase.ExecuteAsync(new DecreaseStockInput(productId, 4), CancellationToken.None);
@@ -31,6 +57,8 @@ public sealed class InventoryStockUseCaseTests
         result.Value.ShouldNotBeNull();
         result.Value.CurrentStock.ShouldBe(6);
         item.Stock.ShouldBe(6);
+        Assert.Single(item.DomainEvents).OccurredOn.ShouldBe(OccurredOn.UtcDateTime);
+        clock.Received(1).GetUtcNow();
         await outbox.Received(1).SaveAndStageAsync(
             item,
             10,
@@ -44,10 +72,10 @@ public sealed class InventoryStockUseCaseTests
     {
         // Given
         var productId = Guid.CreateVersion7();
-        var item = new InventoryItem(productId, 2);
+        var item = new InventoryItem(productId, 2, OccurredOn);
         var (repository, queries) = RepositoriesReturning(productId, item);
         var outbox = Substitute.For<IInventoryStockOutbox>();
-        var useCase = new DecreaseStockUseCase(repository, queries, outbox);
+        var useCase = new DecreaseStockUseCase(repository, queries, outbox, clock);
 
         // When
         var result = await useCase.ExecuteAsync(new DecreaseStockInput(productId, 3), CancellationToken.None);
@@ -68,7 +96,7 @@ public sealed class InventoryStockUseCaseTests
         var productId = Guid.CreateVersion7();
         var (repository, queries) = RepositoriesReturning(productId, null);
         var outbox = Substitute.For<IInventoryStockOutbox>();
-        var useCase = new DecreaseStockUseCase(repository, queries, outbox);
+        var useCase = new DecreaseStockUseCase(repository, queries, outbox, clock);
 
         // When
         var result = await useCase.ExecuteAsync(new DecreaseStockInput(productId, 1), CancellationToken.None);
@@ -85,10 +113,10 @@ public sealed class InventoryStockUseCaseTests
     {
         // Given
         var productId = Guid.CreateVersion7();
-        var item = new InventoryItem(productId, 5);
+        var item = new InventoryItem(productId, 5, OccurredOn);
         var (repository, queries) = RepositoriesReturning(productId, item);
         var outbox = OutboxAcceptingMessages();
-        var useCase = new IncreaseStockUseCase(repository, queries, outbox);
+        var useCase = new IncreaseStockUseCase(repository, queries, outbox, clock);
 
         // When
         var result = await useCase.ExecuteAsync(new IncreaseStockInput(productId, 4), CancellationToken.None);
@@ -96,6 +124,8 @@ public sealed class InventoryStockUseCaseTests
         // Then
         result.IsSuccess.ShouldBeTrue();
         result.Value!.CurrentStock.ShouldBe(9);
+        Assert.Single(item.DomainEvents).OccurredOn.ShouldBe(OccurredOn.UtcDateTime);
+        clock.Received(1).GetUtcNow();
         await outbox.Received(1).SaveAndStageAsync(
             item,
             5,
@@ -109,10 +139,10 @@ public sealed class InventoryStockUseCaseTests
     {
         // Given
         var productId = Guid.CreateVersion7();
-        var item = new InventoryItem(productId, 5);
+        var item = new InventoryItem(productId, 5, OccurredOn);
         var (repository, queries) = RepositoriesReturning(productId, item);
         var outbox = OutboxAcceptingMessages();
-        var useCase = new RestockUseCase(repository, queries, outbox);
+        var useCase = new RestockUseCase(repository, queries, outbox, clock);
 
         // When
         var result = await useCase.ExecuteAsync(new RestockInput(productId, 2), CancellationToken.None);
@@ -120,6 +150,8 @@ public sealed class InventoryStockUseCaseTests
         // Then
         var stockReturned = Assert.Single(item.DomainEvents);
         Assert.Equal(DateTimeKind.Utc, stockReturned.OccurredOn.Kind);
+        stockReturned.OccurredOn.ShouldBe(OccurredOn.UtcDateTime);
+        clock.Received(1).GetUtcNow();
         result.IsSuccess.ShouldBeTrue();
         result.Value!.CurrentStock.ShouldBe(7);
         await outbox.Received(1).SaveAndStageAsync(
@@ -162,6 +194,7 @@ public sealed class InventoryStockUseCaseTests
                decreased.ProductId == productId &&
                decreased.DecreasedQuantity == quantity &&
                decreased.CurrentStock == currentStock &&
+               message.IntegrationEvent.OccurredOn == OccurredOn.UtcDateTime &&
                message.Delivery.MessageId != Guid.Empty &&
                message.Delivery.PartitionKey == productId.ToString("N");
     }
@@ -176,6 +209,7 @@ public sealed class InventoryStockUseCaseTests
         return increased?.ProductId == productId &&
                increased.IncreasedQuantity == quantity &&
                increased.CurrentStock == currentStock &&
+               message.IntegrationEvent.OccurredOn == OccurredOn.UtcDateTime &&
                message.Delivery.MessageId != Guid.Empty &&
                message.Delivery.PartitionKey == productId.ToString("N");
     }
@@ -190,6 +224,7 @@ public sealed class InventoryStockUseCaseTests
         return returned?.ProductId == productId &&
                returned.ReturnedQuantity == quantity &&
                returned.CurrentStock == currentStock &&
+               message.IntegrationEvent.OccurredOn == OccurredOn.UtcDateTime &&
                message.Delivery.MessageId != Guid.Empty &&
                message.Delivery.PartitionKey == productId.ToString("N");
     }

@@ -42,12 +42,6 @@ internal sealed class SqlitePurchaseStore : IDisposable, IPurchaseCreationCommit
         return Task.FromResult(Read(id));
     }
 
-    public Task<PurchaseOrder> ApplyOutcomeAsync(Guid id, SupplierOrderOutcome outcome, CancellationToken cancellationToken) =>
-        Change(id, order => order.ApplySupplierOutcome(outcome.Accepted, outcome.SupplierOrderId, DateTimeOffset.UtcNow), cancellationToken);
-
-    public Task<PurchaseOrder> MarkUnknownAsync(Guid id, CancellationToken cancellationToken) =>
-        Change(id, order => order.MarkUnknown(DateTimeOffset.UtcNow), cancellationToken);
-
     public Task<ReceiptCommitResult> CommitAsync(Guid purchaseOrderId, Guid receiptId,
         Func<PurchaseOrder, ReceiptCommitResult> decide, CancellationToken cancellationToken)
     {
@@ -75,12 +69,12 @@ internal sealed class SqlitePurchaseStore : IDisposable, IPurchaseCreationCommit
     public string[] ReadReceiptMessages() =>
         db.Query<string>("SELECT payload FROM receipts ORDER BY rowid").ToArray();
 
-    private Task<PurchaseOrder> Change(Guid id, Action<PurchaseOrder> change, CancellationToken cancellationToken)
+    public Task<PurchaseOrder> CommitAsync(Guid id, Action<PurchaseOrder> decide, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         using var transaction = db.BeginTransaction();
         var order = Read(id, transaction) ?? throw Missing();
-        change(order);
+        decide(order);
         Save(order, transaction);
         transaction.Commit();
         return Task.FromResult(order);

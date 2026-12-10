@@ -33,7 +33,7 @@ internal sealed class ProcurementFlow : IDisposable
         var clients = Substitute.For<IHttpClientFactory>();
         clients.CreateClient("supplier-direct").Returns(http);
         gateway = new HttpSupplierGateway(clients);
-        applyReceipt = new ApplyGoodsReceiptUseCase(new PostgresInventoryGoodsReceiptStore(inventory, Substitute.For<IDomainEventDispatcher>()));
+        applyReceipt = new ApplyGoodsReceiptUseCase(new PostgresInventoryGoodsReceiptStore(inventory, Substitute.For<IDomainEventDispatcher>()), TimeProvider.System);
     }
 
     public Guid ClientRequestId { get; } = Guid.NewGuid();
@@ -44,14 +44,14 @@ internal sealed class ProcurementFlow : IDisposable
         new QuoteSupplierUseCase(gateway).ExecuteAsync(new QuoteSupplierInput("direct", "REAL-001"), ct);
 
     public Task<CreatePurchaseOutput> CreateAsync(SupplierQuoteResponse quote, int quantity, CancellationToken ct = default) =>
-        new CreatePurchaseUseCase(purchases, purchases, gateway).ExecuteAsync(new CreatePurchaseInput(
+        new CreatePurchaseUseCase(purchases, purchases, gateway, TimeProvider.System).ExecuteAsync(new CreatePurchaseInput(
             new PurchaseIdentity(ClientRequestId, productId, quote.Sku, quantity, quote.UnitPrice, quote.Currency, "direct")), ct);
 
     public Task<PurchaseOrderResponse> ReconcileAsync(Guid purchaseOrderId, CancellationToken ct = default) =>
-        new ReconcilePurchaseUseCase(purchases, purchases, gateway).ExecuteAsync(new ReconcilePurchaseInput(purchaseOrderId), ct);
+        new ReconcilePurchaseUseCase(purchases, purchases, gateway, TimeProvider.System).ExecuteAsync(new ReconcilePurchaseInput(purchaseOrderId), ct);
 
     public Task<ReceiveGoodsOutput> ReceiveAsync(Guid purchaseOrderId, Guid receiptId, int quantity, CancellationToken ct = default) =>
-        new ReceiveGoodsUseCase(purchases).ExecuteAsync(new ReceiveGoodsInput(purchaseOrderId, receiptId, quantity), ct);
+        new ReceiveGoodsUseCase(purchases, TimeProvider.System).ExecuteAsync(new ReceiveGoodsInput(purchaseOrderId, receiptId, quantity), ct);
 
     public Task<PurchaseOrder?> ReloadAsync(Guid purchaseOrderId, CancellationToken ct = default) =>
         purchases.FindByIdAsync(purchaseOrderId, ct);

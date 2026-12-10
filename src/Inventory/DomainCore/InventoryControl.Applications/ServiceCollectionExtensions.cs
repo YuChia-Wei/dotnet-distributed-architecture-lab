@@ -2,6 +2,7 @@ using InventoryControl.Applications.UseCases;
 using InventoryControl.Applications.Reservations;
 using InventoryControl.Applications.Receipts;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace InventoryControl.Applications;
 
@@ -17,6 +18,7 @@ public static class ServiceCollectionExtensions
     /// <returns>更新後的服務集合。</returns>
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
+        services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<IDecreaseStockUseCase, DecreaseStockUseCase>();
         services.AddScoped<IIncreaseStockUseCase, IncreaseStockUseCase>();
         services.AddScoped<IInitProductStockUseCase, InitProductStockUseCase>();

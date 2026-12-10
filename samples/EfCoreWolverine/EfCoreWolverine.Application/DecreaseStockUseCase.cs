@@ -11,7 +11,8 @@ namespace EfCoreWolverine.Application;
 /// </summary>
 public sealed class DecreaseStockUseCase(
     IAggregateRepository<InventoryItem, Guid> repository,
-    IStockEventPublisher publisher) : IDecreaseStockUseCase
+    IStockEventPublisher publisher,
+    TimeProvider clock) : IDecreaseStockUseCase
 {
     public async Task<DecreaseStockOutput> ExecuteAsync(
         DecreaseStockInput input,
@@ -31,7 +32,7 @@ public sealed class DecreaseStockUseCase(
             return new DecreaseStockOutput(false, null, "InventoryItemNotFound");
         }
 
-        var result = inventoryItem.DecreaseStock(input.Quantity);
+        var result = inventoryItem.DecreaseStock(input.Quantity, clock.GetUtcNow());
         if (!result.IsSuccess)
         {
             return new DecreaseStockOutput(false, inventoryItem.Stock, result.ErrorCode);

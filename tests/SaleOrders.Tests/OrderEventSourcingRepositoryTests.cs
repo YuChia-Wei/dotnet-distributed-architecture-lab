@@ -59,12 +59,13 @@ public sealed class OrderEventSourcingRepositoryTests
             Assert.Empty(order.DomainEvents);
 
             // When both writers submit a shipment, the first append advances the stream.
-            Assert.True(order.Ship("carrier accepted"));
+            var shippedAt = new DateTimeOffset(2025, 4, 5, 9, 15, 0, TimeSpan.Zero);
+            Assert.True(order.Ship("carrier accepted", shippedAt));
             var shipped = Assert.IsType<OrderShippedDomainEvent>(Assert.Single(order.DomainEvents));
             var notification = new OrderShipped(OrderId, shipped.Reason, shipped.OccurredOn);
             await committer.CommitAsync(order, [notification], cancellationToken);
 
-            Assert.True(stale.Ship("stale attempt"));
+            Assert.True(stale.Ship("stale attempt", shippedAt.AddMinutes(1)));
             var rejected = Assert.Single(stale.DomainEvents);
             // Then the stale append is rejected and only the first shipment is persisted and dispatched.
             await Assert.ThrowsAsync<DBConcurrencyException>(() =>
@@ -85,7 +86,7 @@ public sealed class OrderEventSourcingRepositoryTests
             Assert.Equal(shipped.EventId, json.RootElement.GetProperty("EventId").GetGuid());
             Assert.Equal(OrderId, json.RootElement.GetProperty("OrderId").GetGuid());
             Assert.Equal("carrier accepted", json.RootElement.GetProperty("Reason").GetString());
-            Assert.Equal(shipped.OccurredOn, json.RootElement.GetProperty("OccurredOn").GetDateTime());
+            Assert.Equal(shippedAt.UtcDateTime, json.RootElement.GetProperty("OccurredOn").GetDateTime());
             Assert.Equal("OrderShipped", await db.QuerySingleAsync<string>(Sql(
                 "SELECT MessageType FROM OrderIntegrationOutbox WHERE AggregateId = @OrderId", new { OrderId })));
 

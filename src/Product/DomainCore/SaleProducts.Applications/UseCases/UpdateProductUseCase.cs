@@ -60,7 +60,7 @@ public interface IUpdateProductUseCase
 /// <summary>
 /// 更新產品 use case 的預設實作。
 /// </summary>
-public sealed class UpdateProductUseCase(IAggregateRepository<Product, Guid> repository) : IUpdateProductUseCase
+public sealed class UpdateProductUseCase(IAggregateRepository<Product, Guid> repository, TimeProvider clock) : IUpdateProductUseCase
 {
     /// <summary>
     /// 執行更新產品流程。
@@ -75,7 +75,7 @@ public sealed class UpdateProductUseCase(IAggregateRepository<Product, Guid> rep
             throw new KeyNotFoundException($"Product with ID {input.Id} not found.");
         }
 
-        product.Update(input.Name, input.Description, input.Price);
+        product.Update(input.Name, input.Description, input.Price, clock.GetUtcNow());
         await repository.SaveAsync(product, cancellationToken);
     }
 }

@@ -1,6 +1,6 @@
 metadata_version: 4
 id: slice-implementer
-version: 0.2.21
+version: 0.2.23
 delivery_status: implemented
 entrypoint: SKILL.md
 dependencies:
@@ -59,7 +59,7 @@ knowledge_consumption:
   on_missing: unavailable
 - id: dotnet-implementation
   package: dotnet
-  version: 0.3.7
+  version: 0.3.9
   operations:
   - implement
   resources:

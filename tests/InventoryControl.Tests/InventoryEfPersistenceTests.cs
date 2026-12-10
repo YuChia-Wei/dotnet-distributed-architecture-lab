@@ -159,7 +159,7 @@ public sealed class InventoryEfPersistenceTests
         context.ChangeTracker.Entries().ShouldBeEmpty();
     }
 
-    private static InventoryItem GivenNewItem(int stock) => new(Guid.CreateVersion7(), stock);
+    private static InventoryItem GivenNewItem(int stock) => new(Guid.CreateVersion7(), stock, DateTimeOffset.UnixEpoch);
 
     private static async Task WhenSavingItem(InventoryPostgresDatabase database, InventoryItem item)
     {

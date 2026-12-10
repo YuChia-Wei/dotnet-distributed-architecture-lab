@@ -24,7 +24,7 @@ See [Task.WhenAll / two external-event handlers](.dev/operations/consumer-parall
 
 Inventory uses **EF Core**, while Products, Orders, and Procurement use **Dapper** as contrasting persistence examples. Existing Inventory tables, reservation idempotency and source-outbox transactions remain compatible. See the [Inventory EF Core guide](.dev/operations/inventory-efcore.md).
 
-The four business contexts use ArchPrecept `0.1.0` from nuget.org. Products and Inventory use its aggregate and domain-event contracts, Procurement uses its aggregate identity and value-object interfaces, and Orders uses event sourcing and confirms the stream version after the PostgreSQL commit. Cross-context messages and publishers use the messaging contracts. Run `dotnet build MQArchLab.slnx -c Release` to check the production architecture rules. [Architecture and analyzer configuration](.dev/ARCHITECTURE.md) · [Database tests](tests/README.md)
+The four business contexts use ArchPrecept `0.2.0` from nuget.org. Products and Inventory use its aggregate and domain-event contracts, Procurement uses its aggregate identity and value-object interfaces, and Orders uses event sourcing and confirms the stream version after the PostgreSQL commit. Cross-context messages and publishers use the messaging contracts. Run `dotnet build MQArchLab.slnx -c Release` to check the production architecture rules. [Architecture and analyzer configuration](.dev/ARCHITECTURE.md) · [Database tests](tests/README.md)
 
 The [EF Core + Wolverine transaction sample](samples/EfCoreWolverine/README.md) demonstrates an aggregate repository, use case, native inbox/outbox, and shared transaction, with dedicated PostgreSQL/Kafka setup and run commands.
 
@@ -182,7 +182,7 @@ The four business APIs use `/api/products`, `/api/orders`, `/api/inventory`, and
 - [.dev/requirement/distributed-commerce-bounded-context-overview.md](.dev/requirement/distributed-commerce-bounded-context-overview.md): bounded-context requirement baseline
 - [.dev/specs/INDEX.MD](.dev/specs/INDEX.MD): domain and test specs
 - [Commerce operation dependency tests](.dev/specs/tests/cross-domain/commerce-operation-dependencies.test-spec.md) cover order fulfillment, purchase receipts and observable failures across services.
-- [ArchPrecept 0.1.0 usage](.dev/guides/archprecept.md) describes the contracts in each layer, analyzer configuration and verification commands.
+- [ArchPrecept usage](.dev/guides/archprecept.md) describes the contracts in each layer, analyzer configuration and verification commands.
 - [Procurement specifications](.dev/specs/domains/procurement/README.md) / [test specifications](.dev/specs/tests/procurement/README.md): purchase state, API, supplier and receipt integration contracts
 - [.dev/specs/current-system-extension.md](.dev/specs/current-system-extension.md): current additions beyond the earlier three-context reconstruction baseline
 - [.dev/operations/context-map.md](.dev/operations/context-map.md): context relationships
@@ -194,7 +194,7 @@ The four business APIs use `/api/products`, `/api/orders`, `/api/inventory`, and
 
 - `AGENTS.md`: canonical agent collaboration guide
 - `.ai/INDEX.MD`: AI package and knowledge index
-- [.ai/project/installation.json](.ai/project/installation.json): AICF 0.24.0 package selection and knowledge bindings
+- [.ai/project/installation.json](.ai/project/installation.json): AICF 0.24.2 package selection and knowledge bindings
 - [.ai/framework.lock](.ai/framework.lock): installer-generated inventory of installed resources
 - `.dev/ai-context/TARGET-ENGINEERING-RULES.md`: retained target rules and customizations
 - [.agents/skills/](.agents/skills/) and [.claude/skills/](.claude/skills/): actual runtime entries to use according to the saved installation selection

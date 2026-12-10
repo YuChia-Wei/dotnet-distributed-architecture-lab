@@ -7,8 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="ArchPrecept.Contracts.Application.Messaging" Version="[0.1.0]" />
-    <PackageReference Include="ArchPrecept.Contracts.Messaging" Version="[0.1.0]" />
+    <PackageReference Include="ArchPrecept.Contracts.Application.Messaging" Version="[0.2.0]" />
+    <PackageReference Include="ArchPrecept.Contracts.Messaging" Version="[0.2.0]" />
     <PackageReference Include="Dapper" Version="2.1.79" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.12" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12" />
@@ -21,7 +21,7 @@
     <ProjectReference Include="..\SaleProducts.Applications\SaleProducts.Applications.csproj" />
     <ProjectReference Include="..\SaleProducts.Domains\SaleProducts.Domains.csproj" />
     <ProjectReference Include="..\..\..\BC-Contracts\Lab.BoundedContextContracts.Orders\Lab.BoundedContextContracts.Orders.csproj" />
-    <PackageReference Include="ArchPrecept.Contracts.Application" Version="[0.1.0]" />
+    <PackageReference Include="ArchPrecept.Contracts.Application" Version="[0.2.0]" />
   </ItemGroup>
 
 </Project>

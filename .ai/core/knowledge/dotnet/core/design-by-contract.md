@@ -18,6 +18,20 @@ that failed construction or transitions expose no usable invalid state.
 - An invariant must hold for every externally observable valid Aggregate or
   Entity state.
 
+Commands enforce their own preconditions on every entry path. A caller may use
+`Can*`/`Is*`/`Has*` for feedback, but that answer is not authorization to skip the
+command's checks. Reuse the same domain predicate rather than maintaining a
+different caller-side rule. A command valid from every state needs an explicit
+business justification, not an arbitrary guard merely to look validated.
+
+Validate all inputs, required loaded state, child-local rules and aggregate-wide
+conditions before committing mutation. A rejected command preserves all root
+and child state and the entire pending-event collection. Checking after changing
+one child is insufficient when a later child can reject. Prepare and validate a
+candidate change, or use another verified atomic mechanism when checks cannot
+all precede mutation. A postcondition exception does not roll back state/events;
+do not catch it and continue saving a partially changed aggregate.
+
 ## Implementation Boundary
 
 A target may implement these semantics with:
@@ -34,7 +48,7 @@ type, or production enable/disable switch.
 ## Required Behavior
 
 1. Preconditions execute before state mutation.
-2. A failed precondition leaves the modeled state unchanged.
+2. A rejected operation leaves modeled root/child state and pending events unchanged.
 3. Postconditions execute only after the operation has produced its candidate
    result/state.
 4. Event-sourced postconditions may inspect the last pending event but must not
@@ -46,11 +60,11 @@ type, or production enable/disable switch.
 ## Illustrative Shape
 
 ```csharp
-public void Rename(ProductName newName)
+public void Rename(ProductName newName, DateTimeOffset occurredOn)
 {
     ArgumentNullException.ThrowIfNull(newName); // precondition
 
-    Apply(new ProductRenamed(Id, newName, DateTimeOffset.UtcNow));
+    Apply(new ProductRenamed(Id, newName, occurredOn));
 
     // Optional runtime postcondition helper; the semantic check is required,
     // but this helper name is not canonical framework API.

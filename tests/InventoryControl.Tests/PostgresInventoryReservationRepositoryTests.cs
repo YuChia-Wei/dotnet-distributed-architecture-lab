@@ -88,7 +88,7 @@ public sealed class PostgresInventoryReservationRepositoryTests
 
     private static async Task<InventoryItem> GivenStock(InventoryPostgresDatabase database, int stock)
     {
-        var item = new InventoryItem(Guid.CreateVersion7(), stock);
+        var item = new InventoryItem(Guid.CreateVersion7(), stock, DateTimeOffset.UnixEpoch);
         await using var context = database.CreateContext();
         context.InventoryItems.Add(item);
         await context.SaveChangesAsync();
@@ -121,7 +121,7 @@ public sealed class PostgresInventoryReservationRepositoryTests
     }
 
     private static Task<ReserveInventoryOutput> WhenReserving(InventoryDbContext context, Guid operationId, Guid productId, int quantity)
-        => new ReserveInventoryUseCase(new PostgresInventoryReservationRepository(context))
+        => new ReserveInventoryUseCase(new PostgresInventoryReservationRepository(context), TimeProvider.System)
             .ExecuteAsync(new ReserveInventoryInput(operationId, productId, quantity), CancellationToken.None);
 
     private static async Task<Exception?> WhenStagingInvalidReservation(InventoryDbContext context, Guid operationId, Guid productId, int quantity)

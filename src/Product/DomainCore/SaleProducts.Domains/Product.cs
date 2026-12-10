@@ -13,34 +13,34 @@ public class Product : AggregateRoot<Guid>
     /// </summary>
     private Product() { }
 
-    public Product(string name, string description, decimal price)
+    public Product(string name, string description, decimal price, DateTimeOffset occurredOn)
     {
         ValidateProductData(name, description, price);
-        this.Id = Guid.CreateVersion7();
+        this.Id = Guid.CreateVersion7(occurredOn);
         this.Name = name;
         this.Description = description;
         this.Price = price;
 
-        this.AddDomainEvent(new ProductCreated(this.Id, this.Name, this.Price, DateTime.UtcNow));
+        this.AddDomainEvent(new ProductCreated(this.Id, this.Name, this.Price, occurredOn.UtcDateTime));
     }
 
     public string Name { get; private set; }
     public string Description { get; private set; }
     public decimal Price { get; private set; }
 
-    public void Delete()
+    public void Delete(DateTimeOffset occurredOn)
     {
-        this.AddDomainEvent(new ProductDeleted(this.Id, DateTime.UtcNow));
+        this.AddDomainEvent(new ProductDeleted(this.Id, occurredOn.UtcDateTime));
     }
 
-    public void Update(string name, string description, decimal price)
+    public void Update(string name, string description, decimal price, DateTimeOffset occurredOn)
     {
         ValidateProductData(name, description, price);
         this.Name = name;
         this.Description = description;
         this.Price = price;
 
-        this.AddDomainEvent(new ProductUpdated(this.Id, this.Name, this.Description, this.Price, DateTime.UtcNow));
+        this.AddDomainEvent(new ProductUpdated(this.Id, this.Name, this.Description, this.Price, occurredOn.UtcDateTime));
     }
 
     private static void ValidateProductData(string name, string description, decimal price)

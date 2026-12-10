@@ -56,7 +56,8 @@ public interface IIncreaseStockUseCase
 public class IncreaseStockUseCase(
     IInventoryItemDomainRepository repository,
     IInventoryItemQueryRepository queries,
-    IInventoryStockOutbox outbox) : IIncreaseStockUseCase
+    IInventoryStockOutbox outbox,
+    TimeProvider clock) : IIncreaseStockUseCase
 {
     /// <summary>
     /// 執行增加庫存 use case。
@@ -78,7 +79,8 @@ public class IncreaseStockUseCase(
         }
 
         var expectedStock = inventoryItem.Stock;
-        var stockResult = inventoryItem.IncreaseStock(input.Quantity);
+        var occurredOn = clock.GetUtcNow();
+        var stockResult = inventoryItem.IncreaseStock(input.Quantity, occurredOn);
 
         if (!stockResult.IsSuccess)
         {
@@ -93,7 +95,8 @@ public class IncreaseStockUseCase(
                     inventoryItem.Id,
                     input.ProductId,
                     input.Quantity,
-                    inventoryItem.Stock),
+                    inventoryItem.Stock,
+                    occurredOn.UtcDateTime),
                 new IntegrationMessageDelivery(Guid.CreateVersion7(), input.ProductId.ToString("N"))),
             cancellationToken);
 

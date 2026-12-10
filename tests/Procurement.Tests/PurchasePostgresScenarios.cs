@@ -101,13 +101,13 @@ public sealed class PurchasePostgresScenarios
         var created = await store.CreateOrGetAsync(PurchaseOrder.Create(orderId, identity, DateTimeOffset.UtcNow),
             CancellationToken.None);
         Assert.True(created.Created);
-        return await store.ApplyOutcomeAsync(created.Order.Id,
-            new SupplierOrderOutcome(true, "vendor-pg"), CancellationToken.None);
+        return await store.CommitAsync(created.Order.Id,
+            order => order.ApplySupplierOutcome(true, "vendor-pg", created.Order.CreatedAt), CancellationToken.None);
     }
 
     private static ValueTask<Exception?> WhenCreatingChangedPurchase(PostgresPurchaseStore store,
         ISupplierGateway supplier, PurchaseIdentity changed) => Record.ExceptionAsync(() =>
-        new CreatePurchaseUseCase(store, store, supplier).ExecuteAsync(
+        new CreatePurchaseUseCase(store, store, supplier, TimeProvider.System).ExecuteAsync(
             new CreatePurchaseInput(changed), CancellationToken.None));
 
     private static async Task ThenOriginalRemainsAndSupplierWasNotCalled(NpgsqlDataSource dataSource,

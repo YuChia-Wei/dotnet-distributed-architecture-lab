@@ -16,6 +16,7 @@ public interface IInventoryGoodsReceiptStore : IInventoryOutboxPort
     /// <summary>套用收貨並保存對外事件；相同收貨重播只回傳原結果。</summary>
     Task<ApplyGoodsReceiptOutput> ApplyAndStageAsync(
         ApplyGoodsReceiptInput input,
+        DateTimeOffset occurredOn,
         Func<ApplyGoodsReceiptOutput, InventoryOutboxMessage> successfulMessageFactory,
         CancellationToken cancellationToken);
 }
@@ -28,7 +29,7 @@ public interface IApplyGoodsReceiptUseCase
 }
 
 /// <summary>驗證收貨內容並建立庫存增加事件的預設實作。</summary>
-public sealed class ApplyGoodsReceiptUseCase(IInventoryGoodsReceiptStore store) : IApplyGoodsReceiptUseCase
+public sealed class ApplyGoodsReceiptUseCase(IInventoryGoodsReceiptStore store, TimeProvider clock) : IApplyGoodsReceiptUseCase
 {
     /// <summary>以固定收貨識別提交入庫要求。</summary>
     public Task<ApplyGoodsReceiptOutput> ExecuteAsync(ApplyGoodsReceiptInput input, CancellationToken cancellationToken)
@@ -44,14 +45,17 @@ public sealed class ApplyGoodsReceiptUseCase(IInventoryGoodsReceiptStore store) 
             throw new InventoryGoodsReceiptException("ReceiptQuantityMustBePositive");
         }
 
+        var occurredOn = clock.GetUtcNow();
         return store.ApplyAndStageAsync(
             input,
+            occurredOn,
             outcome => new InventoryOutboxMessage(
                 new ProductStockIncreasedIntegrationEvent(
                     outcome.InventoryItemId,
                     input.ProductId,
                     input.Quantity,
-                    outcome.ResultingStock),
+                    outcome.ResultingStock,
+                    occurredOn.UtcDateTime),
                 new IntegrationMessageDelivery(input.ReceiptId, input.ProductId.ToString("N"))),
             cancellationToken);
     }

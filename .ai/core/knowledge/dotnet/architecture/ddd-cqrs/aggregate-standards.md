@@ -134,20 +134,26 @@ when the command contract calls for them. For an idempotent no-op that promises
 no changes, verify that state and pending events remain unchanged. A state-based
 Aggregate can satisfy a command contract without emitting an event.
 
+The command validates itself even when a caller already asked `Can*`/`Is*`.
+Use [CONTRACT-SEMANTICS-001](../../core/design-by-contract.md#contract-categories)
+for self-validating commands, checks before mutation and refusal preserving all
+root/child state and pending events. A postcondition assertion is not rollback.
+
 Use the target's accepted contract mechanism. When the target intentionally
 omits runtime postcondition checks, verify the same promises in focused Domain
 tests.
 
 ```csharp
 // Example: optional runtime checks for an event-sourced command
-public void CreateTask(TaskId taskId, string name, int? estimatedHours, string creatorId)
+public void CreateTask(TaskId taskId, string name, int? estimatedHours, string creatorId,
+    DateTimeOffset occurredOn)
 {
     // Preconditions
     ArgumentNullException.ThrowIfNull(taskId);
     ArgumentException.ThrowIfNullOrEmpty(name);
 
     // Apply domain event
-    Apply(new TaskCreated(Id, taskId, name, estimatedHours, creatorId, DateProvider.Now()));
+    Apply(new TaskCreated(Id, taskId, name, estimatedHours, creatorId, occurredOn));
 
     // Postconditions: verify business state
     var createdTask = _tasks.FirstOrDefault(t => t.Id.Equals(taskId));
@@ -182,6 +188,91 @@ public void CreateTask(TaskId taskId, string name, int? estimatedHours, string c
 ---
 
 ## 🎯 Aggregate Root Design Principles
+
+### Controlled mutation
+
+Rule ID: `AGGREGATE-MUTATION-001`.
+
+External mutation enters through the root's business commands, never public or
+assembly-wide setters, mutable collection aliases or publicly mutable children.
+The root protects aggregate-wide invariants and invokes child methods for their
+local rules; it does not replace a child with an anemic bag of fields. A domain
+service can call root commands but cannot write root/child fields directly.
+
+| Property meaning | Permitted shape and obligation |
+| --- | --- |
+| Identity or a fact immutable after creation | Get-only, or restricted `init` when every exposed construction path validates completeness and cross-field invariants. `required` only checks assignment at compile time; it does not validate null/default/invalid values. |
+| Business state that changes during a lifecycle | Private setter or private backing field, changed only by the owning behavior. `init` cannot implement a transition. |
+| Persisted version or other reconstruction state | Restore through a controlled reconstruction entry, without making setters public or adding an initialization bypass. |
+
+Use business verbs such as `RequestPause`, not a renamed `SetStatus`. Return a
+read-only wrapper, immutable values or snapshots for collections; merely typing
+a mutable `List<T>` as `IReadOnlyCollection<T>` does not prevent a cast back.
+Likewise, `internal` child commands are assembly-wide access, not root-only
+enforcement: choose nesting/access boundaries or a verified target convention
+that prevents bypasses. Child methods enforce their own local constraints.
+Tests and persistence code do not gain permission to manufacture invalid usable
+entities through object initializers. An existing initializer-based migration
+needs explicit target scope and a replacement plan, not a universal exception.
+
+### Domain purity
+
+Rule ID: `AGGREGATE-PURITY-001`.
+
+Entities and value objects perform no infrastructure I/O and hold no injected
+repository, DbContext, HTTP client, logger, message bus or service locator.
+Their constructors accept domain facts, not service dependencies. Do not hide
+I/O behind an interface or an asynchronous entity method. Pure domain values
+and already-loaded domain policy inputs are not infrastructure services.
+The application acquires external facts and coordinates persistence/effects.
+A cross-aggregate domain service/policy follows the explicit-port boundary in
+[tactical ownership](../../../engineering-common/ddd/tactical-design.md#place-a-decision-with-its-business-owner).
+
+### Supplied time values
+
+Rule ID: `AGGREGATE-CLOCK-001`.
+
+Entities do not read ambient clocks (`DateTime.Now`/`UtcNow`/`Today`,
+`DateTimeOffset.Now`/`UtcNow`, `DateProvider.Now`) or query/store a clock or
+`TimeProvider`. Pass `DateOnly`, `DateTimeOffset` or a meaningful business-time
+value instead. An existing clock method parameter is a migration case to
+replace with a value, not the pattern for a new command.
+
+When a business fact needs "now", the application observes the clock once at
+the decision that establishes that fact. Supply the same instant to its state
+change, domain event and any outbox event representing that occurrence.
+An effective business date can come from the command, including a rerun for a
+past date. When deriving a date, use the selected business timezone.
+Infrastructure may separately stamp a technical write time for audit.
+Complex calendar logic can use supplied holiday data or a pure domain calendar
+with already-loaded data; it must not hide clock reads or I/O.
+
+- **Place an order.** Preserve the requested `OrderDate`. Use `OccurredOn` for
+  the placement event and its integration event. A store's write timestamp
+  describes persistence; replay reads the occurrence time from the saved event.
+- **Record a supplier outcome.** Persist the initial purchase reservation with
+  its own time. After the remote call, the adapter locks and loads the current
+  row. The application decision then observes the time for the separately
+  persisted outcome and supplies it to the aggregate. A timestamp supplied by
+  the supplier, if required, describes the supplier's own observation.
+- **Replay a goods receipt.** On first receipt, persist `ReceivedAt` at the
+  precision required by the receipt contract. On redelivery of the same
+  receipt, return its saved time without taking a new observation.
+
+```csharp
+// Application boundary; businessZone and clock are application dependencies.
+var occurredOn = clock.GetUtcNow(); // the renewal decision
+var effectiveOn = command.EffectiveOn
+    ?? DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(occurredOn, businessZone).DateTime);
+subscription.RequestRenewal(effectiveOn, occurredOn);
+
+// Entity predicates can use time without deciding what "now" means.
+public bool IsExpiredOn(DateOnly asOf) => ContractEndDate < asOf;
+```
+
+See [policy rationale](../../references/policy-rationale.md#supplied-time-and-rule-ownership)
+and the [ownership decision guide](../../../engineering-common/ddd/tactical-design.md#place-a-decision-with-its-business-owner)
+for business calculations, single-value classification and Query-only display.
 
 ### 1. Inheritance Rules
 
@@ -231,6 +322,15 @@ ArchPrecept CT-005 uses `LoadFromHistory`. Neither justifies a universal Clear.
 See [mapper lifecycle](../../integration/persistence/mapper-standards.md#pending-domain-events-after-reconstruction)
 and the [contract cases](../../testing/reconstruction-and-projector-cases.md).
 
+A validated snapshot plus `Rehydrate(snapshot)` is another current-state entry.
+Static `Rehydrate` is restoration, outside the retained prohibition on static
+**creation** factories below. A snapshot is supplied data, not proof of validity.
+Validate all required identity/default values, supported schema/status, required
+children and cross-field completeness before returning a usable instance.
+Copy mutable snapshot collections. Apply the historical compatibility policy,
+not today's creation eligibility. See the [controlled snapshot example](../../integration/persistence/mapper-standards.md#validated-current-state-snapshots)
+under `MAP-EVENTS-001`; ES history replay remains `AGGREGATE-ES-001`.
+
 ### 2. Constructor Design
 
 The retained profile uses public constructors and rejects static Aggregate
@@ -252,13 +352,13 @@ public class Product : EsAggregateRoot<ProductId>
     }
 
     // Public constructor for creating a new instance
-    public Product(ProductId id, string name, string creatorId)
+    public Product(ProductId id, string name, string creatorId, DateTimeOffset occurredOn)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentException.ThrowIfNullOrEmpty(creatorId);
 
-        Apply(new ProductCreated(id, name, creatorId, DateProvider.Now()));
+        Apply(new ProductCreated(id, name, creatorId, occurredOn));
 
         // Postconditions
         Contract.Ensure(Id.Equals(id), "ID must be set");
@@ -276,7 +376,7 @@ public static Product Create(ProductId id, string name)
 ### 3. Command-Method Pattern
 
 ```csharp
-public void Rename(string newName)
+public void Rename(string newName, DateTimeOffset occurredOn)
 {
     // 1. Preconditions
     ArgumentException.ThrowIfNullOrEmpty(newName);
@@ -287,7 +387,7 @@ public void Rename(string newName)
         return;  // No update and no event
 
     // 3. Apply the event
-    Apply(new ProductRenamed(Id, newName, DateProvider.Now()));
+    Apply(new ProductRenamed(Id, newName, occurredOn));
 
     // 4. Postconditions
     Contract.Ensure(Name == newName, "Name must be updated");
@@ -438,7 +538,7 @@ public sealed record ProductCreated(
     ProductId ProductId,
     string Name,
     string CreatorId,
-    DateTime OccurredOn) : IDomainEvent
+    DateTimeOffset OccurredOn) : IDomainEvent
 {
     public Guid EventId { get; } = Guid.NewGuid();
 }
@@ -446,7 +546,7 @@ public sealed record ProductCreated(
 public sealed record ProductRenamed(
     ProductId ProductId,
     string NewName,
-    DateTime OccurredOn) : IDomainEvent
+    DateTimeOffset OccurredOn) : IDomainEvent
 {
     public Guid EventId { get; } = Guid.NewGuid();
 }
@@ -454,7 +554,7 @@ public sealed record ProductRenamed(
 public sealed record ProductDeleted(
     ProductId ProductId,
     string DeletedBy,
-    DateTime OccurredOn) : IDomainEvent
+    DateTimeOffset OccurredOn) : IDomainEvent
 {
     public Guid EventId { get; } = Guid.NewGuid();
 }
@@ -564,7 +664,7 @@ a target-owned equivalent API when the adopted contract allows it.
 - [ ] Uses a `sealed record`.
 - [ ] Implements `IDomainEvent`.
 - [ ] Includes the required Aggregate ID.
-- [ ] Includes `OccurredOn` (`DateTime`).
+- [ ] Includes the supplied `OccurredOn` (`DateTimeOffset` in these examples).
 - [ ] Includes `EventId` (`Guid`).
 
 ---

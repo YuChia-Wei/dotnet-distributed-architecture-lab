@@ -128,7 +128,7 @@ public sealed class SupplierGatewayScenarios
         Record.ExceptionAsync(() => gateway.SubmitAsync(identity, cancellationToken));
     private static Task<CreatePurchaseOutput> WhenCreatingThroughUseCase(UnknownStore store,
         HttpSupplierGateway gateway, PurchaseIdentity identity) =>
-        new CreatePurchaseUseCase(store, store, gateway).ExecuteAsync(new CreatePurchaseInput(identity), CancellationToken.None);
+        new CreatePurchaseUseCase(store, store, gateway, TimeProvider.System).ExecuteAsync(new CreatePurchaseInput(identity), CancellationToken.None);
     private static Task<SupplierQuoteResponse> WhenRequestingQuote(HttpSupplierGateway gateway) =>
         gateway.QuoteAsync("microcks", "REAL-001", CancellationToken.None);
 
@@ -172,12 +172,10 @@ public sealed class SupplierGatewayScenarios
             Current = candidate;
             return Task.FromResult(new CreateCommittedPurchase(candidate, true));
         }
-        public Task<PurchaseOrder> ApplyOutcomeAsync(Guid id, SupplierOrderOutcome outcome, CancellationToken cancellationToken) =>
-            throw new InvalidOperationException("Invalid responses must not be applied.");
-        public Task<PurchaseOrder> MarkUnknownAsync(Guid id, CancellationToken cancellationToken)
+        public Task<PurchaseOrder> CommitAsync(Guid id, Action<PurchaseOrder> decide, CancellationToken cancellationToken)
         {
-            Current!.MarkUnknown(DateTimeOffset.UtcNow);
-            return Task.FromResult(Current);
+            decide(Current!);
+            return Task.FromResult(Current!);
         }
     }
 }

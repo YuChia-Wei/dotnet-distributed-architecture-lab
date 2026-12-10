@@ -1,6 +1,6 @@
 metadata_version: 4
 id: software-architect
-version: 0.1.14
+version: 0.1.16
 delivery_status: implemented
 entrypoint: SKILL.md
 dependencies:
@@ -60,7 +60,7 @@ knowledge_consumption:
   on_missing: unavailable
 - id: dotnet-software-architecture
   package: dotnet
-  version: 0.3.7
+  version: 0.3.9
   operations:
   - design
   - review

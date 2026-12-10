@@ -1,10 +1,10 @@
 <Project>
   <PropertyGroup>
-    <!-- The other 0.1.0 product rules already report errors. An analyzer load failure must also fail the build. -->
+    <!-- Keep the adopted error policy while evaluating new rules at their default severities. -->
     <WarningsAsErrors>$(WarningsAsErrors);CS8032;CS9057;AD0001;APDDD1003;APDDD1004;APDDD1007;APDDD1008;APDDD1009;APDDD1013;APDDD1018;APDDD1019;APDDD1020;APDDD1021</WarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="ArchPrecept.Analyzers.Core" Version="[0.1.0]" PrivateAssets="all" />
+    <PackageReference Include="ArchPrecept.Analyzers.Core" Version="[0.2.0]" PrivateAssets="all" />
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)archprecept.repository.xml" />
     <AdditionalFiles Include="$(MSBuildProjectDirectory)/archprecept.project.xml"
                      Condition="!$(MSBuildProjectName.StartsWith('Lab.')) Or Exists('$(MSBuildProjectDirectory)/archprecept.project.xml')" />

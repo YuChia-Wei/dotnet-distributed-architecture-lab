@@ -172,11 +172,12 @@ public sealed class ReceiptPostgresScenarios
         var created = await store.CreateOrGetAsync(PurchaseOrder.Create(orderId, identity, DateTimeOffset.UtcNow),
             CancellationToken.None);
         Assert.True(created.Created);
-        return await store.ApplyOutcomeAsync(created.Order.Id, new SupplierOrderOutcome(true, "vendor-pg"), CancellationToken.None);
+        return await store.CommitAsync(created.Order.Id,
+            order => order.ApplySupplierOutcome(true, "vendor-pg", created.Order.CreatedAt), CancellationToken.None);
     }
 
     private static Task<ReceiveGoodsOutput> WhenReceiving(PostgresPurchaseStore store, Guid orderId, Guid receiptId, int quantity) =>
-        new ReceiveGoodsUseCase(store).ExecuteAsync(new ReceiveGoodsInput(orderId, receiptId, quantity), CancellationToken.None);
+        new ReceiveGoodsUseCase(store, TimeProvider.System).ExecuteAsync(new ReceiveGoodsInput(orderId, receiptId, quantity), CancellationToken.None);
     private static ValueTask<Exception?> WhenReceivingInvalid(PostgresPurchaseStore store, Guid orderId, Guid receiptId, int quantity) =>
         Record.ExceptionAsync(() => WhenReceiving(store, orderId, receiptId, quantity));
     private static async Task<Exception?[]> WhenTwoFourUnitReceiptsCompete(PostgresPurchaseStore store, Guid orderId)

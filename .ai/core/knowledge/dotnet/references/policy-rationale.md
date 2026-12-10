@@ -1,5 +1,21 @@
 # Methodology sources and selected .NET policies
 
+## Supplied Time and Rule Ownership
+
+An entity can reason about time without obtaining now. Supplying one timestamp
+for a business fact makes cutoff behavior repeatable and prevents separate reads crossing
+midnight. A past effective business date for a rerun is distinct from the event's
+occurrence timestamp; timezone selection belongs to the application boundary.
+Pure technical audit stamping can belong to infrastructure when it has no domain
+meaning. See the [clock rule](../architecture/ddd-cqrs/aggregate-standards.md#supplied-time-values).
+
+An external value parameter does not transfer a rule away from its owner.
+Shipment-price calculation using supplied prices and owned quantities remains
+domain behavior when it decides charging; a page-only savings total belongs to
+Query. Cross-aggregate policy may use an explicit domain port under a selected
+architecture, but entities neither acquire dependencies nor hide external work.
+See the [ownership guide](../../engineering-common/ddd/tactical-design.md#place-a-decision-with-its-business-owner).
+
 This is explanatory guidance for the retained .NET policies, not a new Rule ID,
 Analyzer catalog or target adoption record. The linked owner documents retain
 their contracts and existing registration status. Reading, installing or updating
@@ -59,7 +75,7 @@ authors mandate each .NET method or transaction mechanism.
 
 The [contract cases](../testing/reconstruction-and-projector-cases.md) and
 [stable consumer](../testing/domain-contract-examples.md) distinguish optional
-ArchPrecept `0.1.0` from retained `0.0.3-preview` evidence. Package-free
+ArchPrecept `0.2.0` from retained `0.0.3-preview` evidence. Package-free
 and custom-contract implementations remain supported. No knowledge change adds
 Analyzer exception analysis, arbitrary side-effect or interprocedural dataflow
 coverage, an event store, a broker or a universal recovery runtime.
@@ -251,6 +267,54 @@ disabled coverage and not-evaluated results must remain distinguishable.
 ArchPrecept owns its predicate, Rule/Diagnostic/API documentation and preview
 compatibility policy. That lifecycle cannot renumber Framework's released Rule IDs
 or supersede target decisions. This guidance allocates no new normative identity.
+
+## ArchPrecept 0.2.0 domain integration
+
+Projects can adopt the five CT-005 Contracts, the build-time Analyzer, or both.
+The generated CT-005 example pins each Contracts package to `[0.2.0]` and
+exercises event replay, confirmation and the dispatcher/publisher ports on
+net8.0 and net10.0. For an existing generated example, update the five pins
+together and run its tests under the selected SDK. The analyzer is a separate
+private build dependency, and the package-free example retains its own model.
+
+The five packages below resolved from NuGet.org for both generated consumers.
+Each 0.2.0 package declares Apache-2.0 and the source commit
+`268e67269a482a2e4f46e33f81a8c52b867d19cc` in its NuGet metadata.
+
+| Package | API exercised by CT-005 |
+| --- | --- |
+| `ArchPrecept.Contracts.Domain` | `AggregateRoot<TId>`, domain events and the editable event buffer |
+| `ArchPrecept.Contracts.Domain.EventSourcing` | `EsAggregateRoot<TId>` replay, pending events and confirmation |
+| `ArchPrecept.Contracts.Application` | `IDomainEventDispatcher` |
+| `ArchPrecept.Contracts.Messaging` | `IIntegrationEvent` |
+| `ArchPrecept.Contracts.Application.Messaging` | `IIntegrationEventPublisher` and its delivery metadata overload |
+
+The tests use in-memory implementations of the ports. Database transaction
+handling and broker delivery need acceptance against the target's adapters.
+
+For an analyzer consumer, pin `ArchPrecept.Analyzers.Core` to `[0.2.0]` with
+`PrivateAssets="all"`. Supply the target's ArchPrecept XML as MSBuild
+`AdditionalFiles`. Select the `ddd` profile or enable the desired rules and
+verify that the analyzer recognizes the Entity or Aggregate contract. The
+default profile is `legacy`. Inspect the actual compiler diagnostics, including
+configuration errors (APDDD0001) and scope information (APDDD0002).
+Projects already using `ddd` gain eight checks: APDDD1030 is an error by default,
+and warnings can also fail builds under the project's severity policy.
+Compare the same code and settings before and after upgrading. Business
+preconditions, event meaning and faithful restoration still need domain tests.
+
+For example, compile an `IDomainEntity<int>` with a public `int Quantity { get; set; }`
+and a domain command `Change(int value)` that sets it. With
+`<ArchPrecept version="1" profiles="ddd" namingConventions="false" />` as a
+project configuration, the setter reports APDDD1025. An external
+`entity.Quantity = 2` reports APDDD1027, while `entity.Change(2)` produces
+no external-write diagnostic. A test for a rejected quantity must still
+assert the expected state and pending events.
+
+The published [0.2.0 release notes](https://github.com/YuChia-Wei/ArchPrecept/blob/268e67269a482a2e4f46e33f81a8c52b867d19cc/docs/releases/0.2.0.md)
+and [diagnostic manuals](https://github.com/YuChia-Wei/ArchPrecept/tree/268e67269a482a2e4f46e33f81a8c52b867d19cc/docs/diagnostics)
+describe the upstream package and checks. The following 0.1.0 inventory,
+package digests and test observations refer to that earlier version.
 
 ## ArchPrecept 0.1.0 optional integration
 

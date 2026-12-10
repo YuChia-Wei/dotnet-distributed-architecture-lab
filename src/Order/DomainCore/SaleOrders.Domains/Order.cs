@@ -29,9 +29,10 @@ public class Order : EsAggregateRoot<Guid>
     /// <param name="productId">產品識別碼</param>
     /// <param name="productName">產品名稱</param>
     /// <param name="quantity">數量</param>
-    public Order(DateTime orderDate, decimal totalAmount, Guid productId, string productName, int quantity)
+    /// <param name="occurredOn">這次下單操作的發生時間</param>
+    public Order(DateTime orderDate, decimal totalAmount, Guid productId, string productName, int quantity, DateTimeOffset occurredOn)
     {
-        Apply(new OrderPlacedDomainEvent(Guid.CreateVersion7(), orderDate, totalAmount, productId, productName, quantity, DateTime.UtcNow));
+        Apply(new OrderPlacedDomainEvent(Guid.CreateVersion7(occurredOn), orderDate, totalAmount, productId, productName, quantity, occurredOn.UtcDateTime));
     }
 
     /// <summary>
@@ -67,7 +68,7 @@ public class Order : EsAggregateRoot<Guid>
     /// <summary>
     /// 取消訂單
     /// </summary>
-    public bool Cancel(string reason)
+    public bool Cancel(string reason, DateTimeOffset occurredOn)
     {
         EnsureReasonProvided(reason);
 
@@ -76,14 +77,14 @@ public class Order : EsAggregateRoot<Guid>
             return false;
         }
 
-        Apply(new OrderCancelledDomainEvent(this.Id, reason, DateTime.UtcNow));
+        Apply(new OrderCancelledDomainEvent(this.Id, reason, occurredOn.UtcDateTime));
         return true;
     }
 
     /// <summary>
     /// 設定訂單為已完成交付
     /// </summary>
-    public bool Deliver(string reason)
+    public bool Deliver(string reason, DateTimeOffset occurredOn)
     {
         EnsureReasonProvided(reason);
 
@@ -92,14 +93,14 @@ public class Order : EsAggregateRoot<Guid>
             return false;
         }
 
-        Apply(new OrderDeliveredDomainEvent(this.Id, reason, DateTime.UtcNow));
+        Apply(new OrderDeliveredDomainEvent(this.Id, reason, occurredOn.UtcDateTime));
         return true;
     }
 
     /// <summary>
     /// 設定訂單為已出貨
     /// </summary>
-    public bool Ship(string reason)
+    public bool Ship(string reason, DateTimeOffset occurredOn)
     {
         EnsureReasonProvided(reason);
 
@@ -108,7 +109,7 @@ public class Order : EsAggregateRoot<Guid>
             return false;
         }
 
-        Apply(new OrderShippedDomainEvent(this.Id, reason, DateTime.UtcNow));
+        Apply(new OrderShippedDomainEvent(this.Id, reason, occurredOn.UtcDateTime));
         return true;
     }
 

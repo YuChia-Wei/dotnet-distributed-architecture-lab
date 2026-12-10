@@ -95,7 +95,7 @@ public interface ICreateProductUseCase
 /// <summary>
 /// 建立產品 use case 的預設實作。
 /// </summary>
-public sealed class CreateProductUseCase(IAggregateRepository<Product, Guid> repository) : ICreateProductUseCase
+public sealed class CreateProductUseCase(IAggregateRepository<Product, Guid> repository, TimeProvider clock) : ICreateProductUseCase
 {
     /// <summary>
     /// 執行建立產品流程。
@@ -105,7 +105,7 @@ public sealed class CreateProductUseCase(IAggregateRepository<Product, Guid> rep
     /// <returns>建立完成後的產品資料。</returns>
     public async Task<CreateProductOutput> ExecuteAsync(CreateProductInput input, CancellationToken cancellationToken)
     {
-        var product = new Product(input.Name, input.Description, input.Price);
+        var product = new Product(input.Name, input.Description, input.Price, clock.GetUtcNow());
         await repository.SaveAsync(product, cancellationToken);
         return new CreateProductOutput(product.Id, product.Name, product.Description, product.Price);
     }

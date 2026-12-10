@@ -1,6 +1,6 @@
 metadata_version: 4
 id: test-designer
-version: 0.4.22
+version: 0.4.24
 delivery_status: implemented
 entrypoint: SKILL.md
 dependencies:
@@ -67,7 +67,7 @@ knowledge_consumption:
   on_missing: unavailable
 - id: dotnet-test-design
   package: dotnet
-  version: 0.3.7
+  version: 0.3.9
   operations:
   - design
   - review

@@ -496,6 +496,42 @@ var product = ProductBuilder.AProduct()
 
 ## Scenario resources
 
+### Finite State Transition Tables
+
+For each command over a finite modeled lifecycle, maintain an explicit table of
+every meaningful source state and its accepted, rejected or specified no-op
+outcome. Include the resulting state, relevant child effects and required event
+intent/count; refusal and no-op rows preserve all state and pending events.
+Use valid fully loaded fixtures for each source state, so rejection is caused
+by the transition rule rather than an unrelated missing field. Derive expected
+rows from accepted business rules, not from the predicate under test.
+
+For an illustrative `RequestPause` contract:
+
+| Source state | Outcome | Result / observable effect |
+| --- | --- | --- |
+| Active | Accepted | PauseRequested; exactly one PauseRequested event |
+| PauseRequested | No-op (only if accepted idempotency policy) | Same state/children/pending events |
+| Paused | Rejected | Entire state/children/pending events unchanged |
+| DeliveryDayChangeRequested | Rejected | Entire state/children/pending events unchanged |
+| CancelRequested | Rejected | Entire state/children/pending events unchanged |
+| Cancelled | Rejected | Entire state/children/pending events unchanged |
+| Expired | Rejected | Entire state/children/pending events unchanged |
+| Archived | Rejected | Entire state/children/pending events unchanged |
+
+This example selects eight states; it does not prescribe a target lifecycle or
+idempotency policy. Include any additional target state with its own sourced
+expected outcome. Compare distinct
+table keys with the supported enum/state set and reject duplicate/missing rows;
+new states must require a decision. Multiple relevant input classes within one
+state still need their own cases (invalid quantity or incomplete supplied prices,
+for example). This table does not replace invariant, concurrency or selected
+reconstruction evidence. Use the target's native test framework and runner.
+
+Sample the application clock through its selected abstraction in application
+tests. Pass fixed date/time values to domain tests; include relevant timezone,
+effective-date and cutoff boundaries without giving the entity a clock.
+
 - For an Aggregate or value object, use the accepted construction boundary and
   cover invariants, transition results and specified failures. Add event,
   serialization or replay cases only when the behavior is in scope.
