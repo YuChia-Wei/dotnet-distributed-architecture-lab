@@ -9,6 +9,30 @@ Tests that open a connection to PostgreSQL, RabbitMQ, Kafka, or another service 
 3. document every required environment variable without committing credentials;
 4. clean up only data uniquely created by that test.
 
+## Run the solution
+
+Run from the repository root with the SDK selected by global.json. In a clean shell the first command discovers all cases and reports the external cases as skipped. Supplying connection strings alone never enables them. The second command selects just the deterministic cases.
+
+```powershell
+dotnet test MQArchLab.slnx -c Release
+dotnet test MQArchLab.slnx -c Release --filter "Category!=ExternalIntegration"
+```
+
+For explicit external verification use PowerShell 7, Docker Compose with Linux containers and a fresh writable run directory on a Docker-accessible disk. The examples use the local RAM drive. Configure build, package and temp paths for your environment before running. Use -NoBuild only after a Release build.
+
+```powershell
+./tests/Invoke-ExternalTests.ps1 -RunRoot F:/mq-tests -Profile Products
+./tests/Invoke-ExternalTests.ps1 -RunRoot F:/mq-tests -Profile Sample
+./tests/Invoke-ExternalTests.ps1 -RunRoot F:/mq-tests -Profile External
+./tests/Invoke-ExternalTests.ps1 -RunRoot F:/mq-tests -Profile All
+```
+
+Products and Sample select their respective external tests. External runs the solution with the external category filter. All runs the solution without a filter. Each invocation creates a unique Compose project, binds dynamic loopback ports, sets the opt-in for the run and restores caller settings. Products and Sample use separate single-node Kafka clusters with independent Linux tmpfs log directories. This allows Kafka to rename deleted topics on Windows hosts. The runner checks broker responses after fixture cleanup, captures service logs and TRX under the run directory, removes its stack and deletes only its own PostgreSQL data directory. Interrupted runs may require cleanup of that specific project.
+
+The ordinary Wolverine local queues exercise the same handlers, gates and assertions as Kafka for scope isolation, overlap, branch versus whole-message retry and duplicate effects. SQLite exercises the EF sample handler and repository with a test-owned transaction, staged publisher observation and a trigger-based version counter. Only the external profile verifies Kafka transport, Wolverine durable inbox replay, atomic business/outbox rollback after SQL flush and PostgreSQL xmin.
+
+For manual execution set RUN_EXTERNAL_INTEGRATION_TESTS=true and provide only the dependencies for the selected project. Products uses PARALLEL_TEST_KAFKA_BOOTSTRAP_SERVERS. The EF sample needs its own broker in EF_SAMPLE_KAFKA and database in EF_SAMPLE_POSTGRES. Use dedicated databases for PROCUREMENT_TEST_POSTGRES_CONNECTION_STRING and SUPPLIER_TEST_POSTGRES_CONNECTION_STRING. Supplier S07 remains local. Inventory and Orders examples follow below. Clear the opt-in after use.
+
 ## Four-context business flows
 
 Run the SQLite and in-process messaging suite from the repository root. Each test owns its databases. The deterministic suite requires the .NET SDK and restored NuGet packages.

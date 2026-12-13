@@ -14,6 +14,7 @@ namespace InventoryControl.Tests;
 /// <summary>AC3: stock and outgoing intent share one commit, including failure and stale-read paths.</summary>
 public sealed class PostgresInventoryStockOutboxTests
 {
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_a_stock_change_when_outbox_commit_succeeds_then_state_and_event_are_durable_together()
     {
@@ -25,6 +26,7 @@ public sealed class PostgresInventoryStockOutboxTests
         await ThenStockAndOutboxShouldBe(database, item.Id, messageId, 7, 1);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_a_concurrent_stock_change_when_outbox_commit_runs_then_it_fails_without_an_event_row()
     {
@@ -37,6 +39,7 @@ public sealed class PostgresInventoryStockOutboxTests
         await ThenStockAndOutboxShouldBe(database, item.Id, messageId, 6, 0);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_invalid_outbox_metadata_when_staging_fails_then_stock_rolls_back_and_the_scope_can_reload()
     {
@@ -54,6 +57,7 @@ public sealed class PostgresInventoryStockOutboxTests
         reloaded.ShouldNotBeSameAs(tracked);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_a_tracked_stock_item_when_a_set_based_commit_succeeds_then_later_reads_see_current_state()
     {

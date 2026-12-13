@@ -11,6 +11,7 @@ namespace Procurement.Tests;
 public sealed class ReceiptPostgresScenarios
 {
     // R02 / AC02: invalid follow-up quantities cannot change the stored partial receipt or source outbox.
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact, Trait("Scenario", "R02")]
     public async Task Invalid_follow_up_receipts_leave_postgres_facts_unchanged()
     {
@@ -37,6 +38,7 @@ public sealed class ReceiptPostgresScenarios
     }
 
     // R03 / AC02: a replay after source-outbox retention still returns the original receipt without restaging it.
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact, Trait("Scenario", "R03-after-outbox-purge")]
     public async Task Replay_after_source_outbox_deletion_does_not_recreate_event()
     {
@@ -59,6 +61,7 @@ public sealed class ReceiptPostgresScenarios
     }
 
     // R04 / AC02: a receipt ID is global across orders, including orders for different products.
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact, Trait("Scenario", "R04-cross-purchase-product")]
     public async Task Receipt_id_cannot_move_to_another_purchase_or_product()
     {
@@ -88,6 +91,7 @@ public sealed class ReceiptPostgresScenarios
 
     // R03/R04/R06/R08-source / AC02: real PG receipt+outbox atomicity, replay and competing overreceipt.
     // Broker delivery and Inventory stock effects remain separate external scenarios.
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact, Trait("Scenario", "R03-R04-R06-R08-source")]
     public async Task Receipt_transaction_is_durable_and_race_safe()
     {
@@ -115,6 +119,7 @@ public sealed class ReceiptPostgresScenarios
     }
 
     // R05 / AC02: concurrent same-key receipt requests converge on one stored fact and event.
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact, Trait("Scenario", "R05")]
     public async Task Concurrent_matching_receipt_has_one_commit()
     {
@@ -135,6 +140,7 @@ public sealed class ReceiptPostgresScenarios
     }
 
     // R06 read projection / AC02: multi-statement reads stay internally coherent during partial receipts.
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact, Trait("Scenario", "R06-read-snapshot")]
     public async Task Concurrent_receipts_never_expose_mixed_read_snapshot()
     {

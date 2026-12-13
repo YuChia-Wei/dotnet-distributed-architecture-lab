@@ -13,8 +13,8 @@ namespace InventoryControl.Tests;
 /// <summary>AC4: durable operation identity, concurrency and rollback through the actual PostgreSQL adapter.</summary>
 public sealed class PostgresInventoryReservationRepositoryTests
 {
-    [ExternalIntegrationFact]
     [Trait("Category", "ExternalIntegration")]
+    [ExternalIntegrationFact]
     public async Task given_stock_for_only_one_request_when_two_reservations_run_concurrently_then_stock_and_outcomes_are_atomic()
     {
         await using var database = await InventoryPostgresDatabase.CreateAsync();
@@ -24,6 +24,7 @@ public sealed class PostgresInventoryReservationRepositoryTests
         await ThenDurableStateShouldBe(database, item.Id, 1, 2, 1, 1);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_one_operation_when_duplicate_requests_run_concurrently_then_the_outcome_and_message_are_replayed_once()
     {
@@ -35,6 +36,7 @@ public sealed class PostgresInventoryReservationRepositoryTests
         await ThenDurableStateShouldBe(database, item.Id, 3, 1, 1, 1);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_a_completed_operation_when_payload_changes_then_the_conflict_preserves_the_original_state()
     {
@@ -47,6 +49,7 @@ public sealed class PostgresInventoryReservationRepositoryTests
         await ThenDurableStateShouldBe(database, item.Id, 3, 1, 1, 1);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_a_failed_operation_when_stock_changes_then_replay_preserves_the_terminal_outcome()
     {
@@ -61,6 +64,7 @@ public sealed class PostgresInventoryReservationRepositoryTests
         await ThenDurableStateShouldBe(database, item.Id, 5, 1, 0, 0);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_invalid_outbox_metadata_when_reservation_staging_fails_then_stock_operation_and_message_roll_back()
     {
@@ -73,6 +77,7 @@ public sealed class PostgresInventoryReservationRepositoryTests
         await ThenDurableStateShouldBe(database, item.Id, 5, 0, 0, 0);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_a_rolled_back_scope_when_the_operation_is_retried_then_only_the_retry_commits()
     {

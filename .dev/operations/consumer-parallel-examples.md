@@ -49,7 +49,7 @@ Wolverine 6.36.0 的入站 fan-out 會把原始訊息交给兩條內部處理佇
 
 ## 以既有 Docker Compose 執行
 
-在 repository 根目錄執行 PowerShell。既有 `docker-compose.override.yml` 保留本機隔離的 port 設定；不需建立另一個 Kafka。
+在 repository 根目錄執行 PowerShell。既有 `docker-compose.override.yml` 保留本機隔離的 port 設定；這組商城 E2E 指令共用商城 Kafka。獨立測試請依 [測試入口](../../tests/README.md) 執行 Products、Sample 或 All，兩組測試分別使用獨立 broker。
 
 ```powershell
 $compose = @('-p', 'mqarchlab-pr5-integration',
@@ -79,6 +79,7 @@ Invoke-RestMethod -Method Post http://localhost:8888/api/products/diagnostics/pa
 ## 驗證範圍
 
 - `WhenAllWorkHandlerTests`：以可控同步閘驗證重疊、獨立 scope、同步失敗後仍等待另一分支、取消與部分成功重試。
+- `LocalParallelWorkTests`：預設透過 Wolverine 程序內佇列驗證重疊、scope、兩種重試與重送去重。
 - `KafkaParallelWorkTests`：Compose 中連接真實 Kafka，使用每次執行獨立的 topic/group；驗證原始外部事件到兩個 handler、各分支 scope、獨立重試與重送去重。測試替換 outbound writer 以控制失敗，仍使用正式 handler、use case 與 Wolverine 路由。
 - `Test-ParallelWork.ps1`：經 gateway → Product API → Kafka → 正式 Orders Consumer，驗證兩種模式的重疊、scope 與重送結果。
 - `Test-CommerceFlow.ps1`：驗證既有產品、庫存、下單、Kafka 庫存預留、出貨／交付、取消及庫存不足流程。每次新增獨立 UUID 測試資料，保留資料庫與 broker volumes。

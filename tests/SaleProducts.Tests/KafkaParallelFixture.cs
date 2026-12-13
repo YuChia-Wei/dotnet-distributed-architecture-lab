@@ -1,19 +1,15 @@
 using Confluent.Kafka;
 using Lab.BuildingBlocks.Integrations.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using SaleOrders.Applications.Diagnostics;
-using SaleOrders.Consumer.Diagnostics;
-using SaleOrders.Consumer.Messaging;
 using Wolverine;
 using Wolverine.Kafka;
 
 namespace SaleProducts.Tests;
 
 /// <summary>Isolates each test session with one real Kafka topic, one group, and two hosts.</summary>
-public sealed class KafkaParallelFixture : IAsyncLifetime
+public sealed class KafkaParallelFixture : IAsyncLifetime, IParallelWorkFixture
 {
     public ParallelWorkProbeState State { get; } = new();
     public IHost Consumer { get; private set; } = null!;
@@ -25,33 +21,15 @@ public sealed class KafkaParallelFixture : IAsyncLifetime
         if (!KafkaParallelFactAttribute.Enabled) return;
         var bootstrap = Environment.GetEnvironmentVariable(KafkaParallelFactAttribute.BootstrapVariable)!;
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
-        this.Consumer = Host.CreateDefaultBuilder()
-            .ConfigureLogging(logging => logging.SetMinimumLevel(LogLevel.Warning))
-            .ConfigureServices(services =>
+        this.Consumer = LocalParallelFixture.BuildConsumer(State, Topic, options =>
             {
-                services.AddParallelWorkExamples();
-                services.AddSingleton(this.State);
-                services.RemoveAll<IParallelAuditWriter>();
-                services.RemoveAll<IParallelStatisticsWriter>();
-                services.AddScoped<IParallelAuditWriter, GatedAuditWriter>();
-                services.AddScoped<IParallelStatisticsWriter, GatedStatisticsWriter>();
-            })
-            .UseWolverine(options =>
-            {
-                options.ServiceName = "parallel-consumer-" + this.Topic;
-                options.Discovery.DisableConventionalDiscovery()
-                    .IncludeType(typeof(WhenAllWorkHandler))
-                    .IncludeType(typeof(IndependentAuditHandler))
-                    .IncludeType(typeof(IndependentStatisticsHandler));
-                options.ConfigureParallelWorkExamples();
-                ConsumerFailurePolicy.Configure(options);
                 options.UseKafka(bootstrap).AutoProvision().ConfigureConsumers(config =>
                 {
                     config.GroupId = this.Topic;
                     config.AutoOffsetReset = AutoOffsetReset.Earliest;
                 });
                 options.ListenToKafkaTopic(this.Topic).EnableNativeDeadLetterQueue();
-            }).Build();
+            });
         try
         {
             await this.Consumer.StartAsync(timeout.Token);

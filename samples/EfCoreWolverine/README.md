@@ -80,7 +80,7 @@ dotnet run --project $sampleHost -- --mode inspect --id $inventoryId
 dotnet test tests/EfCoreWolverine.Tests/EfCoreWolverine.Tests.csproj
 ```
 
-預設執行 Use Case／mapping 測試，外部整合測試跳過。先啟動專用 PostgreSQL／Kafka，再明確啟用外部測試：
+預設執行 Use Case、mapping、交易管線產碼及 SQLite 測試。SQLite 的版本計數器只驗證 EF 過期寫入偵測。真實 inbox、outbox、Kafka 與 PostgreSQL xmin 請依[測試入口](../../tests/README.md) 執行 Sample 或 All。手動執行時，先啟動與 Products 分開的專用 PostgreSQL／Kafka。
 
 ```powershell
 $env:RUN_EXTERNAL_INTEGRATION_TESTS = 'true'

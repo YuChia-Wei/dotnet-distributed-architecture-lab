@@ -11,6 +11,7 @@ namespace Procurement.Tests;
 public sealed class PurchasePostgresScenarios
 {
     // P02 / AC01: concurrent creators of one client key converge on one durable local identity.
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact, Trait("Scenario", "P02")]
     public async Task Concurrent_matching_creates_store_one_purchase()
     {
@@ -28,14 +29,17 @@ public sealed class PurchasePostgresScenarios
     }
 
     // P03 / AC01: persisted immutable identity is checked before any external submission.
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact, Trait("Scenario", "P03-quantity")]
     public Task Changed_quantity_conflicts_against_postgres_without_supplier_call() =>
         ChangedIdentityConflictsWithoutSupplierCall("quantity");
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact, Trait("Scenario", "P03-provider")]
     public Task Changed_provider_conflicts_against_postgres_without_supplier_call() =>
         ChangedIdentityConflictsWithoutSupplierCall("provider");
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact, Trait("Scenario", "P03-product")]
     public Task Changed_product_conflicts_against_postgres_without_supplier_call() =>
         ChangedIdentityConflictsWithoutSupplierCall("product");

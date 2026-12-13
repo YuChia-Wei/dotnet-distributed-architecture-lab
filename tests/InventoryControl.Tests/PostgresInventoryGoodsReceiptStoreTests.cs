@@ -15,6 +15,7 @@ namespace InventoryControl.Tests;
 /// <summary>R03–R07: receipt identity, one stock effect, rollback and retry against actual PostgreSQL.</summary>
 public sealed class PostgresInventoryGoodsReceiptStoreTests
 {
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task R03_given_a_completed_receipt_and_removed_outbox_when_replayed_then_original_outcome_is_returned_without_new_effects()
     {
@@ -37,6 +38,7 @@ public sealed class PostgresInventoryGoodsReceiptStoreTests
         await ThenDurableState(database, item.Id, 7, 1, 0);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task R04_given_a_completed_receipt_when_any_immutable_payload_field_changes_then_identity_conflicts_without_mutation()
     {
@@ -60,6 +62,7 @@ public sealed class PostgresInventoryGoodsReceiptStoreTests
         await ThenDurableState(database, item.Id, 7, 1, 1);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task R05_given_one_receipt_when_two_identical_messages_arrive_concurrently_then_only_one_claim_increments_stock()
     {
@@ -74,6 +77,7 @@ public sealed class PostgresInventoryGoodsReceiptStoreTests
         await ThenDurableState(database, item.Id, 7, 1, 1);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task R05_given_two_distinct_receipts_when_applied_concurrently_then_both_stock_increments_are_serialized()
     {
@@ -94,6 +98,7 @@ public sealed class PostgresInventoryGoodsReceiptStoreTests
         await ThenDurableState(database, item.Id, 10, 2, 2);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task R07_given_missing_stock_when_receipt_is_retried_after_initialization_then_only_later_attempt_commits()
     {
@@ -111,6 +116,7 @@ public sealed class PostgresInventoryGoodsReceiptStoreTests
         await ThenDurableState(database, item.Id, 7, 1, 1);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task R07_given_outbox_staging_failure_when_same_receipt_is_retried_then_claim_and_stock_roll_back_before_success()
     {
@@ -136,6 +142,7 @@ public sealed class PostgresInventoryGoodsReceiptStoreTests
         await ThenDurableState(database, item.Id, 7, 1, 1);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task R07_given_stock_near_integer_limit_when_receipt_overflows_then_no_effect_is_committed()
     {

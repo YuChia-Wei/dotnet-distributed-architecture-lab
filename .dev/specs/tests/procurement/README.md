@@ -41,7 +41,7 @@ dotnet test tests/InventoryControl.Tests/InventoryControl.Tests.csproj
 
 PostgreSQL scenarios require `RUN_EXTERNAL_INTEGRATION_TESTS=true` **and** `PROCUREMENT_TEST_POSTGRES_CONNECTION_STRING` or `INVENTORY_TEST_POSTGRES_CONNECTION_STRING` respectively. Missing opt-in yields skipped external tests, not passing database evidence. Provision schema from checked-in additive migrations and use dedicated test identities. Preserve shared rows, volumes and containers; clean only known test data. HTTP scripts change shared mock modes and Sandbox delay, so isolate the run and restore agreed settings after retaining evidence. Quote GET lacks clientRequestId; isolate SKU/time observations instead of inferring causality from a shared request count. Broker recovery needs explicit environment coordination and initialized Inventory; see the operation guide before execution.
 
-Sandbox PostgreSQL tests have a separate prerequisite: `SUPPLIER_TEST_POSTGRES_CONNECTION_STRING`. [SupplierSandboxTests](../../../../tests/SupplierSandbox.Tests/SupplierSandboxTests.cs) checks that variable and skips when absent; it does not use the Procurement/Inventory `RUN_EXTERNAL_INTEGRATION_TESTS` gate. Its project can be selected with `dotnet test tests/SupplierSandbox.Tests/SupplierSandbox.Tests.csproj`. This command was not run for this supplement.
+[SupplierSandboxTests](../../../../tests/SupplierSandbox.Tests/SupplierSandboxTests.cs) requires both `RUN_EXTERNAL_INTEGRATION_TESTS=true` and `SUPPLIER_TEST_POSTGRES_CONNECTION_STRING` for S01. S07 validates SKU syntax without PostgreSQL. See [test execution profiles](../../../../tests/README.md).
 
 ## Open verification scope
 

@@ -37,6 +37,7 @@ public sealed class InventoryEfPersistenceTests
         ThenPortsShouldResolveWithinTheirScope(first.ServiceProvider, second.ServiceProvider, domain, queries, stock, reservation);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_a_row_created_with_existing_sql_when_queried_then_the_no_tracking_projection_preserves_its_values()
     {
@@ -49,6 +50,7 @@ public sealed class InventoryEfPersistenceTests
         ThenProjectionShouldBeUntracked(context, result, itemId, productId, 7);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_a_new_inventory_item_when_repository_saves_then_a_fresh_context_can_query_it()
     {
@@ -58,6 +60,7 @@ public sealed class InventoryEfPersistenceTests
         await ThenFreshContextShouldReadItem(database, item, 9);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task Given_a_persisted_item_when_loading_the_aggregate_then_identity_and_stock_are_restored_without_events()
     {
@@ -77,6 +80,7 @@ public sealed class InventoryEfPersistenceTests
         item.DomainEvents.ShouldBeEmpty();
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task Given_a_tracked_inventory_item_when_purged_then_its_row_and_snapshot_are_removed()
     {

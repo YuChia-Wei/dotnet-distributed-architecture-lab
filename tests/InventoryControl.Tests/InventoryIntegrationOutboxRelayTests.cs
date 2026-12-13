@@ -30,6 +30,7 @@ public sealed class InventoryIntegrationOutboxRelayTests
         ThenWolverineMetadataShouldMatch(capturedOptions, messageId, partitionKey);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_the_same_claimed_row_when_publish_is_retried_then_delivery_identity_and_event_time_are_stable()
     {
@@ -41,6 +42,7 @@ public sealed class InventoryIntegrationOutboxRelayTests
         await ThenRetriedDeliveryShouldBeStable(database, publisher, row);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_five_transport_failures_when_relay_runs_again_then_the_row_is_parked_and_not_republished()
     {
@@ -52,6 +54,7 @@ public sealed class InventoryIntegrationOutboxRelayTests
         await ThenMessageShouldBeParked(database, publisher, row.Id);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_finite_published_retention_when_relay_runs_then_only_expired_published_rows_are_pruned()
     {
@@ -63,8 +66,8 @@ public sealed class InventoryIntegrationOutboxRelayTests
     }
 
     /// <summary>R02：成功發布並依保留期限清理後，預留重播不得重建發布意圖。</summary>
-    [ExternalIntegrationFact]
     [Trait("Category", "ExternalIntegration")]
+    [ExternalIntegrationFact]
     public async Task given_a_published_reservation_was_purged_when_replayed_then_no_new_publication_is_staged()
     {
         await using var database = await InventoryPostgresDatabase.CreateAsync();
@@ -79,8 +82,8 @@ public sealed class InventoryIntegrationOutboxRelayTests
     }
 
     /// <summary>R02：已完成操作的訊息資料缺失時，重播不得自行補建訊息。</summary>
-    [ExternalIntegrationFact]
     [Trait("Category", "ExternalIntegration")]
+    [ExternalIntegrationFact]
     public async Task given_a_completed_reservation_has_no_outbox_row_when_replayed_then_no_recovery_publication_is_staged()
     {
         await using var database = await InventoryPostgresDatabase.CreateAsync();
@@ -94,6 +97,7 @@ public sealed class InventoryIntegrationOutboxRelayTests
         await ThenReplayShouldNotStageOrPublish(database, publisher, reservation, replay, expectedStock: 3, expectedPublications: 0);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_one_pending_row_when_two_relays_claim_concurrently_then_only_one_lease_publishes_it()
     {
@@ -105,6 +109,7 @@ public sealed class InventoryIntegrationOutboxRelayTests
         await ThenOneDeliveryShouldBePublished(database, publisher, row.Id);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_a_cancelled_batch_when_relay_runs_then_no_message_is_claimed_or_published()
     {
@@ -116,6 +121,7 @@ public sealed class InventoryIntegrationOutboxRelayTests
         await ThenCancelledBatchShouldLeaveMessagePending(database, publisher, row.Id, error);
     }
 
+    [Trait("Category", "ExternalIntegration")]
     [ExternalIntegrationFact]
     public async Task given_an_expired_lease_when_relay_recovers_then_original_delivery_identity_is_preserved()
     {
