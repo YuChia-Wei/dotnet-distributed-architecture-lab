@@ -26,6 +26,9 @@ reason to block unrelated project work.
 
 ## Audit
 
+For a request to simplify project instructions or reassess them after a model
+change, use [the simplification criteria](simplification.md) in the audit or comparison.
+
 1. Confirm scope, exclusions, intended behavior and relevant authority. Read the
    actual selected content and direct dependencies before drawing conclusions.
 2. Look for consequential contradictions, ambiguous ownership, stale/broken

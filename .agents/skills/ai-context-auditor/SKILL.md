@@ -1,11 +1,11 @@
 ---
 name: ai-context-auditor
-description: "Assess selected AI collaboration context for evidence-backed findings or compare identified before/after subjects while keeping the subject read-only. Use for context assessment, not initialization or maintenance edits; export a report only when requested."
+description: "Assess selected AI collaboration context, including whether project instructions can be simplified after a model change. Compare identified before/after subjects or return read-only findings. Export a report only when requested."
 ---
 
 # ai-context-auditor
 
-Codex entry for `ai-context-auditor@0.1.0`: read [the installed skill](../../../.ai/core/skills/ai-context-auditor/SKILL.md).
+Codex entry for `ai-context-auditor@0.1.1`: read [the installed skill](../../../.ai/core/skills/ai-context-auditor/SKILL.md).
 Resolve its [metadata](../../../.ai/core/skills/ai-context-auditor/skill-package.yaml) with the installed skill directory
 as the explicit `package_root`.
 
@@ -14,6 +14,7 @@ This package declares `configuration: null`. It needs no framework configuration
 Selected installed resources:
 
 - [references/audit.md](../../../.ai/core/skills/ai-context-auditor/references/audit.md)
+- [references/simplification.md](../../../.ai/core/skills/ai-context-auditor/references/simplification.md)
 
 For the selected operation, read its declared instructions when `execution: instruction`; use its declared tool when `execution: tool`.
 

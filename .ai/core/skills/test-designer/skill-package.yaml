@@ -1,6 +1,6 @@
 metadata_version: 4
 id: test-designer
-version: 0.4.24
+version: 0.4.29
 delivery_status: implemented
 entrypoint: SKILL.md
 dependencies:
@@ -18,8 +18,12 @@ artifact_roles: []
 resources:
   references:
   - references/design.md
-  - references/review.md
+  - references/examples.md
   - references/formal-test-template.md
+  - references/history.md
+  - references/knowledge-topics.md
+  - references/knowledge.md
+  - references/review.md
   schemas: []
   templates: []
   tools: []
@@ -48,7 +52,7 @@ operations:
 knowledge_consumption:
 - id: common-test-design
   package: engineering-common
-  version: 0.4.4
+  version: 0.4.6
   operations:
   - design
   - review
@@ -63,11 +67,12 @@ knowledge_consumption:
   - member:bdd/gherkin.md
   - member:references/GWT-TEST-HANDOFF-CONTRACT.md
   - member:references/TEST-DESIGN-HANDOFF-CONTRACT.md
+  - member:references/mutation-testing.md
   requirement: optional
   on_missing: unavailable
 - id: dotnet-test-design
   package: dotnet
-  version: 0.3.9
+  version: 0.3.13
   operations:
   - design
   - review
@@ -75,6 +80,7 @@ knowledge_consumption:
   - engineering-rule-catalog
   - member:references/policy-rationale.md
   - member:testing/gherkin-feature-storage.md
+  - member:testing/mutation-testing.md
   - member:testing/test-scenario-review.md
   - member:testing/test-spec-guide.md
   - member:testing/test-standards.md

@@ -1,6 +1,6 @@
 ---
 name: ai-context-auditor
-description: Assess selected AI collaboration context for evidence-backed findings or compare identified before/after subjects while keeping the subject read-only. Use for context assessment, not initialization or maintenance edits; export a report only when requested.
+description: Assess selected AI collaboration context, including whether project instructions can be simplified after a model change. Compare identified before/after subjects or return read-only findings. Export a report only when requested.
 ---
 
 # AI context auditor

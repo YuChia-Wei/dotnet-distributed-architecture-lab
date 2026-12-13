@@ -1875,9 +1875,9 @@
     }
   ],
   "catalog": {
-    "catalog_sha256": "2a304a634c393def5449489ef6c5943d4f3aa0b889909036c61d1b7fc466efbf",
-    "files_sha256": "82b9be7ced4657861c3e33029cad63d302ee2e0fc1dc0ec6a676e15324960960",
-    "identity": "catalog:1:0.24.2:f9fe9f5a1ae39e7f0192f98f2b38394737b7e129:8db34da9308909937e39b68b22452ad40d9753b8292a24d32ceb891793d06c86"
+    "catalog_sha256": "dc2518f1b3c5e35642f1437048f282d4e333fe161a21dbb4f95c2b89ef4a6412",
+    "files_sha256": "ab316e059b080eb04026ae779880c0c4b1e764fe1bddfbe93dccc8264a817669",
+    "identity": "catalog:1:0.25.1:d1d53c7204f9c59d44e0791185b14d880ed0ba17:cffb3af07e711d568a67cfdb10e89ee6ff045cc7af8cde0512b62bf6797afa89"
   },
   "knowledge": [
     "dotnet",
