@@ -1,0 +1,22 @@
+schema_version: "1.0"
+assessment_id: "ASM-20261213-001"
+commit_search_id: "ASM-20261213-001"
+assessment_type: "ai-context-audit"
+title: "AICF 0.25.1 documentation and runtime entry audit"
+owner_skill: "ai-context-auditor"
+status: "final"
+report: "report.md"
+artifact_branch: "codex/2026-12-13-mq-aicf-0251"
+base_branch: "main"
+subject_ref:
+  repository: "YuChia-Wei/dotnet-distributed-architecture-lab"
+  branch: "codex/2026-12-13-mq-aicf-0251"
+  commit: "f29206c8201531e085a963eee9842de6969ad91d"
+scope:
+  included:
+    - "Bilingual root guides, project navigation, runtime entries and adopted testing guidance"
+  excluded:
+    - "Product behavior, historical record rewrites and client execution"
+relations:
+  workflow_refs:
+    - ".dev/workflows/2026-12-13-context-docs/workflow-plan.md"

@@ -6,7 +6,7 @@ This document is the English translation of the canonical Traditional Chinese re
 
 `dotnet-mq-arch-lab` is a distributed commerce sample project built with .NET 10. It implements and validates DDD, Clean Architecture, CQRS, event-driven integration, Outbox, Event Sourcing, and message-queue-based collaboration between bounded contexts.
 
-The repository also maintains a reusable AI collaboration context. Product truth is owned by `src/`, `tests/`, `docker-compose/`, and validated project documentation under `.dev/`, while portable AI rules are owned by `.ai/core/knowledge/` and the target-owned `.dev/ai-context/` authority.
+Verify product behavior against `src/`, `tests/`, `docker-compose/` and validated documents in `.dev/`. [Framework knowledge](.ai/INDEX.MD) provides reusable guidance. The [project engineering rules](.dev/ai-context/TARGET-ENGINEERING-RULES.md) determine what applies here.
 
 ## Bounded Contexts
 
@@ -160,7 +160,7 @@ Run the solution tests:
 dotnet test MQArchLab.slnx
 ```
 
-This repository currently has no active target-owned analyzer or runtime-validator projects. They were retired during the governed v0.9 AI-context upgrade, and v0.13 also removed the former bundled mechanical-validation provider. Only reference-only recipes remain under `.ai/core/knowledge/dotnet/tooling/on-demand-mechanical-validation/`; they are not selected, included in `MQArchLab.slnx`, wired into the build, or activated.
+[ArchPrecept](.dev/guides/archprecept.md) runs architecture diagnostics under `src/` through MSBuild. The lab’s analyzer and runtime validator projects retired in v0.9 remain inactive. The framework removed its bundled validation provider in v0.13. The [mechanical validation examples](.ai/core/knowledge/dotnet/tooling/on-demand-mechanical-validation/README.md) remain unselected and inactive, outside `MQArchLab.slnx` and the build.
 
 ## Operations and administration frontends
 
@@ -192,11 +192,11 @@ The four business APIs use `/api/products`, `/api/orders`, `/api/inventory`, and
 
 ## AI Collaboration Entry Points
 
-- `AGENTS.md`: canonical agent collaboration guide
-- `.ai/INDEX.MD`: AI package and knowledge index
+- [AGENTS.md](AGENTS.md): canonical agent collaboration guide
+- [.ai/INDEX.MD](.ai/INDEX.MD): AI package and knowledge index
 - [.ai/project/installation.json](.ai/project/installation.json): AICF 0.25.1 package selection and knowledge bindings
 - [.ai/framework.lock](.ai/framework.lock): installer-generated inventory of installed resources
-- `.dev/ai-context/TARGET-ENGINEERING-RULES.md`: retained target rules and customizations
+- [.dev/ai-context/TARGET-ENGINEERING-RULES.md](.dev/ai-context/TARGET-ENGINEERING-RULES.md): retained target rules and customizations
 - [.agents/skills/](.agents/skills/) and [.claude/skills/](.claude/skills/): actual runtime entries to use according to the saved installation selection
 - [0.19.0 local trial results](.dev/workflows/2026-10-04-framework-019-init/results.md): ai-context-init 0.2.0 trial and later delivery records; evidence covers only the recorded scope and does not establish current execution, acceptance or main integration
 

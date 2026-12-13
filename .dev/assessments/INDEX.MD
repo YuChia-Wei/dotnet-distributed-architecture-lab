@@ -9,6 +9,7 @@
 
 | Assessment | Title | Type | Owner | Status | Subject Commit | Updated | Report |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [`ASM-20261213-001`](ASM-20261213-001/assessment.yaml) | AICF 0.25.1 documentation and runtime entry audit | `ai-context-audit` | `ai-context-auditor` | `final` | `f29206c8201531e085a963eee9842de6969ad91d` | `2026-12-13` | [report](ASM-20261213-001/report.md) |
 | [`ASM-20261209-001`](ASM-20261209-001/assessment.yaml) | ArchPrecept preview business-time remediation and architecture review | `code-review` | `code-reviewer` | `final` | `e20cd0871321e3aabca9985ccfc044525f001d5a` | `2026-12-09` | [report](ASM-20261209-001/report.md) |
 | [`ASM-20260907-001`](ASM-20260907-001/assessment.yaml) | v0.16.0 closeout evidence defect baseline | `ai-context-audit` | `ai-context-auditor` | `final` | `0a3fac7ce225802983249fcdb576cdf8ef40738e` | `2026-09-07T07:12:18+08:00` | [report](ASM-20260907-001/report.md) |
 | [`ASM-20260907-002`](ASM-20260907-002/assessment.yaml) | Independent verification of v0.16.0 closeout evidence repair | `ai-context-verification` | `ai-context-auditor` | `final` | `c53dc84050685761b801bb992fae6101828b01e2` | `2026-09-07T07:24:42+08:00` | [report](ASM-20260907-002/report.md) |

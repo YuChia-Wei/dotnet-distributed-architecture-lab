@@ -6,7 +6,7 @@
 
 `dotnet-mq-arch-lab` 是以 .NET 10 建立的分散式商務範例專案，用來實作與驗證 DDD、Clean Architecture、CQRS、事件驅動整合、Outbox、Event Sourcing，以及以訊息佇列進行 bounded-context 協作的做法。
 
-Repository 同時維護一套可重用的 AI collaboration context；產品真相以 `src/`、`tests/`、`docker-compose/` 與 `.dev/` 中經驗證的專案文件為準，可攜式 AI 規則則以 `.ai/core/knowledge/` 與本專案的 `.dev/ai-context/` 權威文件 為準。
+產品行為以 `src/`、`tests/`、`docker-compose/` 與經驗證的 `.dev/` 文件為準。[框架知識](.ai/INDEX.MD)提供可重用的參考，實際採用的規範及適用條件由[專案工程規則](.dev/ai-context/TARGET-ENGINEERING-RULES.md)決定。
 
 ## Bounded Contexts
 
@@ -161,7 +161,7 @@ docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh `
 dotnet test MQArchLab.slnx
 ```
 
-本 repository 目前沒有 active target-owned analyzer 或 runtime-validator projects。它們已在受治理的 v0.9 AI context 升級中退役，v0.13 framework 也已移除先前的 bundled mechanical-validation provider。現在僅保留 `.ai/core/knowledge/dotnet/tooling/on-demand-mechanical-validation/` 下的 reference-only recipes；它們未被選用、未加入 `MQArchLab.slnx`、未接入 build，也未啟用。
+[ArchPrecept](.dev/guides/archprecept.md) 透過 MSBuild 在 `src/` 執行架構診斷。v0.9 退役的專案自有分析器與執行期驗證器維持停用，v0.13 已移除舊版框架隨附的驗證工具。[機械驗證範例](.ai/core/knowledge/dotnet/tooling/on-demand-mechanical-validation/README.md)僅供參考，未選用、未納入 `MQArchLab.slnx` 或建置流程，也未啟用。
 
 ## 前台與管理後台
 
@@ -193,11 +193,11 @@ dotnet test MQArchLab.slnx
 
 ## AI 協作入口
 
-- `AGENTS.md`：canonical agent collaboration guide
-- `.ai/INDEX.MD`：AI package 與 knowledge 索引
+- [AGENTS.md](AGENTS.md)：canonical agent collaboration guide
+- [.ai/INDEX.MD](.ai/INDEX.MD)：AI package 與 knowledge 索引
 - [.ai/project/installation.json](.ai/project/installation.json)：AICF 0.25.1 的套件選擇與知識綁定
 - [.ai/framework.lock](.ai/framework.lock)：installer 產生的已安裝資源清冊
-- `.dev/ai-context/TARGET-ENGINEERING-RULES.md`：保留的目標規則與客製化
+- [.dev/ai-context/TARGET-ENGINEERING-RULES.md](.dev/ai-context/TARGET-ENGINEERING-RULES.md)：保留的目標規則與客製化
 - [.agents/skills/](.agents/skills/)、[.claude/skills/](.claude/skills/)：依安裝選擇使用實際 runtime 入口
 - [0.19.0 本機試用結果](.dev/workflows/2026-10-04-framework-019-init/results.md)：ai-context-init 0.2.0 試用及後續交付紀錄；只證明所記載範圍，不代表目前執行、驗收或 main 整合已通過
 
