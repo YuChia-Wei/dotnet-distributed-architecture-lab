@@ -23,7 +23,7 @@
 - Products、Orders、Inventory、Procurement 是四個業務領域。SupplierSandbox 和 SupplierMock 示範外部系統。兩個 Vue 前端及 YARP 是現行應用介面。
 - Inventory 使用 EF Core 及既定的庫存與預留 outbox 邊界。Products 與 Orders 維持 Dapper。Orders 採用事件溯源。Procurement 和供應商實驗請依各自的需求及操作指南處理。
 - 使用純 xUnit v3，保留可辨識的 Given-When-Then 步驟。明確不採用 BDDfy 的決定仍有效。Moq 或 NSubstitute 依實際測試專案選擇。
-- [ArchPrecept 0.2.0](.dev/guides/archprecept.md) 提供 `src/` 下的架構診斷。已退役的 AICF analyzer 及 runtime-validation 專案維持停用。可重用範例、原始碼引入及範本須經明確採用。
+- [ArchPrecept 0.3.0](.dev/guides/archprecept.md) 提供 `src/` 下的架構診斷。已退役的 AICF analyzer 及 runtime-validation 專案維持停用。可重用範例、原始碼引入及範本須經明確採用。
 
 ## 選擇技能與輸入
 

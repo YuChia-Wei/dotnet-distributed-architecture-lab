@@ -23,7 +23,7 @@ When product facts matter, check architecture, project settings, relevant requir
 - Products, Orders, Inventory and Procurement are the four business contexts. SupplierSandbox and SupplierMock illustrate external systems. The two Vue frontends and YARP are current application surfaces.
 - Inventory uses EF Core with its stock and reservation outbox boundaries. Products and Orders retain Dapper. Orders uses event sourcing. Follow the specific requirements and operation guides for Procurement and the supplier lab.
 - Use plain xUnit v3 with recognizable Given-When-Then steps. The explicit BDDfy opt-out remains in force. Select Moq or NSubstitute from the actual test project.
-- [ArchPrecept 0.2.0](.dev/guides/archprecept.md) supplies architecture diagnostics under `src/`. The retired AICF analyzer and runtime-validation projects stay inactive. Reusable examples, source includes and templates require explicit adoption.
+- [ArchPrecept 0.3.0](.dev/guides/archprecept.md) supplies architecture diagnostics under `src/`. The retired AICF analyzer and runtime-validation projects stay inactive. Reusable examples, source includes and templates require explicit adoption.
 
 ## Choose a skill and its inputs
 

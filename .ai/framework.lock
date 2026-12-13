@@ -13060,11 +13060,11 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "a240fc5508a511356a5f0f5ca017a80d3de181597d891d39cc129300eec13ca2"
+      "sha256": "a67884cbd1f3b42d87933f154d0aa13a871e9043b68b474eec8dfca33d9fbc03"
     },
     {
       "path": "AGENTS.zh-TW.md",
-      "sha256": "cc8291a919472d0ddf1bd0d100e232ddbd1f8c492743f511d2e8948f3b1ed65d"
+      "sha256": "81b478d1f466696ccbcc9fcb8321daad65228c931bde183ad077d50539cb6b75"
     },
     {
       "path": "CLAUDE.md",
@@ -13072,11 +13072,11 @@
     },
     {
       "path": "README.en.md",
-      "sha256": "9ca310820deebbbfea360bd793e41eecaa7a690e82ddb6672727aa4684d3bcbf"
+      "sha256": "c0a00489515afefbab83ad1fc8c984010cd90f47ea2b82f241295d34b1d40fbe"
     },
     {
       "path": "README.md",
-      "sha256": "43fc67226426d1f7353e116d8a9594a0f4c990084445d85e945909f51d264188"
+      "sha256": "840e59bd4e9d3af203ecd72f3298d382a05f5988214537b8b115425e7f356bf8"
     }
   ],
   "selection": {

@@ -254,7 +254,7 @@ messaging:
     - .dev/operations/mq-topology.md
 technologySelections:
   - slot: architecture.analyzer
-    value: ArchPrecept.Analyzers.Core 0.2.0
+    value: ArchPrecept.Analyzers.Core 0.3.0
     status: selected
     source: repository-evidence
     evidence:
