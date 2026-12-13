@@ -10,8 +10,8 @@ This project-owned entry selects an independently copied
 installation lock and distributed release products; purpose and behavior
 validation are pending. Copy presence is not release readiness or runtime acceptance.
 
-Read [the copied skill](../../../.ai/custom/skills/standards-promotion-experimental/SKILL.md)
-and [metadata](../../../.ai/custom/skills/standards-promotion-experimental/skill-package.yaml).
+Read [the copied skill](../../../.ai/project/skills/standards-promotion-experimental/SKILL.md)
+and [metadata](../../../.ai/project/skills/standards-promotion-experimental/skill-package.yaml).
 Resolve `package_root` to that copied directory and invoke only its declared tool.
 The discovery alias is `standards-promotion-experimental`; the tool identity and
 configuration namespace remain `standards-promotion`. Existing target settings

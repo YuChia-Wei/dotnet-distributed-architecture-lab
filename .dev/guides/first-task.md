@@ -1,7 +1,7 @@
 # 開始第一項有限範圍工作
 
-先讀 [AGENTS.md](../../AGENTS.md)、[產品 README](../../README.md) 與
-[專案索引](../INDEX.md)，確認本次問題、允許修改的範圍及實際授權。
+依 [AGENTS.md](../../AGENTS.md) 確認本次問題、修改範圍及授權。需要了解產品時讀
+[產品 README](../../README.md)，需要尋找規格或紀錄時查[專案索引](../INDEX.md)。
 依 `AGENTS.md` 與本次選定 skill 的實際操作契約執行有限任務，並按條件套用
 [目標工程規則](../ai-context/TARGET-ENGINEERING-RULES.md)。本指南不會自動啟動以下範例。
 
@@ -43,6 +43,11 @@ graph 缺少 revision、新鮮度或相關節點時，記錄限制並直接查�
 
 完成條件是既有指南可從 operations 入口找到，其他內容不受影響。
 一般授權文件工具足以處理；本範例不要求安裝新工具，也不替之後的執行取得授權。
+
+## 工具環境
+
+上面兩個範例都不需要 Python。若選定操作需要 Python 或 PyYAML，請先用 `uv python find`
+定位解譯器，再依[環境檢查步驟](../../.ai/README.MD#python-and-pyyaml)確認套件位置與版本。
 
 ## 指令來源、前提與狀態
 

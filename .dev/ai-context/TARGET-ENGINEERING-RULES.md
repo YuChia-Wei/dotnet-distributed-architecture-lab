@@ -2,7 +2,7 @@
 
 This is the current target-owned semantic authority for the fourteen rules selected by this repository. It preserves the complete normative statements and the target applicability recorded before RC2 replacement. Legacy v0.18 catalog identities are historical provenance, not the RC2 installation or a validation receipt. Apply each rule only when its condition holds; a loaded rule is not automatically applicable to every work item.
 
-The owner approved destructive RC2 adoption with these semantics retained. The fixed candidate, knowledge projection and selected checks must be recorded separately. S6, runtime, upgrade/recovery and independent admission are deferred for this adoption; no result below claims those checks passed.
+Record the fixed candidate, knowledge projection and selected checks separately. See [historical RC2 decisions](#historical-rc2-decisions) for the limits of the original adoption.
 
 ## Target rule index
 
@@ -33,7 +33,7 @@ Strength: `conditional`. Target applicability: Orders adopts event sourcing and 
 
 Rule ID: `AGGREGATE-ES-001` (`conditional` when Event Sourcing is selected).
 
-Orders uses the ArchPrecept 0.1.0 `EsAggregateRoot<Guid>`. The derived Order constructor accepts a committed history and calls `LoadFromHistory`. The [provider configuration](../guides/archprecept.md) identifies the owning packages.
+Orders uses the ArchPrecept `EsAggregateRoot<Guid>` contract pinned in the [Orders domain project](../../src/Order/DomainCore/SaleOrders.Domains/SaleOrders.Domains.csproj). The derived Order constructor accepts a committed history and calls `LoadFromHistory`. The [provider configuration](../guides/archprecept.md) identifies the owning packages.
 
 ### Required behavior
 
@@ -388,91 +388,7 @@ New slots must reuse this record shape.
 
 Strength: `profile-default`. Target applicability: The dotnet-backend profile applies and the target explicitly selects the baseline-permitted plain-xUnit branch with mandatory GWT semantics.
 
-### 3. Use GWT; Default to BDDfy
-
-**Mandatory**: All tests must use Given-When-Then semantics and recognizable step names. Arrange-Act-Assert (3A) must not replace GWT. Use Case and integration tests default to BDDfy; plain xUnit may implement the same GWT structure only when the target team explicitly opts out of that package.
-
-`.feature` files and runners are not minimum dependencies. When requirements directly provide a `.feature` file, its design or production is explicitly requested, or the target profile has adopted a runner, create or maintain it according to the [Gherkin Feature Storage Guide](../specs/tests/GHERKIN-FEATURE-STORAGE-GUIDE.MD). Otherwise, express the scenario directly as a GWT-style C# test.
-
-#### Step Methods And Scenario Readability
-
-For scenario-style unit, Use Case and integration tests, the test method must
-read as Given/When/Then step calls, directly or through the selected fluent
-runner. Give methods behavior-specific names such as `GivenMonthlyBudget`,
-`WhenQueryingBudget` and `ThenAmountShouldBe`; comments or generic `Setup`,
-`Execute` and `Check` methods alone do not satisfy this form. Preserve the
-compact exception-contract form explicitly permitted in section 5; it still
-needs an observable exception assertion and source traceability.
-
-| Step | Responsibility | Must not substitute for |
-| --- | --- | --- |
-| Given | Establish the scenario's data/state and controlled dependency responses. Put reusable construction mechanics in helpers. | The primary action or the scenario's outcome assertions. Fixture guards may fail fast but are not Then coverage. |
-| When | Execute the real subject's primary behavior once per scenario/data row and capture its result, state or exception. An intentional multi-operation behavior must be explicit in the design. | A mock of the subject, a fabricated result, or a hidden repeat of the action during verification. |
-| Then / And | Assert each specified observable value, relation, state, event or exception against the result of that When. | Re-executing the subject, calculating the expected answer using its algorithm, or merely checking that no exception occurred when a value is specified. |
-
-Keep material inputs and expected values visible in the scenario method or its
-explicitly bound theory row. A business-named builder may encapsulate irrelevant
-defaults; it must not hide the values that distinguish scenarios. Use fresh
-per-test state, instance fixtures with isolated scenario state, or explicit
-arguments/results. Avoid static mutable scenario fields and test-order coupling.
-A result field must distinguish "not executed" from a legitimate default result
-(for example, nullable captured data with a Then assertion that it is present).
-
-For asynchronous behavior, await the step to completion using the selected
-runner's supported Task API. Do not use `async void`, fire-and-forget actions,
-`.Wait()` or `.Result`. Capture expected exceptions during When (for example
-with xUnit `Record.ExceptionAsync`) and assert the required type and relevant
-details during Then; do not swallow exceptions to make the test green. A bounded
-eventual assertion may wait for an observable asynchronous outcome, but must not
-repeat the command/query that caused it.
-
-Use the [GWT handoff contract](../../.ai/core/knowledge/engineering-common/references/GWT-TEST-HANDOFF-CONTRACT.md)
-to preserve scenario/data-row IDs, source/AC bindings and every Then-to-assertion
-mapping. Parameterized cases are valid when each row remains identifiable and
-uses the same behavior and assertion responsibilities. A generated report,
-method-name match, successful build or passing run alone cannot prove that the
-scenario was implemented faithfully.
-
-#### Default BDDfy Form
-
-The following excerpt illustrates the BDDfy step-method form.
-It exposes the behavior-bearing data while keeping mechanics inside steps.
-
-```csharp
-[Fact]
-public void Should_return_zero_when_query_month_has_no_budget()
-{
-    this.Given(x => x.GivenMonthlyBudget("202102", 28m))
-        .When(x => x.WhenQueryingBudget(
-            new DateOnly(2021, 1, 1), new DateOnly(2021, 1, 2)))
-        .Then(x => x.ThenAmountShouldBe(0m))
-        .BDDfy();
-}
-```
-
-#### Explicit Plain-xUnit Opt-Out Form
-
-The same example includes a separately selected BDDfy opt-out. Opting out of
-the package preserves method responsibilities and GWT semantics.
-
-```csharp
-[Fact]
-public async Task Should_return_zero_when_query_month_has_no_budget()
-{
-    GivenMonthlyBudget("202102", 28m);
-    var actual = await WhenQueryingBudget(
-        new DateOnly(2021, 1, 1), new DateOnly(2021, 1, 2));
-    ThenAmountShouldBe(actual, 0m);
-}
-```
-
-Test the concrete Use Case directly for business-flow behavior and mock its
-outbound ports. Handler adapter tests remain separate and narrow: verify only
-Command-to-Input mapping, exactly one Use Case invocation, and delivery-specific
-failure mapping. A Handler test that mocks a Repository must not duplicate
-responsibility for business-flow testing.
-
----
+The full [shared testing requirements](#test-gwt-001) apply to both rule IDs. The lab uses the plain xUnit v3 option described there. The BDDfy example illustrates the package default only.
 
 ### TEST-GWT-001
 
@@ -661,11 +577,20 @@ Adopt AI execution provenance prospectively from 2026-08-12T22:08:09+08:00 and c
 - Plain xUnit v3 with Given-When-Then semantics is the target testing choice. The baseline-permitted BDDfy opt-out remains effective. Each test project chooses Moq or NSubstitute from its actual configuration.
 - Preserve Issue-first authorization, target-owned Git attribution and subject grammar, directory-scoped runtime metadata tracking, LF policy and explicit routes. Historical workflow evidence is not a current RC2 check.
 - AI attribution applies prospectively from `2026-08-12T22:08:09+08:00`; commit-subject grammar applies prospectively from `2026-08-13T11:05:12+08:00`. The sole historical missing-matching-trailer exception is commit `ad194beb3fb61a18b6870093b704264746c1516b` for `ASM-20260812-002`; it grants no general waiver.
-- Any applicable review or validation reports its actual result. Deferred, blocked and not-applicable are not passed. The RC2 adoption exception skips S6, runtime and upgrade/recovery experiments this time and does not activate CI.
+- Any applicable review or validation reports its actual result. Deferred, blocked and not-applicable are not passed. The one-time RC2 exception grants no waiver for new work.
+
 ## Target Git message and attribution contract
 
 This section retains the target's existing Git message and attribution requirements. The active subject grammar is `<type>(#<issue-number>[,#<issue-number>...]): <summary>` when an issue exists, or `<type>(<lowercase-boundary-scope>): <summary>` otherwise. The allowed types are `docs`, `workflow`, `feat`, `fix`, `refactor`, `test`, `chore`, and `merge`; a literal pipe is not part of the current grammar. Workflow commits include `Why`, `What`, `Validation`, and `Workflow` body sections with the actual workflow identity.
 
 Agent-assisted commits end with a matching `Co-Authored-By: <runtime> (<model>, <reasoning_effort>) <noreply@provider>` trailer. The trailer must describe actual execution, and every present AI trailer must match the policy. Assessment commits use the applicable `Assessment-Id` trailer. The target cutover times and sole historical exception are recorded above; they do not authorize any new waiver or history rewrite.
 
-The obsolete RC1 pinned target validator was removed. A replacement target-local automated validator is not configured by this adoption. For this workflow's planned commit only, the coordinator selected the matching source repository validator against an exact message file, with the source checkout as the execution directory. That check validates this message alone; it is not a target-history or RC2 gate pass.
+No target-local automated commit validator is configured.
+
+## Historical RC2 decisions
+
+**NOT AN EXECUTION TRIGGER / historical context only**
+
+Issue #22 authorized one destructive RC2 replacement with these semantics retained. S6, runtime, upgrade/recovery experiments and independent admission were deferred for that adoption. No check here establishes a pass or activates CI.
+
+The RC1 pinned validator was removed. The coordinator selected a source-repository validator for one planned commit message from an exact file in the source checkout. That check covered only that message and supplied no target-history or RC2 gate result.

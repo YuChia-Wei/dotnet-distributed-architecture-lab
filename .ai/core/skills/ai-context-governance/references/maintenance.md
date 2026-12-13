@@ -2,6 +2,9 @@
 
 ## Intake and ownership
 
+When the requested change is to simplify project instructions, use
+[the editing guidance](simplification.md) with the selected propose or apply operation.
+
 Use this method for ongoing maintenance of existing project-owned context.
 Initialization fills missing foundations; an explicitly selected initialization
 refresh may update repository facts, commands and navigation without redesigning

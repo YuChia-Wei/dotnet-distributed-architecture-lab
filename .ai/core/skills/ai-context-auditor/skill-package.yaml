@@ -1,6 +1,6 @@
 metadata_version: 3
 id: ai-context-auditor
-version: 0.1.0
+version: 0.1.1
 delivery_status: implemented
 entrypoint: SKILL.md
 dependencies:
@@ -16,6 +16,7 @@ artifact_roles: []
 resources:
   references:
     - references/audit.md
+    - references/simplification.md
   schemas: []
   templates: []
   tools: []

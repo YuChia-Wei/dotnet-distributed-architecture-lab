@@ -1,6 +1,6 @@
 ---
 name: ai-context-governance
-description: Maintain existing project-owned AI context by proposing or applying bounded changes to rules, document responsibilities, precedence and navigation. Use for ongoing context maintenance and conflict reconciliation; preserve custom content and protected managed files.
+description: Propose or apply bounded edits to existing project-owned AI context. Use for requests to simplify instructions, reconcile conflicting rules or maintain document responsibilities, precedence and navigation. Preserve custom content and protected managed files.
 ---
 
 # AI context governance
